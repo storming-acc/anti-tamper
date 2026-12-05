@@ -1,0 +1,345 @@
+print("--- Starting All Balanced Tests ---")
+
+-- ==========================================
+-- Test 1: Closures and Upvalues
+-- ==========================================
+local function makeCounter(step)
+    local count = 0
+    return function()
+        count = count + step
+        return count
+    end
+end
+
+local c1 = makeCounter(2)
+local c2 = makeCounter(5)
+assert(c1() == 2 and c1() == 4, "Test 1a Failed")
+assert(c2() == 5 and c2() == 10, "Test 1b Failed")
+print("Test 1 Passed: Closures and Upvalues")
+
+-- ==========================================
+-- Test 2: Varargs (...)
+-- ==========================================
+local function sumVarargs(first, ...)
+    local args = {...}
+    local total = first
+    for i = 1, #args do
+        total = total + args[i]
+    end
+    return total, select("#", ...)
+end
+
+local total, count = sumVarargs(10, 20, 30, 40)
+assert(total == 100 and count == 3, "Test 2 Failed")
+print("Test 2 Passed: Varargs")
+
+-- ==========================================
+-- Test 3: Multiple Return Values & Unpacking
+-- ==========================================
+local function multiReturn()
+    return "x", "y", "z"
+end
+
+local t3 = {multiReturn()}
+assert(t3[1] == "x" and t3[2] == "y" and t3[3] == "z", "Test 3a Failed")
+
+local a, b = multiReturn()
+assert(a == "x" and b == "y", "Test 3b Failed")
+print("Test 3 Passed: Multi-returns")
+
+-- ==========================================
+-- Test 4: Recursion &Mutual Recursion
+-- ==========================================
+local isEven, isOdd
+
+function isEven(n)
+    if n == 0 then
+        return true
+    else
+        return isOdd(n - 1)
+    end
+end
+
+function isOdd(n)
+    if n == 0 then
+        return false
+    else
+        return isEven(n - 1)
+    end
+end
+
+assert(isEven(10) == true and isOdd(10) == false, "Test 4a Failed")
+assert(isOdd(7) == true and isEven(7) == false, "Test 4b Failed")
+print("Test 4 Passed: Recursion")
+
+-- ==========================================
+-- Test 5: Complex Loops & Break
+-- ==========================================
+local sum = 0
+for i = 1, 20, 2 do
+    if i > 10 then
+        break
+    end
+    local j = 1
+    while j <= 2 do
+        sum = sum + (i * j)
+        j = j + 1
+    end
+end
+assert(sum == 75, "Test 5 Failed: got " .. tostring(sum))
+print("Test 5 Passed: Complex Loops")
+
+-- ==========================================
+-- Test 6: Metatables (__index, __newindex, __add)
+-- ==========================================
+local fallback = {secret = 42}
+local logged = {}
+local mt = {
+    __index = function(t, k)
+        return fallback[k]
+    end,
+    __newindex = function(t, k, v)
+        logged[k] = v * 2
+    end,
+    __add = function(a, b)
+        return a.val + b.val
+    end
+}
+
+local obj1 = setmetatable({val = 15}, mt)
+local obj2 = setmetatable({val = 25}, mt)
+
+assert(obj1.secret == 42, "Test 6a Failed")
+obj1.newKey = 10
+assert(logged.newKey == 20 and rawget(obj1, "newKey") == nil, "Test 6b Failed")
+assert(obj1 + obj2 == 40, "Test 6c Failed")
+print("Test 6 Passed: Metatables")
+
+-- ==========================================
+-- Test 7: Short-circuit & Ternary Idiom
+-- ==========================================
+local flag = false
+local function sideEffect()
+    flag = true
+    return true
+end
+
+local res1 = true or sideEffect()
+assert(res1 == true and flag == false, "Test 7a Failed")
+
+local res2 = false and sideEffect()
+assert(res2 == false and flag == false, "Test 7b Failed")
+
+local res3 = true and sideEffect()
+assert(res3 == true and flag == true, "Test 7c Failed")
+
+local x = 10
+local ternary = (x > 5) and "greater" or "less"
+assert(ternary == "greater", "Test 7d Failed")
+print("Test 7 Passed: Logical Operators")
+
+-- ==========================================
+-- Test 8: Error Handling (pcall)
+-- ==========================================
+local function risky(shouldFail)
+    if shouldFail then
+        error("custom_error")
+    end
+    return "ok"
+end
+
+local s1, err1 = pcall(risky, true)
+local s2, msg2 = pcall(risky, false)
+assert(s1 == false and string.find(tostring(err1), "custom_error") ~= nil, "Test 8a Failed")
+assert(s2 == true and msg2 == "ok", "Test 8b Failed")
+print("Test 8 Passed: Pcall")
+
+-- ==========================================
+-- Test 9: Upvalue Mutation in Loops
+-- ==========================================
+local funcs = {}
+for i = 1, 3 do
+    local captured = i * 10
+    funcs[i] = function(add)
+        captured = captured + add
+        return captured
+    end
+end
+
+assert(funcs[1](1) == 11 and funcs[1](2) == 13, "Test 9a Failed")
+assert(funcs[2](5) == 25, "Test 9b Failed")
+assert(funcs[3](0) == 30, "Test 9c Failed")
+print("Test 9 Passed: Loop Upvalues")
+
+-- ==========================================
+-- Test 10: String Manipulation & Patterns
+-- ==========================================
+local str = "hello:123|world:456"
+local extracted = {}
+for k, v in string.gmatch(str, "(%a+):(%d+)") do
+    extracted[k] = tonumber(v)
+end
+
+assert(extracted.hello == 123 and extracted.world == 456, "Test 10a Failed")
+
+local subbed = string.gsub("a-b-c", "-", "+")
+assert(subbed == "a+b+c", "Test 10b Failed")
+print("Test 10 Passed: Strings")
+
+-- ==========================================
+-- Test 11: Coroutines (Producer-Consumer)
+-- ==========================================
+local co = coroutine.create(function(start)
+    local a = coroutine.yield(start + 1)
+    local b = coroutine.yield(a * 2)
+    return b + 100
+end)
+
+local ok1, v1 = coroutine.resume(co, 10)
+local ok2, v2 = coroutine.resume(co, 20)
+local ok3, v3 = coroutine.resume(co, 5)
+
+assert(ok1 and v1 == 11, "Test 11a Failed")
+assert(ok2 and v2 == 40, "Test 11b Failed")
+assert(ok3 and v3 == 105, "Test 11c Failed")
+assert(coroutine.status(co) == "dead", "Test 11d Failed")
+print("Test 11 Passed: Coroutines")
+
+-- ==========================================
+-- Test 12: Method Calls (Colon Syntax) & OOP
+-- ==========================================
+local Account = {}
+Account.__index = Account
+
+function Account.new(balance)
+    return setmetatable({balance = balance}, Account)
+end
+
+function Account:deposit(amount)
+    self.balance = self.balance + amount
+    return self
+end
+
+function Account:withdraw(amount)
+    self.balance = self.balance - amount
+    return self
+end
+
+local acc = Account.new(100)
+acc:deposit(50):withdraw(30):deposit(10)
+assert(acc.balance == 130, "Test 12 Failed")
+print("Test 12 Passed: OOP & Colon Syntax")
+
+-- ==========================================
+-- Test 13: Table Manipulation & Custom Sort
+-- ==========================================
+local items = {
+    {name = "B", val = 30},
+    {name = "A", val = 10},
+    {name = "C", val = 20}
+}
+table.insert(items, {name = "D", val = 5})
+table.sort(items, function(a, b)
+    return a.val < b.val
+end)
+
+local names = {}
+for i, v in ipairs(items) do
+    names[i] = v.name
+end
+assert(table.concat(names, ",") == "D,A,C,B", "Test 13a Failed")
+
+local removed = table.remove(items, 2)
+assert(removed.name == "A" and #items == 3, "Test 13b Failed")
+print("Test 13 Passed: Table Library & Custom Sort")
+
+-- ==========================================
+-- Test 14: Repeat-Until & Variable Scoping
+-- ==========================================
+local rCount = 0
+local rVal = 1
+repeat
+    rCount = rCount + 1
+    local step = rCount * 2
+    rVal = rVal + step
+until rVal > 15
+
+assert(rCount == 3 and rVal == 13 or (rCount == 4 and rVal == 21), "Test 14a Failed")
+
+local shadow = "outer"
+do
+    local shadow = "inner"
+    assert(shadow == "inner", "Test 14b Failed")
+end
+assert(shadow == "outer", "Test 14c Failed")
+print("Test 14 Passed: Repeat-Until & Scoping")
+
+-- ==========================================
+-- Test 15: Math, Precedence & Bitwise (if available)
+-- ==========================================
+local mathRes = 2 + 3 * 4 ^ 2 / 8 - 1
+assert(mathRes == 7, "Test 15a Failed: got " .. tostring(mathRes))
+
+local modRes = -10 % 3
+assert(modRes == 2, "Test 15b Failed")
+
+assert(math.floor(3.7) == 3 and math.ceil(3.2) == 4, "Test 15c Failed")
+assert(math.max(1, 9, 3, 4) == 9 and math.min(5, -2, 8) == -2, "Test 15d Failed")
+
+if bit32 then
+    assert(bit32.band(12, 10) == 8, "Test 15e Failed")
+    assert(bit32.bor(12, 10) == 14, "Test 15f Failed")
+    assert(bit32.bxor(12, 10) == 6, "Test 15g Failed")
+    assert(bit32.lshift(3, 2) == 12, "Test 15h Failed")
+end
+print("Test 15 Passed: Math & Precedence")
+
+-- ==========================================
+-- Test 16: Deeply Nested Tables & Dynamic Keys
+-- ==========================================
+local keyObj = {}
+local dynamicKey = "dyn_" .. tostring(123)
+local deep = {
+    level1 = {
+        level2 = {
+            [keyObj] = "secret_object_value",
+            [dynamicKey] = 999
+        }
+    },
+    list = {10, 20, {30, 40}}
+}
+
+assert(deep.level1.level2[keyObj] == "secret_object_value", "Test 16a Failed")
+assert(deep["level1"]["level2"]["dyn_123"] == 999, "Test 16b Failed")
+assert(deep.list[3][2] == 40, "Test 16c Failed")
+print("Test 16 Passed: Deep Tables & Dynamic Keys")
+
+-- ==========================================
+-- Test 17: Tail Calls & State Machine
+-- ==========================================
+local stateSteps = 0
+local stateA, stateB, stateC
+
+function stateA(n)
+    stateSteps = stateSteps + 1
+    if n <= 0 then return "done_A" end
+    return stateB(n - 1)
+end
+
+function stateB(n)
+    stateSteps = stateSteps + 1
+    if n <= 0 then return "done_B" end
+    return stateC(n - 1)
+end
+
+function stateC(n)
+    stateSteps = stateSteps + 1
+    if n <= 0 then return "done_C" end
+    return stateA(n - 1)
+end
+
+local finalState = stateA(5)
+assert(finalState == "done_C" and stateSteps == 6, "Test 17 Failed")
+print("Test 17 Passed: Tail Calls & State Machine")
+
+print("--- ALL 17 TESTS PASSED SUCCESSFULLY! ---")

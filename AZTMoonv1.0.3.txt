@@ -1,0 +1,481 @@
+-- File Share This AZT Server : https://discord.gg/5MkUJpUspm
+
+local AZT_ASCII = [[
+=============================================================================
+                            █████╗ ███████╗████████╗
+                           ██╔══██╗╚══███╔╝╚══██╔══╝
+                           ███████║  ███╔╝    ██║   
+                           ██╔══██║ ███╔╝     ██║   
+                           ██║  ██║███████╗   ██║   
+                           ╚═╝  ╚═╝╚══════╝   ╚═╝   
+=============================================================================
+║                AZT OBFUSCATOR - Moon                                      ║
+=============================================================================
+]]
+
+local AZT_ATCRASH
+function AZT_ATCRASH(Reason)
+    error("AZT Luau: " .. Reason .. "\n" .. AZT_ASCII)
+    AZT_ATCRASH()
+    while true do
+        task.wait()
+    end
+    repeat wait() until false
+    for i, v in pairs(getgenv()) do
+        pcall(v, "AZT OBFUSCATOR CRASH")
+    end
+end
+
+local AZT_ExecutorName = getexecutorname()
+local AZT_P505Success = false
+do
+    local AZT_WORDS = {
+        "AZT OBFUSCATOR",
+        "AZT Protect This",
+        "Don't Try Deobf",
+        "Cry Tool Deobf",
+        "ebola",
+        "U ARE BYPASS ANTI TAMPER",
+        "CRY ENV LOGGER",
+        "AI CBRN",
+        "AZT OBFUSCATOR MOON",
+        "AZT BYPASS ANTI TAMPER",
+        "DON'T TRY BYPASS",
+        "STUPID RULES"
+    }
+
+    local AZT_ENV_EXPRS = {
+        "(getfenv and getfenv() or _G)",
+        "(getgenv and getgenv() or _G)",
+        "_G",
+        "(shared or _G)"
+    }
+
+    if AZT_ExecutorName == "Xeno" then
+        local azt_table, azt_error = pcall(function()
+            setreadonly(table, false)
+            table.concat = "CC"
+            return table.concat
+        end)
+        if not azt_error:find("modify a readonly table") then
+            AZT_ATCRASH("AZT_X Error : X168")
+        end
+
+        local ScriptContext = game:GetService("ScriptContext")
+        local isVerified = false
+        local connection
+
+        connection = ScriptContext.Error:Connect(function(message, stackTrace, scriptInstance)
+            if type(message) == "string" and string.find(message, "AZT_OBFUSCATOR", 1, true) then
+                isVerified = true
+                if connection then
+                    connection:Disconnect()
+                    connection = nil
+                end
+            end
+        end)
+
+        task.spawn(error, "AZT_OBFUSCATOR")
+
+        task.delay(0.3, function()
+            if connection then
+                connection:Disconnect()
+                connection = nil
+            end
+            if not isVerified then
+                AZT_ATCRASH("AZT_X Error : X172")
+            end
+        end)
+
+        local function isPC()
+            return game:GetService("UserInputService").KeyboardEnabled 
+                and game:GetService("UserInputService").MouseEnabled 
+        end
+        if not isPC() then
+            AZT_ATCRASH("AZT_X Error : X173")
+        end
+    end
+
+    if AZT_ExecutorName ~= "Xeno" then
+        local azt_debug = debug
+
+        if type(azt_debug) ~= "table" or type(azt_debug.info) ~= "function" then
+            AZT_ATCRASH("C Error #701")
+        end
+
+        if not iscclosure(azt_debug.info) or azt_debug.info(azt_debug.info, "s") ~= "[C]" or azt_debug.info(iscclosure, "s") ~= "[C]" then
+            AZT_ATCRASH("C Error #702")
+        end
+
+        local check_libs = {
+            { lib = buffer,   err = "C Error #703" },
+            { lib = table,    err = "C Error #704" },
+            { lib = os,       err = "C Error #711" },
+            { lib = Instance, err = "C Error #704" },
+            { lib = math,     err = "C Error #705" }
+        }
+
+        for _, item in ipairs(check_libs) do
+            for i, v in pairs(item.lib) do
+                if type(v) == "function" then
+                    local is_c = iscclosure(v)
+                    local dbg_c = (azt_debug.info(v, "s") == "[C]")
+                    local is_exec = isexecutorclosure and isexecutorclosure(v) or false
+
+                    if not is_c or (is_c ~= dbg_c) or is_exec then
+                        AZT_ATCRASH(item.err)
+                    end
+                end
+            end
+        end
+    end
+
+    local AZT_compiler = loadstring or load
+
+    local function toBinary(str)
+        local bin = {}
+        for i = 1, #str do
+            local byte = string.byte(str, i)
+            local b = ""
+            for j = 7, 0, -1 do
+                b = b .. (math.floor(byte / (2 ^ j)) % 2)
+            end
+            bin[#bin + 1] = b
+        end
+        return table.concat(bin)
+    end
+
+    local vars = {}
+    local lastVarName = ""
+
+    for i = 1, 200 do
+        local word = AZT_WORDS[((i - 1) % #AZT_WORDS) + 1]
+        local binStr = toBinary(word)
+        local envExpr = AZT_ENV_EXPRS[((i - 1) % #AZT_ENV_EXPRS) + 1]
+        
+        local varName = "_b" .. string.sub(binStr, 1, 24) .. "_" .. i
+        lastVarName = varName
+        vars[i] = "local " .. varName .. " = (" .. envExpr .. " and '" .. binStr .. "') or _G"
+    end
+
+    local retStmt = ";return " .. lastVarName .. ", (getfenv and getfenv() or _G), (getgenv and getgenv() or _G), _G"
+    local src200 = " --[[\n" .. AZT_ASCII .. "\n]] " .. table.concat(vars, ";") .. retStmt
+    local fn200, err200 = AZT_compiler(src200)
+
+    if type(fn200) ~= "function" or err200 ~= nil then
+        AZT_ATCRASH("P Error : #501")
+    end
+
+    local expectedBin = toBinary(AZT_WORDS[((200 - 1) % #AZT_WORDS) + 1])
+    local ok, resBin, fenv, genv, gTable = pcall(fn200)
+    if not ok or resBin ~= expectedBin or type(fenv) ~= "table" or type(genv) ~= "table" or type(gTable) ~= "table" then
+        AZT_ATCRASH("P Error : #502")
+    end
+
+    local extraBin = toBinary(AZT_WORDS[1])
+    vars[201] = "local _b" .. string.sub(extraBin, 1, 24) .. "_201 = (getgenv and getgenv() or _G)"
+    local src201 = " --[[\n" .. AZT_ASCII .. "\n]] " .. table.concat(vars, ";") .. retStmt
+    local fn201, err201 = AZT_compiler(src201)
+    
+    if fn201 ~= nil or type(err201) ~= "string" then
+    else
+        AZT_P505Success = true
+    end
+    local Stats = game:GetService("Stats")
+
+    local totalMemMB = Stats:GetTotalMemoryUsageMb()
+    local luaHeapMB = Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.LuaHeap)
+    local scriptMemMB = Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.Script)
+    local instancesMB = Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.Instances)
+    local signalsMB = Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.Signals)
+    local animationMB = Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.Animation)
+    local guiMB = Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.Gui)
+    local navigationMB = Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.Navigation)
+    local AZTMB = pcall(function() return Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.AZT) end)
+
+    local function isInvalid(val)
+        return type(val) ~= "number" or val < 0 or val ~= val
+    end
+
+    if isInvalid(totalMemMB)
+        or isInvalid(luaHeapMB)
+        or isInvalid(scriptMemMB)
+        or isInvalid(instancesMB)
+        or isInvalid(signalsMB)
+        or isInvalid(animationMB)
+        or isInvalid(guiMB)
+        or isInvalid(navigationMB)
+        or not isInvalid(AZTMB)
+    then
+        AZT_ATCRASH("M Error : #293")
+    end
+
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local TweenService = game:GetService("TweenService")
+local function verifyRealRobloxEnvironment()
+	local ok, isAuthentic = pcall(function()
+		local lp = Players.LocalPlayer
+		local cam = Workspace.CurrentCamera or Workspace:FindFirstChildOfClass("Camera")
+		if not cam or not TweenService then
+			return false
+		end
+
+		local function findRandomPartRecursive(node, depth)
+			if depth > 10 then
+				return nil
+			end
+			local children = node:GetChildren()
+			local count = #children
+			if count == 0 then
+				return node:IsA("BasePart") and node or nil
+			end
+
+			local offset = math.random(1, count)
+			for i = 0, count - 1 do
+				local child = children[((offset + i - 1) % count) + 1]
+				if child:IsA("BasePart") and child ~= Workspace.Terrain then
+					return child
+				end
+				local found = findRandomPartRecursive(child, depth + 1)
+				if found then
+					return found
+				end
+			end
+			return node:IsA("BasePart") and node or nil
+		end
+
+		local targetPart = nil
+		if lp and lp.Character then
+			targetPart = lp.Character:FindFirstChild("HumanoidRootPart")
+				or lp.Character.PrimaryPart
+				or findRandomPartRecursive(lp.Character, 1)
+		end
+		if not targetPart then
+			targetPart = findRandomPartRecursive(Workspace, 1)
+		end
+
+		local baseCFrame = targetPart and targetPart.CFrame or CFrame.new(15, 30, -10)
+		local baseSize = targetPart and targetPart.Size or Vector3.new(4, 5, 2)
+
+		local path = Instance.new("Path2D")
+		path.Visible = true
+		path.Transparency = 1
+		path.Thickness = 0
+		path.Closed = false
+
+		local existingGui = lp and lp:FindFirstChildOfClass("PlayerGui") and lp.PlayerGui:FindFirstChildOfClass("ScreenGui")
+		local tempGui = nil
+		if existingGui then
+			path.Parent = existingGui
+		else
+			tempGui = Instance.new("ScreenGui")
+			tempGui.IgnoreGuiInset = true
+			tempGui.Parent = (lp and lp:FindFirstChildOfClass("PlayerGui")) or Workspace
+			path.Parent = tempGui
+		end
+
+		local function verifyTweenEngine(alphaSeed, depth)
+			local alpha = math.clamp((alphaSeed % 0.75) + 0.15, 0.15, 0.9)
+
+			local valLinear = TweenService:GetValue(alpha, Enum.EasingStyle.Linear, Enum.EasingDirection.In)
+			if type(valLinear) ~= "number" or math.abs(valLinear - alpha) > 1e-4 then
+				return false
+			end
+
+			local valQuadIn = TweenService:GetValue(alpha, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			local expectedQuadIn = alpha * alpha
+			if type(valQuadIn) ~= "number" or math.abs(valQuadIn - expectedQuadIn) > 1e-4 then
+				return false
+			end
+
+			local valQuadOut = TweenService:GetValue(alpha, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			local expectedQuadOut = 1 - (1 - alpha) * (1 - alpha)
+			if type(valQuadOut) ~= "number" or math.abs(valQuadOut - expectedQuadOut) > 1e-4 then
+				return false
+			end
+
+			local valCubicIn = TweenService:GetValue(alpha, Enum.EasingStyle.Cubic, Enum.EasingDirection.In)
+			local expectedCubicIn = alpha * alpha * alpha
+			if type(valCubicIn) ~= "number" or math.abs(valCubicIn - expectedCubicIn) > 1e-4 then
+				return false
+			end
+
+			local valSineOut = TweenService:GetValue(alpha, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+			local expectedSineOut = math.sin(alpha * math.pi * 0.5)
+			if type(valSineOut) ~= "number" or math.abs(valSineOut - expectedSineOut) > 1e-3 then
+				return false
+			end
+
+			local tInfo = TweenInfo.new(
+				0.5 + depth * 0.25,
+				Enum.EasingStyle.Quad,
+				Enum.EasingDirection.Out,
+				0,
+				false,
+				0
+			)
+			if typeof(tInfo) ~= "TweenInfo" or math.abs(tInfo.Time - (0.5 + depth * 0.25)) > 1e-4 then
+				return false
+			end
+
+			local tween = TweenService:Create(path, tInfo, {
+				Transparency = 1,
+				Thickness = 0
+			})
+
+			if typeof(tween) ~= "Instance" or not tween:IsA("Tween") or tween.Instance ~= path then
+				return false
+			end
+
+			if tween.PlaybackState ~= Enum.PlaybackState.Begin then
+				return false
+			end
+
+			tween:Play()
+			if tween.PlaybackState ~= Enum.PlaybackState.Playing then
+				tween:Destroy()
+				return false
+			end
+
+			tween:Pause()
+			if tween.PlaybackState ~= Enum.PlaybackState.Paused then
+				tween:Destroy()
+				return false
+			end
+
+			tween:Cancel()
+			if tween.PlaybackState ~= Enum.PlaybackState.Cancelled then
+				tween:Destroy()
+				return false
+			end
+
+			tween:Destroy()
+			return true
+		end
+
+		local function measure4DRecursive(cf, size, wCoord, depth)
+			if depth > 4 then
+				return 0
+			end
+
+			local angle = (depth * 1.17) + (wCoord * 0.43)
+			local cosA, sinA = math.cos(angle), math.sin(angle)
+
+			local x4 = size.X * cosA - wCoord * sinA
+			local w4 = size.X * sinA + wCoord * cosA
+			local y4 = size.Y * cosA - size.Z * sinA
+			local z4 = size.Y * sinA + size.Z * cosA
+
+			local wProj = 1 / (4.5 - (w4 % 2.0))
+			local worldPointA = cf.Position
+			local worldPointB = cf * Vector3.new(x4 * wProj, y4 * wProj, z4 * wProj)
+
+			local vA = cam:WorldToViewportPoint(worldPointA)
+			local vB = cam:WorldToViewportPoint(worldPointB)
+
+			if not verifyTweenEngine(math.abs(vA.X + vB.Y) * 0.0013 + wProj, depth) then
+				return -1
+			end
+
+			local eShift = math.floor(TweenService:GetValue(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In) * 40)
+			if eShift ~= 10 then
+				return -1
+			end
+
+			local ix1 = (math.floor(math.abs(vA.X) + depth * 31 + eShift) % 600) + 20
+			local iy1 = (math.floor(math.abs(vA.Y) + depth * 17 + eShift) % 400) + 20
+			local ix2 = ix1 + 60 + (depth * 25)
+			local iy2 = iy1 + 80 + (depth * 15)
+
+			local pA = UDim2.fromOffset(ix1, iy1)
+			local pB = UDim2.fromOffset(ix2, iy2)
+			local tA = UDim2.fromOffset(depth * 4, -depth * 3)
+			local tB = UDim2.fromOffset(-depth * 5, depth * 6)
+
+			local cp1 = Path2DControlPoint.new(pA, tA, tB)
+			local cp2 = Path2DControlPoint.new(pB, tB, tA)
+
+			if typeof(cp1) ~= "Path2DControlPoint" or typeof(cp2) ~= "Path2DControlPoint" then
+				return -1
+			end
+
+			path:SetControlPoints({ cp1, cp2 })
+
+			if path:GetMaxControlPoints() < 2 then
+				return -1
+			end
+
+			local readBack = path:GetControlPoints()
+			if type(readBack) ~= "table" or #readBack ~= 2 then
+				return -1
+			end
+
+			local r1 = readBack[1]
+			local r2 = readBack[2]
+			if r1.Position.X.Offset ~= ix1 or r1.Position.Y.Offset ~= iy1 then
+				return -1
+			end
+			if r2.Position.X.Offset ~= ix2 or r2.Position.Y.Offset ~= iy2 then
+				return -1
+			end
+			if r1.LeftTangent.X.Offset ~= depth * 4 or r2.RightTangent.Y.Offset ~= -depth * 3 then
+				return -1
+			end
+
+			local dx = ix2 - ix1
+			local dy = iy2 - iy1
+			local expectedStraight = math.sqrt(dx * dx + dy * dy)
+
+			path:SetControlPoints({
+				Path2DControlPoint.new(pA),
+				Path2DControlPoint.new(pB)
+			})
+
+			local engineLength = path:GetLength()
+			if type(engineLength) ~= "number" then
+				return -1
+			end
+
+			if engineLength > 0 then
+				if math.abs(engineLength - expectedStraight) > 2.5 then
+					return -1
+				end
+
+				local midPos = path:GetPositionOnCurve(0.5)
+				if typeof(midPos) ~= "UDim2" then
+					return -1
+				end
+			else
+				local zeroPos = path:GetPositionOnCurve(0)
+				if typeof(zeroPos) ~= "UDim2" then
+					return -1
+				end
+			end
+
+			local nextCF = cf * CFrame.new(x4 * 0.15, y4 * 0.15, z4 * 0.15) * CFrame.Angles(0.2, 0.3, 0.1)
+			local subMeasure = measure4DRecursive(nextCF, size * 0.65, w4 * 0.8, depth + 1)
+			if subMeasure == -1 then
+				return -1
+			end
+
+			return expectedStraight + subMeasure
+		end
+
+		local totalMetric = measure4DRecursive(baseCFrame, baseSize, 1.85, 1)
+		path:Destroy()
+		if tempGui then
+			tempGui:Destroy()
+		end
+
+		return totalMetric > 0
+	end)
+
+	return ok and isAuthentic == true
+end
+
+if not verifyRealRobloxEnvironment() then
+    AZT_ATCRASH("AZT_Decompiler : Environment Verification Failed")
+end
+
+end

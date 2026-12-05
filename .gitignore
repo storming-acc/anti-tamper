@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+vendor/
+.venv/
+__pycache__/
+*.pyc
+
+# secrets
+.env
+.env.*
+*.key
+*.pem
+
+# build output
+dist/
+build/
+*.log
+
+# OS junk
+.DS_Store
+Thumbs.db

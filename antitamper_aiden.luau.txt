@@ -1,0 +1,394 @@
+local KEY = 82851898
+local OFFSET = KEY % 251
+
+local NAME_LAYERS = {
+	{12,253,255,229,214,210,205},
+	{252,246,233,216,198,200,180,156,160,136,129,115},
+	{234,219,221,206,176,185,162,141,143,111,117,85,73,70,50},
+	{228,202,201,192,163,164,152},
+	{202,184,172,168,161,137,121,127,94,100,68,53,58,44,26,16},
+	{183,168,170,155,129,125,120},
+	{178,151,153,138,112,95,85,83,69,54,54},
+	{154,144,117,107,109,97,82,60,52,32},
+	{144,117,119,92,78,74,69},
+	{120,110,83,73},
+	{56,81,80,70,44},
+}
+
+local ABORT_BYTES = {11,4,17,7,22,227,24,19,227,22,14,12,7,227,55,43,44,54,227,44,54,227,49,50,55,227,55,43,40,227,53,40,36,47,227,54,38,53,44,51,55,227,55,53,60,227,36,227,42,36,44,49}
+
+local EMIT_ABORT = false
+
+local function bytesToText(list, extra)
+	local out = {}
+	for index = 1, #list do
+		out[index] = string.char((list[index] + extra) % 256)
+	end
+	return table.concat(out)
+end
+
+local ABORT_MESSAGE = bytesToText(ABORT_BYTES, OFFSET)
+local ABORT_ERROR = bytesToText({ ABORT_BYTES[10], ABORT_BYTES[11], ABORT_BYTES[12], ABORT_BYTES[13] }, OFFSET)
+
+local function globalNames()
+	local names = {}
+	for index = 1, #NAME_LAYERS do
+		local layer = NAME_LAYERS[index]
+		local out = {}
+		for position = 1, #layer do
+			out[position] = string.char((layer[position] + OFFSET + index * 17 + position * 13) % 256)
+		end
+		names[index] = table.concat(out)
+	end
+	return names
+end
+
+local NAMES = globalNames()
+
+local STATE = {}
+
+local function abort()
+	if EMIT_ABORT then
+		print(ABORT_MESSAGE)
+	end
+	local raise = STATE.error or error
+	raise(ABORT_ERROR, 0)
+	local placeholder = nil
+	return placeholder[1]
+end
+
+local PREPARE = function()
+	local environment = (getfenv and getfenv(function() end)) or _ENV or _G
+	STATE.environment = environment
+	STATE.libraries = { string, table, math, debug }
+	STATE.byte = string.byte
+	STATE.char = string.char
+	STATE.sub = string.sub
+	STATE.concat = table.concat
+	STATE.floor = math.floor
+	STATE.type = type
+	STATE.error = error
+	STATE.rawequal = rawequal
+	STATE.getfenv = getfenv
+	STATE.unpack = unpack or table.unpack
+	STATE.loadstring = environment[NAMES[8]]
+	STATE.setfenv = environment[NAMES[9]]
+	STATE.load = environment[NAMES[10]]
+	STATE.slots = {}
+	for index = 1, 7 do
+		STATE.slots[index] = environment[NAMES[index]]
+	end
+	STATE.inspector = debug
+	STATE.getinfo = debug and debug.getinfo
+	STATE.info = debug and debug.info
+	local witness
+	for index = 2, 7 do
+		witness = witness or STATE.slots[index]
+	end
+	STATE.executor = type(STATE.slots[1]) == "function" and type(witness) == "function"
+end
+
+local VERIFY = function(payload)
+	local pack = unpack or table.unpack
+
+	local function identity()
+		local environment = STATE.environment
+		if
+			not rawequal(string, STATE.libraries[1])
+			or not rawequal(table, STATE.libraries[2])
+			or not rawequal(math, STATE.libraries[3])
+			or not rawequal(debug, STATE.libraries[4])
+			or string.byte ~= STATE.byte
+			or string.char ~= STATE.char
+			or string.sub ~= STATE.sub
+			or table.concat ~= STATE.concat
+			or math.floor ~= STATE.floor
+			or type ~= STATE.type
+			or error ~= STATE.error
+			or rawequal ~= STATE.rawequal
+			or getfenv ~= STATE.getfenv
+			or (unpack or table.unpack) ~= STATE.unpack
+			or environment[NAMES[8]] ~= STATE.loadstring
+			or environment[NAMES[9]] ~= STATE.setfenv
+			or environment[NAMES[10]] ~= STATE.load
+		then
+			return false
+		end
+		if STATE.inspector and (STATE.inspector.getinfo ~= STATE.getinfo or STATE.inspector.info ~= STATE.info) then
+			return false
+		end
+		for index = 1, 7 do
+			if environment[NAMES[index]] ~= STATE.slots[index] then
+				return false
+			end
+		end
+		return true
+	end
+
+	local function classify(fn)
+		if not STATE.inspector then
+			return nil
+		end
+		if STATE.getinfo then
+			local info = STATE.getinfo(fn, "S")
+			if type(info) ~= "table" then
+				return nil
+			end
+			return info.what ~= "Lua"
+		end
+		local line = STATE.info(fn, "l")
+		if type(line) ~= "number" then
+			return nil
+		end
+		return line < 0
+	end
+
+	local function isNative(fn)
+		if type(fn) ~= "function" then
+			return false
+		end
+		if STATE.executor then
+			return true
+		end
+		if not STATE.inspector then
+			return true
+		end
+		return classify(fn) == true
+	end
+
+	if STATE.executor then
+		if
+			string.byte("AZ", 2) ~= 90
+			or string.char(65, 90) ~= "AZ"
+			or string.sub("abcde", 2, 4) ~= "bcd"
+			or table.concat({ "a", "b" }) ~= "ab"
+			or math.floor(-2.25) ~= -3
+			or type(1) ~= "number"
+		then
+			abort()
+		end
+	elseif not STATE.inspector or not isNative(STATE.getinfo or STATE.info) then
+		abort()
+	elseif
+		not (
+			isNative(string.byte)
+			and isNative(string.char)
+			and isNative(string.sub)
+			and isNative(table.concat)
+			and isNative(math.floor)
+			and isNative(type)
+			and isNative(unpack or table.unpack)
+		)
+	then
+		abort()
+	end
+	if not identity() then
+		abort()
+	end
+
+	local letters = {}
+	local lookup = {}
+	for value = 33, 126 do
+		if value ~= 34 and value ~= 92 and value ~= 93 then
+			letters[#letters + 1] = value
+		end
+	end
+	local seed = KEY
+	for index = 91, 2, -1 do
+		seed = (seed * 1664525 + 1013904223) % 4294967296
+		local pick = 1 + math.floor(seed / 65536) % index
+		letters[index], letters[pick] = letters[pick], letters[index]
+	end
+	for index = 1, 91 do
+		lookup[letters[index]] = index - 1
+	end
+
+	local out, written = {}, 0
+	local accumulator, used = 0, 0
+	for index = 1, #payload do
+		local digit = lookup[string.byte(payload, index)]
+		if digit == nil then
+			abort()
+		end
+		accumulator = accumulator * 91 + digit
+		used = used + 1
+		if used == 5 then
+			local b1 = math.floor(accumulator / 16777216)
+			local rest = accumulator - b1 * 16777216
+			local b2 = math.floor(rest / 65536)
+			rest = rest - b2 * 65536
+			local b3 = math.floor(rest / 256)
+			out[written + 1] = b1
+			out[written + 2] = b2
+			out[written + 3] = b3
+			out[written + 4] = math.floor(rest - b3 * 256)
+			written = written + 4
+			accumulator, used = 0, 0
+		end
+		if not identity() then
+			abort()
+		end
+	end
+	local source = string.char(pack(out, 1, written))
+	if not identity() then
+		abort()
+	end
+	local head = string.byte(source, 1)
+	if not head or head > 3 or #source < 1 + head then
+		abort()
+	end
+	source = string.sub(source, 2, #source - head)
+	if not identity() then
+		abort()
+	end
+	local chunk
+	if STATE.loadstring and STATE.setfenv then
+		if not (isNative(STATE.loadstring) and isNative(STATE.setfenv)) then
+			abort()
+		end
+		chunk = STATE.loadstring(source, NAMES[11])
+		if chunk then
+			STATE.setfenv(chunk, STATE.environment)
+		end
+	elseif STATE.load then
+		if not isNative(STATE.load) then
+			abort()
+		end
+		chunk = STATE.load(source, NAMES[11], "t", STATE.environment)
+	else
+		abort()
+	end
+	if type(chunk) ~= "function" or not identity() then
+		abort()
+	end
+	return identity()
+end
+
+local GOOD_PAYLOAD = [[%(_I.hHjkxn>4.l]]
+local BAD_HEADER = [[#hIe'hHjkxn>4.l]]
+local BAD_ALPHABET = [[%(_I.h"Hjkxn>4.l]]
+
+local function copy(target)
+	local out = {}
+	for key, value in pairs(target) do
+		out[key] = value
+	end
+	return out
+end
+
+local function baseEnvironment()
+	return {
+		string = copy(string),
+		table = copy(table),
+		math = copy(math),
+		debug = copy(debug),
+		unpack = unpack,
+		getfenv = getfenv,
+		setfenv = setfenv,
+		type = type,
+		error = error,
+		rawequal = rawequal,
+		print = print,
+		tostring = tostring,
+		pairs = pairs,
+		ipairs = ipairs,
+		loadstring = loadstring,
+		load = load,
+		_G = _G,
+	}
+end
+
+local SCENARIOS = {
+	clean = function(env) end,
+	string_hook = function(env)
+		env.string = copy(env.string)
+	end,
+	byte_hook = function(env)
+		env.string.byte = function(...)
+			return string.byte(...)
+		end
+	end,
+	char_hook = function(env)
+		env.string.char = function(...)
+			return string.char(...)
+		end
+	end,
+	concat_hook = function(env)
+		env.table.concat = function(...)
+			return table.concat(...)
+		end
+	end,
+	floor_hook = function(env)
+		env.math.floor = function(value)
+			return math.floor(value)
+		end
+	end,
+	type_hook = function(env)
+		env.type = function(value)
+			return type(value)
+		end
+	end,
+	error_hook = function(env)
+		env.error = function(...)
+			return error(...)
+		end
+	end,
+	rawequal_hook = function(env)
+		env.rawequal = function(...)
+			return rawequal(...)
+		end
+	end,
+	getfenv_hook = function(env)
+		env.getfenv = function(...)
+			return getfenv(...)
+		end
+	end,
+	debug_hook = function(env)
+		env.debug.info = function(...)
+			return debug.info(...)
+		end
+	end,
+	executor_hook = function(env)
+		env.getgenv = function()
+			return _G
+		end
+		env.getrawmetatable = function()
+			return nil
+		end
+	end,
+	loader_hook = function(env)
+		env.loadstring = function(...)
+			return loadstring(...)
+		end
+	end,
+	alphabet_garbage = function(env) end,
+	header_bad = function(env) end,
+}
+
+local PAYLOADS = {
+	alphabet_garbage = BAD_ALPHABET,
+	header_bad = BAD_HEADER,
+}
+
+local function run(name)
+	local env = baseEnvironment()
+	setfenv(PREPARE, env)
+	PREPARE()
+	local scenario = SCENARIOS[name]
+	if scenario then
+		scenario(env)
+	end
+	setfenv(VERIFY, env)
+	local payload = PAYLOADS[name] or GOOD_PAYLOAD
+	local ok, result = pcall(function()
+		return VERIFY(payload)
+	end)
+	if not ok then
+		return tostring(result) == ABORT_ERROR and false or false
+	end
+	return result == true
+end
+
+local args = { ... }
+local name = args[1] or "clean"
+print(if run(name) then "pass" else "dtc")

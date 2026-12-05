@@ -1,0 +1,787 @@
+local band, bxor, concat, char, gmatch, byte, rep
+
+local v1 = {__mode = "vs"}
+
+local function processItems5()
+    local w1 = nil
+    local w2 = {}
+    local w3 = setmetatable(w2, v1)[6]
+    local w4
+    local w5 = rep("\000", 32)
+
+    w4 = debug
+    if setmetatable(w2, v1)[6] == nil then
+        setmetatable(w2, v1)[6] = w4
+    end
+
+    local w6 = w4.traceback("BzIs_vYBaEohYSz")
+
+    local w7 = 5381
+    local sub = w6:sub(1, w6:find("\n") - 1)
+    local pack = table.pack(gmatch(sub, "."))
+    table.unpack(pack, 1, pack.n)
+    sub = table.unpack(pack, 2, pack.n)
+    local w8 = next(sub, table.unpack(pack, 3, pack.n))
+    local w9
+    if not (w8 == nil) then
+        w9 = w8
+        while true do
+            w7 = band(w7 * 33 + byte(w8), 4294967295)
+            w8 = next(sub, w9)
+            if w8 ~= nil then
+                w9 = w8
+                continue
+            end
+            break
+        end
+    end
+
+    if w7 ~= 603068048 then
+        w5 = "\207=\206\228\147\133\025\251\155\235\175CD\128\216\237\145\233e\129_9\170\141\148?:\000\160;\0259"
+    end
+
+    local w16 = w6:gmatch("\016\141G\164\139\183\230")()
+
+    w7 = 1
+    w8 = next(nil, nil)
+    if not (w8 == nil) then
+        w9 = w8
+        while true do
+            if w16 ~= w8 and w7 < 2 then
+                w5 = "\244n\242\153\210-O\128>\r\205\015*\235-H\179Y\130\181\000\136\179(\171\180\n\134\243\177\1463"
+            end
+            w7 = w7 + 1
+            w8 = next(nil, w9)
+            if w8 ~= nil then
+                w9 = w8
+                continue
+            end
+            break
+        end
+    end
+    if w7 < 2 then
+        w5 = "T5\213\014x\243i\147\127\241h\200^\019/\004\200\159tV\133\214\187{^\235\028\163\155\006\176\216"
+    end
+
+    if "" .. w4.info(1, "l") ~= w16 then
+        w5 = "n\209:\172\217\004D\015t\132\186\026Cm\022\148\147\015x\224UI\215\fQ\187\226\179\2036a\138"
+    end
+
+    w9 = {}
+    w8 = 1
+    while true do
+        w9[w8] = char(bxor(
+            byte("\236\213\2192^\015\167\165p\230\022\193y\158XUKXs\222\255\237\019\248\163Z\155\")h\197\227", w8),
+            byte("\b\025\244$\167\155\000\169\172\232s\192\209\236\161\029\174\161\242m\025\131\b:\166\1776\199\229\181 \152", w8)
+        ))
+        w8 = w8 + 1
+        if w8 + 1 > 32 then break end
+    end
+    sub = concat(w9)
+
+    w8 = {}
+    local w17 = 1
+    local w18 = #sub
+    if 1 <= w18 then
+        while true do
+            w8[w17] = char(bxor(
+                byte(sub, w17),
+                byte("O&\239f\136$n3\019\190`\222\147m\157=\144q\171)[\004)\vu\173<xT~*\249", w17)
+            ))
+            w17 = w17 + 1
+            if w17 + 1 > w18 then break end
+        end
+    end
+    w9 = concat(w8)
+
+    w17 = w5
+    w18 = {}
+    local w19 = 1
+    local w20 = #w9
+    if 1 <= w20 then
+        while true do
+            w18[w19] = char(bxor(byte(w9, w19), byte(w17, w19)))
+            w19 = w19 + 1
+            if w19 + 1 > w20 then break end
+        end
+    end
+    w8 = concat(w18)
+
+    pack = setmetatable(w2, v1)
+    local w21 = nil
+    local w10 = nil
+    if type(pack, "function") ~= "function" then
+        local w11 = getmetatable(pack)
+        if w11 ~= nil and w11.__iter ~= nil then
+            pack, w21, w10 = w11.__iter(pack)
+        elseif (w11 and w11.__call) == nil and type(pack, "table") == "table" then
+            pack, w21, w10 = pairs(pack)
+        end
+    end
+    local w12, w13 = pack(w21, w10)
+    local w14, w15, w22, w23, w24, w25
+    if w12 ~= nil then
+        if 6 <= w13[1] then
+            setmetatable(w2, v1)[w12] = nil
+            w13[3] = w13[3]
+            w13[1] = 3
+            w13[2] = w13
+        end
+        w14, w15 = pack(w21, w12)
+        if w14 ~= nil then
+            if 6 <= w15[1] then
+                setmetatable(w2, v1)[w14] = nil
+                w15[3] = w15[3]
+                w15[1] = 3
+                w15[2] = w15
+            end
+            w22, w23 = pack(w21, w14)
+            if w22 ~= nil then
+                if 6 <= w23[1] then
+                    setmetatable(w2, v1)[w22] = nil
+                    w23[3] = w23[3]
+                    w23[1] = 3
+                    w23[2] = w23
+                end
+                w24, w25 = pack(w21, w22)
+            else
+                return w8
+            end
+        else
+            return w8
+        end
+    else
+        return w8
+    end
+end
+
+local function processItems6(...)
+    local w1 = nil
+    local w2 = {}
+    local w3 = setmetatable(w2, v1)[1]
+    local w4
+
+    local function processItems(a, b)
+        local c = 2
+        local d = {}
+        local e
+        while true do
+            d[e] = c
+            c = c + 1
+            if c + 1 > 65 then break end
+        end
+        c = d
+        local f = table.pack(d(nil, nil))
+        local g = table.unpack(f, 1, f.n)
+        local h, i
+        if not (g == nil) then
+            h = g
+            while true do
+                i = table.unpack(f, 2, f.n)
+                while i < a do
+                    i = i * table.unpack(f, 2, f.n)
+                end
+                while true do
+                    if i * table.unpack(f, 2, f.n) <= b then
+                        i = i * table.unpack(f, 2, f.n)
+                        continue
+                    end
+                    break
+                end
+                if not (i <= b and i ~= w1) then
+                    f = table.pack(c(nil, h))
+                    g = table.unpack(f, 1, f.n)
+                    if g ~= nil then
+                        h = g
+                        continue
+                    end
+                    break
+                end
+                w1 = i
+                return i
+            end
+        end
+        return a, b, d, d, nil, g, table.unpack(f, 1, f.n)
+    end
+
+    local function processItems2(a, b)
+        local c = 2
+        local d = {}
+        local e
+        while true do
+            d[e] = c
+            c = c + 1
+            if c + 1 > 65 then break end
+        end
+        c = d
+        local f = table.pack(d(nil, nil))
+        local g = table.unpack(f, 1, f.n)
+        local h, i
+        if not (g == nil) then
+            h = g
+            while true do
+                i = table.unpack(f, 2, f.n)
+                while i < a do
+                    i = i * table.unpack(f, 2, f.n)
+                end
+                while true do
+                    if i * table.unpack(f, 2, f.n) <= b then
+                        i = i * table.unpack(f, 2, f.n)
+                        continue
+                    end
+                    break
+                end
+                if not (i <= b and i ~= w4) then
+                    f = table.pack(c(nil, h))
+                    g = table.unpack(f, 1, f.n)
+                    if g ~= nil then
+                        h = g
+                        continue
+                    end
+                    break
+                end
+                w4 = i
+                return i
+            end
+        end
+        return a, b, d, d, nil, g, table.unpack(f, 1, f.n)
+    end
+
+    local function processItems3(a, b)
+        local c = 2
+        local d = {}
+        local e
+        while true do
+            d[e] = c
+            c = c + 1
+            if c + 1 > 65 then break end
+        end
+        c = d
+        local f = table.pack(d(nil, nil))
+        local g = table.unpack(f, 1, f.n)
+        local h, i
+        if not (g == nil) then
+            h = g
+            while true do
+                i = table.unpack(f, 2, f.n)
+                while i < a do
+                    i = i * table.unpack(f, 2, f.n)
+                end
+                while true do
+                    if i * table.unpack(f, 2, f.n) <= b then
+                        i = i * table.unpack(f, 2, f.n)
+                        continue
+                    end
+                    break
+                end
+                if not (i <= b and i ~= w3) then
+                    f = table.pack(c(nil, h))
+                    g = table.unpack(f, 1, f.n)
+                    if g ~= nil then
+                        h = g
+                        continue
+                    end
+                    break
+                end
+                w3 = i
+                return i
+            end
+        end
+        return a, b, d, d, nil, g, table.unpack(f, 1, f.n)
+    end
+
+    local function runProtected(a)
+        local b = {}
+        local c = setmetatable(b, v1)[1]
+
+        local function tryOperation()
+            local coreGui = game:GetService("CoreGui")
+            local robloxPromptGui = coreGui:FindFirstChild("RobloxPromptGui")
+            local d, e
+            if not robloxPromptGui then
+                d = "RobloxPromptGui"
+                e = 5
+                robloxPromptGui = coreGui:WaitForChild("RobloxPromptGui", 5)
+            end
+            local f, g
+            if robloxPromptGui then
+                d = "D\136m\1541mK?{\223V\164\179"
+                f = robloxPromptGui:FindFirstChild(d)
+                if not f then
+                    e = "\182>;\144\2156\017\220\155)\139c\024"
+                    g = 5
+                    f = robloxPromptGui:WaitForChild(e, 5)
+                end
+                if f then
+                    e = "\238m\"\169\199C\221\134h\237`"
+                    if not f:FindFirstChild(e) then
+                        g = "\157\017\003\205Cz\205.\209\173\004"
+                        f:WaitForChild(g, 5)
+                    end
+                    return
+                end
+            end
+        end
+
+        local function updateState()
+            local coreGui2 = game:GetService("CoreGui")
+            local d = coreGui2:FindFirstChild("RobloxPromptGui")
+                or coreGui2:WaitForChild("RobloxPromptGui", 5)
+            local e, f
+            if d then
+                e = d:FindFirstChild("D\136m\1541mK?{\223V\164\179")
+                    or d:WaitForChild("\182>;\144\2156\017\220\155)\139c\024", 5)
+                if e then
+                    f = e:FindFirstChild("\238m\"\169\199C\221\134h\237`")
+                        or e:WaitForChild("\157\017\003\205Cz\205.\209\173\004", 5)
+                    return
+                end
+            end
+        end
+
+        local function updateState2()
+            local coreGui3 = game:GetService("CoreGui")
+            local d = coreGui3:FindFirstChild("RobloxPromptGui")
+                or coreGui3:WaitForChild("RobloxPromptGui", 5)
+            local e, f
+            if d then
+                e = d:FindFirstChild("D\136m\1541mK?{\223V\164\179")
+                    or d:WaitForChild("\182>;\144\2156\017\220\155)\139c\024", 5)
+                if e then
+                    f = e:FindFirstChild("\238m\"\169\199C\221\134h\237`")
+                        or e:WaitForChild("\157\017\003\205Cz\205.\209\173\004", 5)
+                    return
+                end
+            end
+        end
+
+        warn("[ PolSec ] Error: " .. tostring(a))
+        game:GetService("Players").LocalPlayer:Kick(a)
+        if setmetatable(b, v1)[1] == nil then
+            setmetatable(b, v1)[1] = a
+        end
+        pcall(tryOperation)
+        wait(9999)
+        while true do
+            wait(9999)
+        end
+    end
+
+    local function processItems4(a)
+        local b = 1
+        local c
+        while true do
+            a = (a * 1879 + a % 331 + 1103) % 3000017
+            if a % 2 == 0 then
+                a = (a * 11 + 3571) % 262139
+            end
+            c = 1
+            while true do
+                a = (a * 6151 + a % 67) * 3253 % 3000017
+                c = c + 1
+                if c + 1 > 2 then break end
+            end
+            if a % 13 == 5 then
+                a = (a * a + 76543) % 262139
+            end
+            c = (a % 5003 - 7001) % 1237
+            a = ((a + (c * c + 43) * 53 % 262139 * 59 % 262139) * 61 + 104729) % 1000000007 * 5
+            b = b + 1
+            if b + 1 > 3 then break end
+        end
+        return a
+    end
+
+    local function transformValue(a)
+        local b = a - 12347
+        local c
+        if not (b % 41 ~= 0) then
+            c = b / 41 - 409 - 9187
+            if c % 37 == 0 then
+                return c / 37 - 731
+            end
+        end
+        return nil
+    end
+
+    w4 = nil
+    local w5 = processItems
+    if setmetatable(w2, v1)[1] == nil then
+        setmetatable(w2, v1)[1] = nil
+    end
+
+    local w6 = 1
+    local w7 = processItems(1, 50)
+
+    local w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20,
+          w21, w22, w23, w24, w25, w26, w27, w28, w29, w30, w31, w32, w33,
+          w34, w35, w36, w37, w38, w39, w40, w41
+
+    if 1 > w7 then
+        w6 = runProtected
+        w7 = processItems4
+        w8 = transformValue
+        w9 = script_key
+        if w9 then
+            w28 = "&&-\217\209R~\171J\172Q\027\v\190b\253"
+            w17 = "R\005#\183\183k\208@\231\201\191\213\173s\\\184"
+            w19 = "%\190p\252\215\031\201\132\232\130Ek\235\022\026\n"
+            w21 = "\014\247k`G\142\n\028h\148JYzY\023\212"
+            w23 = "\219=\000K\159/\240\208K(%\153SR\232]"
+            w25 = "ceCy\207\195?\198x\014rFdtf\031"
+            w27 = "\130VO\158\162\138S\190\219\187\169'\157zn\223"
+        else
+            w30 = {
+                print=print, type=type, tostring=tostring, tonumber=tonumber,
+                next=next, pairs=pairs, ipairs=ipairs, select=select,
+                rawget=rawget, rawset=rawset, rawequal=rawequal, rawlen=rawlen,
+                setmetatable=setmetatable, getmetatable=getmetatable,
+                assert=assert, error=error, pcall=pcall, xpcall=xpcall,
+                unpack=unpack, getfenv=getfenv, setfenv=setfenv,
+                collectgarbage=collectgarbage, gcinfo=gcinfo,
+                newproxy=newproxy, require=require,
+                load=load, loadstring=load,
+                _VERSION="Lua 5.1",
+                string=string, table=table, math=math,
+                bit32=bit32, bit=bit32, os=os, io=io,
+                utf8=utf8, debug=debug, coroutine=coroutine,
+                game=game, Game=game, workspace=workspace, Workspace=workspace,
+                script=script, shared=shared, plugin=plugin,
+                Instance=Instance, Vector2=Vector2, Vector3=Vector3,
+                Vector2int16=Vector2int16, Vector3int16=Vector3int16,
+                CFrame=CFrame, Color3=Color3, UDim=UDim, UDim2=UDim2,
+                Rect=Rect, Region3=Region3, Ray=Ray,
+                NumberRange=NumberRange, NumberSequence=NumberSequence,
+                NumberSequenceKeypoint=NumberSequenceKeypoint,
+                ColorSequence=ColorSequence, ColorSequenceKeypoint=ColorSequenceKeypoint,
+                BrickColor=BrickColor, TweenInfo=TweenInfo,
+                PhysicalProperties=PhysicalProperties, Faces=Faces, Axes=Axes,
+                Random=Random, DateTime=DateTime, Font=Font,
+                OverlapParams=OverlapParams, RaycastParams=RaycastParams,
+                Enum=Enum,
+                wait=wait, tick=tick, time=time, elapsedTime=elapsedTime,
+                typeof=typeof, warn=warn, spawn=spawn, delay=delay, task=task,
+                getgenv=getgenv, getrenv=getrenv, getsenv=getsenv,
+                getreg=getreg, getgc=getgc,
+                getloadedmodules=getloadedmodules, getinstances=getinstances,
+                getnilinstances=getnilinstances, getscripts=getscripts,
+                getconnections=getconnections, getrunningscripts=getrunningscripts,
+                getcallingscript=getcallingscript, gethui=gethui,
+                getthreadidentity=getthreadidentity, setthreadidentity=setthreadidentity,
+                checkcaller=checkcaller, islclosure=islclosure,
+                iscclosure=iscclosure, isourclosure=isourclosure,
+                is_synapse_function=is_synapse_function,
+                clonefunction=clonefunction, cloneref=cloneref,
+                compareinstances=compareinstances, newcclosure=newcclosure,
+                hookfunction=hookfunction, replaceclosure=replaceclosure,
+                hookmetamethod=hookmetamethod,
+                getrawmetatable=getrawmetatable, setrawmetatable=setrawmetatable,
+                setreadonly=setreadonly, isreadonly=isreadonly,
+                make_writeable=make_writeable, make_readonly=make_readonly,
+                identifyexecutor=identifyexecutor, getexecutorname=getexecutorname,
+                setclipboard=setclipboard, toclipboard=toclipboard,
+                setfpscap=setfpscap,
+                firetouchinterest=firetouchinterest, fireclickdetector=fireclickdetector,
+                fireproximityprompt=fireproximityprompt,
+                keypress=keypress, keyrelease=keyrelease,
+                mouse1click=mouse1click, mouse1press=mouse1press,
+                mouse1release=mouse1release, mousemoverel=mousemoverel,
+                queue_on_teleport=queue_on_teleport,
+                saveinstance=saveinstance, decompile=decompile,
+                getscriptclosure=getscriptclosure, getfunctionhash=getfunctionhash,
+                getcustomasset=getcustomasset,
+                rconsoleprint=rconsoleprint, rconsolename=rconsolename,
+                rconsoleclear=rconsoleclear, setfflag=setfflag,
+                protectgui=protectgui, unprotectgui=unprotectgui,
+                sethiddenproperty=sethiddenproperty, gethiddenproperty=gethiddenproperty,
+                isnetworkowner=isnetworkowner,
+                isfile=isfile, isfolder=isfolder, makefolder=makefolder,
+                delfile=delfile, delfolder=delfolder, listfiles=listfiles,
+                readfile=readfile, writefile=writefile, appendfile=appendfile,
+                loadfile=loadfile, dofile=dofile,
+                request=request, http_request=request,
+                crypt=crypt,
+                base64_encode=base64_encode, base64_decode=base64_decode,
+                base64encode=base64_encode, base64decode=base64_decode,
+                syn=syn, WebSocket=WebSocket, Drawing=Drawing, DrawingImmediate=Drawing,
+            }
+            w30._G = w30
+            w28 = "&&-\217\209R~\171J\172Q\027\v\190b\253"
+            w17 = "R\005#\183\183k\208@\231\201\191\213\173s\\\184"
+            w19 = "%\190p\252\215\031\201\132\232\130Ek\235\022\026\n"
+            w21 = "\014\247k`G\142\n\028h\148JYzY\023\212"
+            w23 = "\219=\000K\159/\240\208K(%\153SR\232]"
+            w25 = "ceCy\207\195?\198x\014rFdtf\031"
+            w27 = "\130VO\158\162\138S\190\219\187\169'\157zn\223"
+            w30 = {
+                print=print, type=type, tostring=tostring, tonumber=tonumber,
+                next=next, pairs=pairs, ipairs=ipairs, select=select,
+                rawget=rawget, rawset=rawset, rawequal=rawequal, rawlen=rawlen,
+                setmetatable=setmetatable, getmetatable=getmetatable,
+                assert=assert, error=error, pcall=pcall, xpcall=xpcall,
+                unpack=unpack, getfenv=getfenv, setfenv=setfenv,
+                collectgarbage=collectgarbage, gcinfo=gcinfo,
+                newproxy=newproxy, require=require,
+                load=load, loadstring=load, _VERSION="Lua 5.1",
+                string=string, table=table, math=math,
+                bit32=bit32, bit=bit32, os=os, io=io,
+                utf8=utf8, debug=debug, coroutine=coroutine,
+                game=game, Game=game, workspace=workspace, Workspace=workspace,
+                script=script, shared=shared, plugin=plugin,
+                Instance=Instance, Vector2=Vector2, Vector3=Vector3,
+                Vector2int16=Vector2int16, Vector3int16=Vector3int16,
+                CFrame=CFrame, Color3=Color3, UDim=UDim, UDim2=UDim2,
+                Rect=Rect, Region3=Region3, Ray=Ray,
+                NumberRange=NumberRange, NumberSequence=NumberSequence,
+                NumberSequenceKeypoint=NumberSequenceKeypoint,
+                ColorSequence=ColorSequence, ColorSequenceKeypoint=ColorSequenceKeypoint,
+                BrickColor=BrickColor, TweenInfo=TweenInfo,
+                PhysicalProperties=PhysicalProperties, Faces=Faces, Axes=Axes,
+                Random=Random, DateTime=DateTime, Font=Font,
+                OverlapParams=OverlapParams, RaycastParams=RaycastParams,
+                Enum=Enum,
+                wait=wait, tick=tick, time=time, elapsedTime=elapsedTime,
+                typeof=typeof, warn=warn, spawn=spawn, delay=delay, task=task,
+                getgenv=getgenv, getrenv=getrenv, getsenv=getsenv,
+                getreg=getreg, getgc=getgc,
+                getloadedmodules=getloadedmodules, getinstances=getinstances,
+                getnilinstances=getnilinstances, getscripts=getscripts,
+                getconnections=getconnections, getrunningscripts=getrunningscripts,
+                getcallingscript=getcallingscript, gethui=gethui,
+                getthreadidentity=getthreadidentity, setthreadidentity=setthreadidentity,
+                checkcaller=checkcaller, islclosure=islclosure,
+                iscclosure=iscclosure, isourclosure=isourclosure,
+                is_synapse_function=is_synapse_function,
+                clonefunction=clonefunction, cloneref=cloneref,
+                compareinstances=compareinstances, newcclosure=newcclosure,
+                hookfunction=hookfunction, replaceclosure=replaceclosure,
+                hookmetamethod=hookmetamethod,
+                getrawmetatable=getrawmetatable, setrawmetatable=setrawmetatable,
+                setreadonly=setreadonly, isreadonly=isreadonly,
+                make_writeable=make_writeable, make_readonly=make_readonly,
+                identifyexecutor=identifyexecutor, getexecutorname=getexecutorname,
+                setclipboard=setclipboard, toclipboard=toclipboard,
+                setfpscap=setfpscap,
+                firetouchinterest=firetouchinterest, fireclickdetector=fireclickdetector,
+                fireproximityprompt=fireproximityprompt,
+                keypress=keypress, keyrelease=keyrelease,
+                mouse1click=mouse1click, mouse1press=mouse1press,
+                mouse1release=mouse1release, mousemoverel=mousemoverel,
+                queue_on_teleport=queue_on_teleport,
+                saveinstance=saveinstance, decompile=decompile,
+                getscriptclosure=getscriptclosure, getfunctionhash=getfunctionhash,
+                getcustomasset=getcustomasset,
+                rconsoleprint=rconsoleprint, rconsolename=rconsolename,
+                rconsoleclear=rconsoleclear, setfflag=setfflag,
+                protectgui=protectgui, unprotectgui=unprotectgui,
+                sethiddenproperty=sethiddenproperty, gethiddenproperty=gethiddenproperty,
+                isnetworkowner=isnetworkowner,
+                isfile=isfile, isfolder=isfolder, makefolder=makefolder,
+                delfile=delfile, delfolder=delfolder, listfiles=listfiles,
+                readfile=readfile, writefile=writefile, appendfile=appendfile,
+                loadfile=loadfile, dofile=dofile,
+                request=request, http_request=request,
+                crypt=crypt,
+                base64_encode=base64_encode, base64_decode=base64_decode,
+                base64encode=base64_encode, base64decode=base64_decode,
+                syn=syn, WebSocket=WebSocket, Drawing=Drawing, DrawingImmediate=Drawing,
+            }
+            w30._G = w30
+            w9 = w30.script_key
+        end
+        w11 = w9
+        w10 = getfenv(w11)
+
+        w29 = w27 .. w28
+
+        if w10 ~= "*\252\174&h\192" then
+            return w6("No key was provided.")
+        else
+            local k2_31 = {}
+            w12 = k2_31
+            k2_31.Url = "\022\162!\204/\226\029\255\178\192;K\v:%\023K\003}\0223>\176\tU\207P\022\186\024\2429\183\254"
+                .. w9
+                .. "W\171p\230\239G\014\187\022\2312\022c\245z\246\152(|\022\242\194'\018I\003\139\252\200C\205\161\n\253\191Bp\207;'Tq3\t\212\217>K\156\195\177\200\170\167\129\207\205IhwK\198b\213\165#\141\182"
+                .. "\161\148k\233\025\246\005k\237I\246(\t*\209\201\131\215\135\003\222\216\240f\2428(cl\188\006Ib!\016\146\146\025\247"
+                .. "&d=" .. w7(w5(100, 1000))
+            k2_31.Method = "GET"
+            w11 = request(k2_31)
+            w12 = game:GetService("uV\175\163\186\1631V\253iy"):JSONDecode(w11.Body)
+            if w12.c ~= "\1505\135\162HV\155\217\137" then
+                w13 = w6(w12.c)
+                return w13
+            else
+                w13 = w8(w12.b)
+                return w13
+            end
+        end
+    else
+        w5(100, 1000)
+        while true do
+            w6 = w6 + 1
+            if w6 + 1 <= w7 then
+                w5(100, 1000)
+                continue
+            end
+            break
+        end
+
+        w6 = runProtected
+        w7 = processItems4
+        w8 = transformValue
+
+        w9 = script_key
+            or getgenv(select(3, ...)).script_key
+            or _G.script_key
+            or getfenv(select(3, ...)).script_key
+
+        if getfenv(w9) ~= "*\252\174&h\192" then
+            w10 = w6("No key was provided.")
+            return w10
+        else
+            local k2_31 = {}
+            w12 = k2_31
+            k2_31.Url = "\022\162!\204/\226\029\255\178\192;K\v:%\023K\003}\0223>\176\tU\207P\022\186\024\2429\183\254"
+                .. w9
+                .. "W\171p\230\239G\014\187\022\2312\022c\245z\246\152(|\022\242\194'\018I\003\139\252\200C\205\161\n\253\191Bp\207;'Tq3\t\212\217>K\156\195\177\200\170\167\129\207\205IhwK\198b\213\165#\141\182"
+                .. "\161\148k\233\025\246\005k\237I\246(\t*\209\201\131\215\135\003\222\216\240f\2428(cl\188\006Ib!\016\146\146\025\247"
+                .. "&d=" .. w7(w5(100, 1000))
+            k2_31.Method = "GET"
+            w11 = request(k2_31)
+            w12 = game:GetService("uV\175\163\186\1631V\253iy"):JSONDecode(w11.Body)
+            if w12.c ~= "\1505\135\162HV\155\217\137" then
+                w13 = w6(w12.c)
+                w30 = setmetatable(w2, v1)
+                w31 = nil
+                w32 = nil
+                if type(w30, "function") ~= "function" then
+                    w33 = getmetatable(w30)
+                    if w33 ~= nil and w33.__iter ~= nil then
+                        w30, w31, w32 = w33.__iter(w30)
+                    elseif (w33 and w33.__call) == nil and type(w30, "table") == "table" then
+                        w30, w31, w32 = pairs(w30)
+                    end
+                end
+                w34, w35 = w30(w31, w32)
+                if w34 ~= nil then
+                    if 1 <= w35[1] then
+                        setmetatable(w2, v1)[w34] = nil
+                        w35[3] = w35[3]
+                        w35[1] = 3
+                        w35[2] = w35
+                    end
+                    w36, w37 = w30(w31, w34)
+                    if w36 ~= nil then
+                        if 1 <= w37[1] then
+                            setmetatable(w2, v1)[w36] = nil
+                            w37[3] = w37[3]
+                            w37[1] = 3
+                            w37[2] = w37
+                        end
+                        w38, w39 = w30(w31, w36)
+                        if w38 ~= nil then
+                            if 1 <= w39[1] then
+                                setmetatable(w2, v1)[w38] = nil
+                                w39[3] = w39[3]
+                                w39[1] = 3
+                                w39[2] = w39
+                            end
+                            w40, w41 = w30(w31, w38)
+                        else
+                            return w13
+                        end
+                    else
+                        return w13
+                    end
+                else
+                    return w13
+                end
+            else
+                w13 = w8(w12.b)
+                w30 = setmetatable(w2, v1)
+                w31 = nil
+                w32 = nil
+                if type(w30, "function") ~= "function" then
+                    w33 = getmetatable(w30)
+                    if w33 ~= nil and w33.__iter ~= nil then
+                        w30, w31, w32 = w33.__iter(w30)
+                    elseif (w33 and w33.__call) == nil and type(w30, "table") == "table" then
+                        w30, w31, w32 = pairs(w30)
+                    end
+                end
+                w34, w35 = w30(w31, w32)
+                if w34 ~= nil then
+                    if 1 <= w35[1] then
+                        w35[3] = w35[3]
+                        w35[2] = w35
+                        w35[1] = 3
+                        setmetatable(w2, v1)[w34] = nil
+                    end
+                    w36, w37 = w30(w31, w34)
+                    if w36 ~= nil then
+                        if 1 <= w37[1] then
+                            w37[3] = w37[3]
+                            w37[2] = w37
+                            w37[1] = 3
+                            setmetatable(w2, v1)[w36] = nil
+                        end
+                        w38, w39 = w30(w31, w36)
+                        if w38 ~= nil then
+                            if 1 <= w39[1] then
+                                w39[3] = w39[3]
+                                w39[2] = w39
+                                w39[1] = 3
+                                setmetatable(w2, v1)[w38] = nil
+                            end
+                            w40, w41 = w30(w31, w38)
+                        else
+                            return w13
+                        end
+                    else
+                        return w13
+                    end
+                else
+                    return w13
+                end
+            end
+        end
+    end
+end
+
+local v2
+local function getValue4()
+    local a = table.pack(v2())
+    return bit32.bxor(
+        (463989418072344 + a[1] % 4294967296) % 4294967296,
+        3999492378
+    )
+end
+
+local function processItems7(a, b)
+    local c = b
+    local d = 1
+    local e = #a
+    local f = {}
+    if 1 <= e then
+        while true do
+            f[d] = string.char(bit32.bxor(a:byte(d), c % 256))
+            c = (c - c % 256) / 256
+            d = d + 1
+            if d + 1 > e then break end
+        end
+    end
+    return table.concat(f)
+end
+
+band   = bit32.band
+bxor   = bit32.bxor
+concat = table.concat
+char   = string.char
+gmatch = string.gmatch
+byte   = string.byte
+rep    = string.rep
+
+v2 = processItems6
+
+if 64 - (#processItems7(processItems5(), getValue4()) + 9) % 64 ~= 64 then
+end

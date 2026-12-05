@@ -1,0 +1,2105 @@
+--this file is was deobfuscated by Montaser
+--luaq anti tamper
+local AntiTamper = {}
+
+AntiTamper.version = "1.0"
+AntiTamper.origin = "Luaq Obfuscator v2.2"
+
+local byte, char, sub, rep = string.byte, string.char, string.sub, string.rep
+local concat, floor, ceil, mini = table.concat, math.floor, math.ceil, math.min
+local format, gmatch, find = string.format, string.gmatch, string.find
+local U32 = 4294967296
+
+local NULL_BYTE = "\0"
+local ONE_BYTE = "\1"
+local DEFAULT_GUARD_IDENTIFIER = "00000000-0000-4000-8000-000000000000"
+
+if bit32 then
+    AntiTamper.bxor = bit32.bxor
+    AntiTamper.band = bit32.band
+    AntiTamper.bnot = bit32.bnot
+    AntiTamper.bor = bit32.bor
+    AntiTamper.rrotate = bit32.rrotate
+    AntiTamper.lrotate = bit32.lrotate
+    AntiTamper.rshift = bit32.rshift
+    AntiTamper.lshift = bit32.lshift
+elseif bit then
+    AntiTamper.bxor = bit.bxor
+    AntiTamper.band = bit.band
+    AntiTamper.bnot = bit.bnot
+    AntiTamper.bor = bit.bor
+    AntiTamper.rrotate = bit.rrotate
+    AntiTamper.lrotate = bit.lrotate
+    AntiTamper.rshift = bit.rshift
+    AntiTamper.lshift = bit.lshift
+else
+    local function maskTo32(value)
+        return value & 0xFFFFFFFF
+    end
+
+    AntiTamper.bxor = function(left, ...)
+        local result = maskTo32(left)
+        for index = 1, select("#", ...) do
+            result = maskTo32(result ~ maskTo32((select(index, ...)) or 0))
+        end
+        return result
+    end
+
+    AntiTamper.band = function(left, ...)
+        local result = maskTo32(left)
+        for index = 1, select("#", ...) do
+            result = maskTo32(result & maskTo32((select(index, ...)) or 0))
+        end
+        return result
+    end
+
+    AntiTamper.bor = function(left, ...)
+        local result = maskTo32(left)
+        for index = 1, select("#", ...) do
+            result = maskTo32(result | maskTo32((select(index, ...)) or 0))
+        end
+        return result
+    end
+
+    AntiTamper.bnot = function(value)
+        return (~maskTo32(value)) & 0xFFFFFFFF
+    end
+
+    AntiTamper.rshift = function(value, count)
+        return maskTo32(value) >> count
+    end
+
+    AntiTamper.lshift = function(value, count)
+        return maskTo32(value << count)
+    end
+
+    AntiTamper.rrotate = function(value, count)
+        value = maskTo32(value)
+        count = count % 32
+        return ((value >> count) | (value << (32 - count))) & 0xFFFFFFFF
+    end
+
+    AntiTamper.lrotate = function(value, count)
+        value = maskTo32(value)
+        count = count % 32
+        return ((value << count) | (value >> (32 - count))) & 0xFFFFFFFF
+    end
+end
+
+local bxor = AntiTamper.bxor
+local band = AntiTamper.band
+local bnot = AntiTamper.bnot
+local bor = AntiTamper.bor
+local rrotate = AntiTamper.rrotate
+local lrotate = AntiTamper.lrotate
+local rshift = AntiTamper.rshift
+local lshift = AntiTamper.lshift
+
+local MESSAGE = {
+    keyLength = "Luaq key length",
+    typeString = "string",
+    cipherParameters = "Luaq cipher parameters",
+    empty = "",
+    cipherLength = "Luaq cipher length",
+    base64Character = "Luaq encoding",
+    base64Tail = "Luaq encoding tail",
+    base93Character = "Luaq base93",
+    base93Tail = "Luaq base93 tail",
+    frameLength = "Luaq frame length",
+    frameLimit = "Luaq frame limit",
+    frameMode = "Luaq frame mode",
+    truncatedFrame = "Luaq truncated frame",
+    truncatedReference = "Luaq truncated reference",
+    invalidReference = "Luaq invalid reference",
+    truncatedLiteral = "Luaq truncated literal",
+    trailingFrame = "Luaq trailing frame",
+    truncatedImage = "Luaq truncated image",
+    imageInteger = "Luaq image integer",
+    imageLength = "Luaq image length",
+    trailingImage = "Luaq trailing image",
+    regionAccessCount = "Luaq region access count",
+    regionAccess = "Luaq region access",
+    opcodeAlphabet = "Luaq opcode alphabet",
+    regionKey = "Luaq region key",
+    regionWidth = "Luaq region width",
+    regionLength = "Luaq region length",
+    regionNul = NULL_BYTE,
+    regionOne = ONE_BYTE,
+    regionAuthentication = "Luaq region authentication",
+    regionIndex = "Luaq region index",
+    streamUnavailable = "Luaq stream unavailable",
+    dependencyPrefix = "Luaq ",
+    regionKindPage = "P",
+    regionLabelPage = "page",
+    regionKindConstant = "C",
+    regionLabelConstant = "constant",
+    regionKindFunction = "function",
+    dependencySuffix = " dependency",
+    regionKindFunctionTag = "F",
+    constantIndex = "Luaq constant index",
+    infinity = "Infinity",
+    negativeInfinity = "-Infinity",
+    notANumber = "NaN",
+    numericConstant = "Luaq numeric constant",
+    constantType = "Luaq constant type",
+    instructionPointer = "Luaq instruction pointer",
+    opcodeWord = "Luaq opcode word",
+    packetLength = "Luaq packet length",
+    packetOperand = "Luaq packet operand",
+    packetIntegrity = "Luaq packet integrity",
+    hashCountMark = "#",
+    debugSourceKind = "s",
+    cSourceMarker = "[C]",
+    weakKeyAndValue = "kv",
+    metatableField = "__metatable",
+    iterationArity = "Luaq iteration arity",
+    iteratorMetamethod = "__iter",
+    callMetamethod = "__call",
+    typeTable = "table",
+    typeNumber = "number",
+    nativePrototype = "Luaq native prototype",
+    operandState = "Luaq operand state",
+    dispatch = "Luaq dispatch",
+    routeIntegrity = "Luaq route integrity",
+    arithmeticOpcode = "Luaq arithmetic opcode",
+    numericForBounds = "invalid numeric for bounds",
+    unaryOpcode = "Luaq unary opcode",
+    tableArity = "Luaq table arity",
+    watermarkPrefix = "LUAQ?",
+    watermark = "Luaq watermark",
+    authenticationKeyDomain = "LUAQ_LOCAL_AUTHENTICATION_KEY_V3" .. NULL_BYTE,
+    payloadDomain = "LUAQ_LOCAL_PAYLOAD_V3" .. NULL_BYTE,
+    capsuleAuthentication = "Luaq capsule authentication",
+    encryptionKeyDomain = "LUAQ_LOCAL_ENCRYPTION_KEY_V3" .. NULL_BYTE,
+    tamper = "Luaq tamper",
+    credentialDomainBase = "LUAQ_GUARD_CREDENTIAL_V1" .. NULL_BYTE,
+    capabilityDomainBase = "LUAQ_GUARD_CAPABILITY_V1" .. NULL_BYTE,
+    packetVector = "Luaq packet vector",
+}
+
+local ERROR = {
+    keyLength = MESSAGE.keyLength,
+    cipherParameters = MESSAGE.cipherParameters,
+    cipherLength = MESSAGE.cipherLength,
+    base64Character = MESSAGE.base64Character,
+    base64Tail = MESSAGE.base64Tail,
+    base93Character = MESSAGE.base93Character,
+    base93Tail = MESSAGE.base93Tail,
+    frameLength = MESSAGE.frameLength,
+    frameLimit = MESSAGE.frameLimit,
+    frameMode = MESSAGE.frameMode,
+    truncatedFrame = MESSAGE.truncatedFrame,
+    truncatedReference = MESSAGE.truncatedReference,
+    invalidReference = MESSAGE.invalidReference,
+    truncatedLiteral = MESSAGE.truncatedLiteral,
+    trailingFrame = MESSAGE.trailingFrame,
+    truncatedImage = MESSAGE.truncatedImage,
+    imageInteger = MESSAGE.imageInteger,
+    imageLength = MESSAGE.imageLength,
+    trailingImage = MESSAGE.trailingImage,
+    regionAccessCount = MESSAGE.regionAccessCount,
+    regionAccess = MESSAGE.regionAccess,
+    opcodeAlphabet = MESSAGE.opcodeAlphabet,
+    regionKey = MESSAGE.regionKey,
+    regionWidth = MESSAGE.regionWidth,
+    regionLength = MESSAGE.regionLength,
+    regionAuthentication = MESSAGE.regionAuthentication,
+    regionIndex = MESSAGE.regionIndex,
+    streamUnavailable = MESSAGE.streamUnavailable,
+    constantIndex = MESSAGE.constantIndex,
+    packetIntegrity = MESSAGE.packetIntegrity,
+    routeIntegrity = MESSAGE.routeIntegrity,
+    dispatch = MESSAGE.dispatch,
+    watermark = MESSAGE.watermark,
+    capsuleAuthentication = MESSAGE.capsuleAuthentication,
+    nativePrototype = MESSAGE.nativePrototype,
+    operandState = MESSAGE.operandState,
+    arithmeticOpcode = MESSAGE.arithmeticOpcode,
+    numericForBounds = MESSAGE.numericForBounds,
+    unaryOpcode = MESSAGE.unaryOpcode,
+    tableArity = MESSAGE.tableArity,
+    iterationArity = MESSAGE.iterationArity,
+    packetVector = MESSAGE.packetVector,
+    tamper = MESSAGE.tamper,
+    notTampered = "untampered",
+    unknown = "unknown failure",
+}
+
+local DOMAIN = {
+    nul = NULL_BYTE,
+    one = ONE_BYTE,
+    watermarkPrefix = MESSAGE.watermarkPrefix,
+    regionHeader = "LUAQ_REGION_V1" .. NULL_BYTE,
+    accessHeader = "LUAQ_ACCESS_V2" .. NULL_BYTE,
+    authenticationKey = MESSAGE.authenticationKeyDomain,
+    payload = MESSAGE.payloadDomain,
+    encryptionKey = MESSAGE.encryptionKeyDomain,
+    credentialBase = MESSAGE.credentialDomainBase,
+    capabilityBase = MESSAGE.capabilityDomainBase,
+    dependencyPrefix = MESSAGE.dependencyPrefix,
+    dependencySuffix = MESSAGE.dependencySuffix,
+}
+
+local REGION_KIND = {
+    page = MESSAGE.regionKindPage,
+    constant = MESSAGE.regionKindConstant,
+    ["function"] = MESSAGE.regionKindFunctionTag,
+}
+
+local REGION_LABEL = {
+    [MESSAGE.regionKindPage] = MESSAGE.regionLabelPage,
+    [MESSAGE.regionKindConstant] = MESSAGE.regionLabelConstant,
+    [MESSAGE.regionKindFunctionTag] = MESSAGE.regionKindFunction,
+}
+
+local DEBUG_MARKER = {
+    sourceKind = MESSAGE.debugSourceKind,
+    cSource = MESSAGE.cSourceMarker,
+    weakMode = MESSAGE.weakKeyAndValue,
+    metatableField = MESSAGE.metatableField,
+}
+
+local TYPE_NAME = {
+    string = MESSAGE.typeString,
+    table = MESSAGE.typeTable,
+    number = MESSAGE.typeNumber,
+}
+
+local LIMIT = {
+    frameSize = 268435456,
+    frameHeaderLength = 5,
+    minimumFrameLength = 5,
+    tagLength = 32,
+    keyLength = 32,
+    nonceLength = 12,
+    minimumRegionBlob = 44,
+    selectorLength = 8,
+    regionKeyLength = 8,
+    regionIdentifierLength = 32,
+    regionCountDivisor = 42,
+    regionWidthBound = 64,
+    opcodeWordWidthBound = 0xffff,
+    varIntMaxBytes = 5,
+}
+
+AntiTamper.MESSAGE = MESSAGE
+AntiTamper.ERROR = ERROR
+AntiTamper.DOMAIN = DOMAIN
+AntiTamper.REGION_KIND = REGION_KIND
+AntiTamper.REGION_LABEL = REGION_LABEL
+AntiTamper.LIMIT = LIMIT
+AntiTamper.DEFAULT_GUARD_IDENTIFIER = DEFAULT_GUARD_IDENTIFIER
+
+function AntiTamper.abort(message, level)
+    error(message, level or 0)
+end
+
+local function readUInt32LittleEndian(text, position)
+    local first, second, third, fourth = byte(text, position, position + 3)
+    return first + second * 0x100 + third * 65536 + fourth * 16777216
+end
+
+local function writeUInt32LittleEndian(value)
+    return char(band(value, 255), band(rshift(value, 8), 255),
+        band(rshift(value, 16), 255), rshift(value, 24))
+end
+
+local function writeUInt32BigEndian(value)
+    return char(rshift(value, 24), band(rshift(value, 16), 255),
+        band(rshift(value, 8), 255), band(value, 255))
+end
+
+local function readUInt32BigEndian(text, position)
+    local first, second, third, fourth = byte(text, position, position + 3)
+    return first * 16777216 + second * 65536 + third * 0x100 + fourth
+end
+
+AntiTamper.readUInt32LittleEndian = readUInt32LittleEndian
+AntiTamper.writeUInt32LittleEndian = writeUInt32LittleEndian
+
+function AntiTamper.hexDump(data, limit)
+    local parts = {}
+    for index = 1, mini(#data, limit or #data) do
+        parts[index] = format("%02x", byte(data, index))
+    end
+    return concat(parts)
+end
+
+function AntiTamper.hexToBytes(hexText)
+    local parts = {}
+    for pair in gmatch(hexText, "%x%x") do
+        parts[#parts + 1] = char(tonumber(pair, 16))
+    end
+    return concat(parts)
+end
+
+function AntiTamper.xorStrings(left, right)
+    if #left ~= #right then
+        AntiTamper.abort(ERROR.keyLength)
+    end
+
+    local wholeWords = floor(#left / 4)
+    local blocks = {}
+    for index = 1, wholeWords do
+        local position = (index - 1) * 4 + 1
+        blocks[index] = writeUInt32LittleEndian(
+            bxor(readUInt32LittleEndian(left, position), readUInt32LittleEndian(right, position)))
+    end
+
+    local tail = {}
+    for position = wholeWords * 4 + 1, #left do
+        tail[#tail + 1] = bxor(byte(left, position), byte(right, position))
+    end
+    if #tail > 0 then
+        blocks[#blocks + 1] = char(table.unpack(tail))
+    end
+    return concat(blocks)
+end
+
+function AntiTamper.constantTimeEqual(left, right)
+    if type(left) ~= TYPE_NAME.string or type(right) ~= TYPE_NAME.string or #left ~= #right then
+        return false
+    end
+    local accumulator = 0
+    for position = 1, #left do
+        accumulator = bor(accumulator, bxor(byte(left, position), byte(right, position)))
+    end
+    return accumulator == 0
+end
+
+local SHA256_ROUND_CONSTANTS = {
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+}
+
+function AntiTamper.sha256(message)
+    local bitLength = #message * 8
+    message = message .. char(128) .. rep(char(0), (55 - #message) % 64)
+        .. writeUInt32BigEndian(floor(bitLength / U32)) .. writeUInt32BigEndian(bitLength % U32)
+
+    local h0, h1, h2, h3, h4, h5, h6, h7 =
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+    local schedule = {}
+
+    for chunkStart = 1, #message, 64 do
+        for index = 1, 16 do
+            schedule[index] = readUInt32BigEndian(message, chunkStart + (index - 1) * 4)
+        end
+        for index = 17, 64 do
+            local earlier, later = schedule[index - 15], schedule[index - 2]
+            local smallSigma0 = bxor(rrotate(earlier, 7), rrotate(earlier, 18), rshift(earlier, 3))
+            local smallSigma1 = bxor(rrotate(later, 17), rrotate(later, 19), rshift(later, 10))
+            schedule[index] = (schedule[index - 16] + smallSigma0 + schedule[index - 7] + smallSigma1) % U32
+        end
+
+        local a, b, c, d, e, f, g, h = h0, h1, h2, h3, h4, h5, h6, h7
+        for index = 1, 64 do
+            local bigSigma1 = bxor(rrotate(e, 6), rrotate(e, 11), rrotate(e, 25))
+            local choice = bor(band(e, f), band(bnot(e), g))
+            local working1 = (h + bigSigma1 + choice + SHA256_ROUND_CONSTANTS[index]
+                + schedule[index]) % U32
+            local bigSigma0 = bxor(rrotate(a, 2), rrotate(a, 13), rrotate(a, 22))
+            local majority = bor(band(a, b), band(a, c), band(b, c))
+            local working2 = (bigSigma0 + majority) % U32
+            h, g, f, e = g, f, e, (d + working1) % U32
+            d, c, b, a = c, b, a, (working1 + working2) % U32
+        end
+
+        h0 = (h0 + a) % U32
+        h1 = (h1 + b) % U32
+        h2 = (h2 + c) % U32
+        h3 = (h3 + d) % U32
+        h4 = (h4 + e) % U32
+        h5 = (h5 + f) % U32
+        h6 = (h6 + g) % U32
+        h7 = (h7 + h) % U32
+    end
+
+    return writeUInt32BigEndian(h0) .. writeUInt32BigEndian(h1) .. writeUInt32BigEndian(h2)
+        .. writeUInt32BigEndian(h3) .. writeUInt32BigEndian(h4) .. writeUInt32BigEndian(h5)
+        .. writeUInt32BigEndian(h6) .. writeUInt32BigEndian(h7)
+end
+
+local HMAC_INNER_PAD_WORD, HMAC_OUTER_PAD_WORD = 0x36363636, 0x5c5c5c5c
+
+function AntiTamper.hmacSha256(key, data)
+    if #key > 64 then
+        key = AntiTamper.sha256(key)
+    end
+    key = key .. rep(char(0), 64 - #key)
+
+    local innerBlocks, outerBlocks = {}, {}
+    for block = 1, 16 do
+        local word = readUInt32LittleEndian(key, (block - 1) * 4 + 1)
+        innerBlocks[block] = writeUInt32LittleEndian(bxor(word, HMAC_INNER_PAD_WORD))
+        outerBlocks[block] = writeUInt32LittleEndian(bxor(word, HMAC_OUTER_PAD_WORD))
+    end
+
+    local innerDigest = AntiTamper.sha256(concat(innerBlocks) .. data)
+    return AntiTamper.sha256(concat(outerBlocks) .. innerDigest)
+end
+
+local CHACHA_STATE_CONSTANTS = { 0x61707865, 0x3320646e, 0x79622d32, 0x6b206574 }
+AntiTamper.CHACHA_STATE_CONSTANTS = CHACHA_STATE_CONSTANTS
+
+function AntiTamper.chacha20(cipherText, key, nonce, initialCounter)
+    if #key ~= LIMIT.keyLength or #nonce ~= LIMIT.nonceLength then
+        AntiTamper.abort(ERROR.cipherParameters)
+    end
+
+    local keyWords = {}
+    for index = 0, 7 do
+        keyWords[index] = readUInt32LittleEndian(key, index * 4 + 1)
+    end
+    local nonceWords = {}
+    for index = 0, 2 do
+        nonceWords[index] = readUInt32LittleEndian(nonce, index * 4 + 1)
+    end
+
+    local blockCounter = initialCounter or 1
+    local plainBlocks = {}
+
+    for blockStart = 1, #cipherText, 64 do
+        local initialState = {
+            [0] = CHACHA_STATE_CONSTANTS[1], CHACHA_STATE_CONSTANTS[2],
+            CHACHA_STATE_CONSTANTS[3], CHACHA_STATE_CONSTANTS[4],
+            keyWords[0], keyWords[1], keyWords[2], keyWords[3],
+            keyWords[4], keyWords[5], keyWords[6], keyWords[7],
+            blockCounter, nonceWords[0], nonceWords[1], nonceWords[2],
+        }
+        local state = {}
+        for index = 0, 15 do
+            state[index] = initialState[index]
+        end
+
+        local function quarterRound(first, second, third, fourth)
+            state[first] = (state[first] + state[second]) % U32
+            state[fourth] = lrotate(bxor(state[fourth], state[first]), 16)
+            state[third] = (state[third] + state[fourth]) % U32
+            state[second] = lrotate(bxor(state[second], state[third]), 12)
+            state[first] = (state[first] + state[second]) % U32
+            state[fourth] = lrotate(bxor(state[fourth], state[first]), 8)
+            state[third] = (state[third] + state[fourth]) % U32
+            state[second] = lrotate(bxor(state[second], state[third]), 7)
+        end
+
+        for _ = 1, 10 do
+            quarterRound(0, 4, 8, 12)
+            quarterRound(1, 5, 9, 13)
+            quarterRound(2, 6, 10, 14)
+            quarterRound(3, 7, 11, 15)
+            quarterRound(0, 5, 10, 15)
+            quarterRound(1, 6, 11, 12)
+            quarterRound(2, 7, 8, 13)
+            quarterRound(3, 4, 9, 14)
+        end
+
+        local keyStreamWords = {}
+        for index = 0, 15 do
+            keyStreamWords[index + 1] = writeUInt32LittleEndian((state[index] + initialState[index]) % U32)
+        end
+        local keyStream = concat(keyStreamWords)
+
+        local blockLength = mini(64, #cipherText - blockStart + 1)
+        local plainBytes = {}
+        for offset = 1, blockLength do
+            plainBytes[offset] = bxor(byte(cipherText, blockStart + offset - 1), byte(keyStream, offset))
+        end
+        plainBlocks[#plainBlocks + 1] = char(table.unpack(plainBytes))
+
+        blockCounter = (blockCounter + 1) % U32
+        if blockCounter == 0 then
+            AntiTamper.abort(ERROR.cipherLength)
+        end
+    end
+
+    return concat(plainBlocks)
+end
+
+local BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+local BASE64_VALUES = {}
+for index = 1, #BASE64_ALPHABET do
+    BASE64_VALUES[byte(BASE64_ALPHABET, index)] = index - 1
+end
+
+function AntiTamper.base64Encode(data)
+    local output, accumulator, bits = {}, 0, 0
+    for index = 1, #data do
+        accumulator = accumulator * 0x100 + byte(data, index)
+        bits = bits + 8
+        while bits >= 6 do
+            bits = bits - 6
+            local digit = floor(accumulator / 2 ^ bits)
+            output[#output + 1] = sub(BASE64_ALPHABET, digit + 1, digit + 1)
+            accumulator = accumulator % 2 ^ bits
+        end
+    end
+    if bits > 0 then
+        local digit = accumulator * 2 ^ (6 - bits)
+        output[#output + 1] = sub(BASE64_ALPHABET, digit + 1, digit + 1)
+    end
+    return concat(output)
+end
+
+function AntiTamper.base64Decode(text)
+    local output, accumulator, bits = {}, 0, 0
+    for index = 1, #text do
+        local digit = BASE64_VALUES[byte(text, index)]
+        if digit == nil then
+            AntiTamper.abort(ERROR.base64Character)
+        end
+        accumulator = accumulator * 64 + digit
+        bits = bits + 6
+        if bits >= 8 then
+            bits = bits - 8
+            output[#output + 1] = char(floor(accumulator / 2 ^ bits))
+            accumulator = accumulator % 2 ^ bits
+        end
+    end
+    if bits >= 6 or accumulator ~= 0 then
+        AntiTamper.abort(ERROR.base64Tail)
+    end
+    return concat(output)
+end
+
+local BASE93_ALPHABET = ""
+for code = 0x21, 0x7e do
+    if char(code) ~= '"' then
+        BASE93_ALPHABET = BASE93_ALPHABET .. char(code)
+    end
+end
+local BASE93_VALUES = {}
+for index = 1, #BASE93_ALPHABET do
+    BASE93_VALUES[byte(BASE93_ALPHABET, index)] = index - 1
+end
+local BASE93_RADIX, BASE93_SHORT_PAIR_LIMIT = 93, 0x1c8
+AntiTamper.BASE93_ALPHABET = BASE93_ALPHABET
+
+function AntiTamper.base93Encode(data)
+    local output, accumulator, bits = {}, 0, 0
+    for index = 1, #data do
+        accumulator = accumulator + byte(data, index) * 2 ^ bits
+        bits = bits + 8
+        if bits > 13 then
+            local pairValue
+            if accumulator % 0x2000 > BASE93_SHORT_PAIR_LIMIT then
+                pairValue = accumulator % 0x2000
+                accumulator = floor(accumulator / 0x2000)
+                bits = bits - 13
+            else
+                pairValue = accumulator % 0x4000
+                accumulator = floor(accumulator / 0x4000)
+                bits = bits - 14
+            end
+            local lowDigit = pairValue % BASE93_RADIX
+            local highDigit = floor(pairValue / BASE93_RADIX)
+            output[#output + 1] = sub(BASE93_ALPHABET, lowDigit + 1, lowDigit + 1)
+            output[#output + 1] = sub(BASE93_ALPHABET, highDigit + 1, highDigit + 1)
+        end
+    end
+    if bits > 0 then
+        local lowDigit = accumulator % BASE93_RADIX
+        output[#output + 1] = sub(BASE93_ALPHABET, lowDigit + 1, lowDigit + 1)
+        if bits > 7 or accumulator >= BASE93_RADIX then
+            local highDigit = floor(accumulator / BASE93_RADIX)
+            output[#output + 1] = sub(BASE93_ALPHABET, highDigit + 1, highDigit + 1)
+        end
+    end
+    return concat(output)
+end
+
+function AntiTamper.base93Decode(text)
+    local output, accumulator, bits, pendingValue = {}, 0, 0, -1
+    for index = 1, #text do
+        local digit = BASE93_VALUES[byte(text, index)]
+        if digit == nil then
+            AntiTamper.abort(ERROR.base93Character)
+        end
+        if pendingValue < 0 then
+            pendingValue = digit
+        else
+            local pairValue = pendingValue + digit * BASE93_RADIX
+            accumulator = accumulator + pairValue * 2 ^ bits
+            if pairValue % 0x2000 > BASE93_SHORT_PAIR_LIMIT then
+                bits = bits + 13
+            else
+                bits = bits + 14
+            end
+            while bits >= 8 do
+                output[#output + 1] = char(accumulator % 0x100)
+                accumulator = floor(accumulator / 0x100)
+                bits = bits - 8
+            end
+            pendingValue = -1
+        end
+    end
+    if pendingValue >= 0 then
+        output[#output + 1] = char((accumulator + pendingValue * 2 ^ bits) % 0x100)
+    end
+
+    local decoded = concat(output)
+    if AntiTamper.base93Encode(decoded) ~= text then
+        AntiTamper.abort(ERROR.base93Tail)
+    end
+    return decoded
+end
+
+function AntiTamper.routeHash(instructionIndex, targetIndex)
+    local mixed = (targetIndex * 0x79b9 + lshift(targetIndex, 16) * 0x9e37) % U32
+    local hash = bxor(instructionIndex, mixed)
+    hash = bxor(hash, rrotate(hash, 13))
+    hash = bxor(hash, rshift(hash, 17))
+    return bxor(hash, lshift(hash, 5))
+end
+
+function AntiTamper.buildFrame(plainText, compressor)
+    local body = plainText
+    if compressor then
+        local compressed = compressor(plainText)
+        if compressed and #compressed < #plainText then
+            body = char(1) .. writeUInt32LittleEndian(#plainText) .. compressed
+            return body
+        end
+    end
+    return char(0) .. writeUInt32LittleEndian(#plainText) .. plainText
+end
+
+function AntiTamper.readFrame(frame)
+    if #frame < LIMIT.minimumFrameLength then
+        AntiTamper.abort(ERROR.frameLength)
+    end
+
+    local mode = byte(frame, 1)
+    local declaredSize = readUInt32LittleEndian(frame, 2)
+    if declaredSize > LIMIT.frameSize then
+        AntiTamper.abort(ERROR.frameLimit)
+    end
+
+    local body = sub(frame, LIMIT.frameHeaderLength + 1)
+    if mode == 0 then
+        if #body ~= declaredSize then
+            AntiTamper.abort(ERROR.frameLength)
+        end
+        return body
+    end
+    if mode ~= 1 then
+        AntiTamper.abort(ERROR.frameMode)
+    end
+
+    local output, readPosition, writtenLength = {}, 1, 0
+    while writtenLength < declaredSize do
+        local flagByte = byte(body, readPosition)
+        if not flagByte then
+            AntiTamper.abort(ERROR.truncatedFrame)
+        end
+        readPosition = readPosition + 1
+        for bitIndex = 0, 7 do
+            if writtenLength >= declaredSize then
+                break
+            end
+            if band(flagByte, 2 ^ bitIndex) ~= 0 then
+                local lowByte, highByte = byte(body, readPosition, readPosition + 1)
+                if not highByte then
+                    AntiTamper.abort(ERROR.truncatedReference)
+                end
+                readPosition = readPosition + 2
+                local pair = lowByte + highByte * 0x100
+                local distance = floor(pair / 16) + 1
+                local length = pair % 16 + 3
+                if distance > writtenLength or writtenLength + length > declaredSize then
+                    AntiTamper.abort(ERROR.invalidReference)
+                end
+                for offset = 1, length do
+                    writtenLength = writtenLength + 1
+                    output[writtenLength] = output[writtenLength - distance]
+                end
+            else
+                local literalByte = byte(body, readPosition)
+                if not literalByte then
+                    AntiTamper.abort(ERROR.truncatedLiteral)
+                end
+                writtenLength = writtenLength + 1
+                output[writtenLength] = char(literalByte)
+                readPosition = readPosition + 1
+            end
+        end
+    end
+
+    if readPosition ~= #body + 1 then
+        AntiTamper.abort(ERROR.trailingFrame)
+    end
+    return concat(output)
+end
+
+function AntiTamper.lz77Compress(plainText, windowSize)
+    windowSize = windowSize or 255
+    local maximumMatch = 18
+    local output, position = {}, 1
+    local groupBytes, flagValue, flagBits = {}, 0, 0
+
+    local function flushGroup()
+        output[#output + 1] = char(flagValue)
+        for index = 1, #groupBytes do
+            output[#output + 1] = groupBytes[index]
+        end
+        groupBytes, flagValue, flagBits = {}, 0, 0
+    end
+
+    while position <= #plainText do
+        local bestLength, bestDistance = 0, 0
+        local searchStart = mini(position - 1, windowSize)
+        searchStart = position - searchStart
+        if searchStart < 1 then
+            searchStart = 1
+        end
+        for candidate = searchStart, position - 1 do
+            local length = 0
+            while length < maximumMatch and position + length <= #plainText
+                and byte(plainText, candidate + length) == byte(plainText, position + length) do
+                length = length + 1
+            end
+            if length >= 3 and length > bestLength then
+                bestLength = length
+                bestDistance = position - candidate
+            end
+        end
+
+        if bestLength >= 3 then
+            flagValue = flagValue + 2 ^ flagBits
+            flagBits = flagBits + 1
+            local pair = (bestDistance - 1) * 16 + (bestLength - 3)
+            groupBytes[#groupBytes + 1] = char(pair % 0x100)
+            groupBytes[#groupBytes + 1] = char(floor(pair / 0x100))
+            position = position + bestLength
+        else
+            flagBits = flagBits + 1
+            groupBytes[#groupBytes + 1] = sub(plainText, position, position)
+            position = position + 1
+        end
+
+        if flagBits == 8 then
+            flushGroup()
+        end
+    end
+
+    if flagBits > 0 then
+        flushGroup()
+    end
+    return concat(output)
+end
+
+function AntiTamper.imageReader(image)
+    local position = 1
+
+    local function readVarInt()
+        local value, multiplier = 0, 1
+        for byteCount = 1, LIMIT.varIntMaxBytes do
+            local current = byte(image, position)
+            if not current then
+                AntiTamper.abort(ERROR.truncatedImage)
+            end
+            position = position + 1
+            value = value + (current % 128) * multiplier
+            if current < 128 then
+                if value >= U32 or (byteCount > 1 and current == 0) then
+                    AntiTamper.abort(ERROR.imageInteger)
+                end
+                return value
+            end
+            multiplier = multiplier * 128
+        end
+        AntiTamper.abort(ERROR.imageInteger)
+    end
+
+    local function readString()
+        local length = readVarInt()
+        if length > #image - position + 1 then
+            AntiTamper.abort(ERROR.imageLength)
+        end
+        local value = sub(image, position, position + length - 1)
+        position = position + length
+        return value
+    end
+
+    local function assertFullyRead()
+        if position ~= #image + 1 then
+            AntiTamper.abort(ERROR.trailingImage)
+        end
+    end
+
+    local function hasRemaining()
+        return position <= #image
+    end
+
+    return readVarInt, readString, assertFullyRead, hasRemaining
+end
+
+function AntiTamper.buildImage(writerBody)
+    local buffer = {}
+
+    local function writeVarInt(value)
+        repeat
+            local digit = value % 128
+            value = floor(value / 128)
+            if value > 0 then
+                digit = digit + 128
+            end
+            buffer[#buffer + 1] = char(digit)
+        until value == 0
+    end
+
+    local function writeString(text)
+        writeVarInt(#text)
+        buffer[#buffer + 1] = text
+    end
+
+    writerBody(writeVarInt, writeString)
+    return concat(buffer)
+end
+
+function AntiTamper.regionKeyTable(readVarInt, readString, image)
+    local lookup = {}
+    local entryCount = readVarInt()
+    if entryCount > #image / LIMIT.regionCountDivisor then
+        AntiTamper.abort(ERROR.regionAccessCount)
+    end
+    for entry = 1, entryCount do
+        local key, identifier = readString(), readString()
+        if #key ~= LIMIT.regionKeyLength or #identifier ~= LIMIT.regionIdentifierLength
+            or lookup[key] then
+            AntiTamper.abort(ERROR.regionAccess)
+        end
+        lookup[key] = identifier
+    end
+    return { readString(), lookup }
+end
+
+function AntiTamper.programHeader(image)
+    local readVarInt, readString, assertFullyRead = AntiTamper.imageReader(image)
+    local header = {
+        prototypeCount = readVarInt(),
+        regionLimit = readVarInt(),
+    }
+
+    local alphabetLength = readVarInt()
+    header.opcodeAlphabet = {}
+    for index = 1, alphabetLength do
+        header.opcodeAlphabet[index] = readVarInt() + 1
+    end
+
+    header.chunkCount = readVarInt()
+    header.upvalueCount = readVarInt()
+    header.routeSeed = readVarInt()
+    header.opcodeWordWidth = readVarInt()
+    header.debugInfoBound = readVarInt()
+
+    if header.opcodeWordWidth < 1 or header.opcodeWordWidth > LIMIT.opcodeWordWidthBound
+        or header.opcodeWordWidth % 2 ~= 1 or header.debugInfoBound > LIMIT.opcodeWordWidthBound then
+        AntiTamper.abort(ERROR.opcodeAlphabet)
+    end
+
+    header.regionKey = readString()
+    if #header.regionKey ~= LIMIT.tagLength then
+        AntiTamper.abort(ERROR.regionKey)
+    end
+
+    header.constantCount = readVarInt()
+    header.constantRegionWidth = readVarInt()
+    if header.constantRegionWidth < 1 or header.constantRegionWidth > LIMIT.regionWidthBound then
+        AntiTamper.abort(ERROR.regionWidth)
+    end
+    header.constantRegions = {}
+    for index = 1, ceil(header.constantCount / header.constantRegionWidth) do
+        header.constantRegions[index] = readString()
+    end
+
+    header.functionCount = readVarInt()
+    header.functionRegionWidth = readVarInt()
+    if header.functionRegionWidth < 1 or header.functionRegionWidth > LIMIT.regionWidthBound then
+        AntiTamper.abort(ERROR.regionWidth)
+    end
+    header.functionRegions = {}
+    for index = 1, ceil(header.functionCount / header.functionRegionWidth) do
+        header.functionRegions[index] = readString()
+    end
+
+    local stringCount = readVarInt()
+    header.strings = {}
+    for index = 1, stringCount do
+        header.strings[index] = readString()
+    end
+
+    assertFullyRead()
+    return header
+end
+
+function AntiTamper.credentialDomain(guardIdentifier)
+    return DOMAIN.credentialBase .. guardIdentifier .. DOMAIN.nul
+end
+
+function AntiTamper.capabilityDomain(guardIdentifier)
+    return DOMAIN.capabilityBase .. guardIdentifier .. DOMAIN.nul
+end
+
+function AntiTamper.deriveAuthenticationKey(capsuleKey, guardIdentifier)
+    return AntiTamper.hmacSha256(capsuleKey, DOMAIN.authenticationKey .. guardIdentifier)
+end
+
+function AntiTamper.deriveEncryptionKey(capsuleKey, guardIdentifier)
+    return AntiTamper.hmacSha256(capsuleKey, DOMAIN.encryptionKey .. guardIdentifier)
+end
+
+function AntiTamper.computeCapsuleTag(capsuleKey, guardIdentifier, nonce, cipherText)
+    local authenticationKey = AntiTamper.deriveAuthenticationKey(capsuleKey, guardIdentifier)
+    return AntiTamper.hmacSha256(authenticationKey,
+        DOMAIN.payload .. guardIdentifier .. DOMAIN.nul .. nonce .. cipherText)
+end
+
+function AntiTamper.computePayloadDigest(capsuleKey, frame)
+    return AntiTamper.sha256(capsuleKey .. DOMAIN.payload .. frame)
+end
+
+function AntiTamper.randomBytes(length, generator)
+    generator = generator or math.random
+    local parts = {}
+    for index = 1, length do
+        parts[index] = char(generator(0, 255))
+    end
+    return concat(parts)
+end
+
+function AntiTamper.newGuardIdentifier(generator)
+    local hex = "0123456789abcdef"
+    local template = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx"
+    local function randomDigit()
+        if generator then
+            return byte(AntiTamper.randomBytes(1, generator), 1)
+        end
+        return math.random(0, 255)
+    end
+    local function hexDigit(modulus, offset)
+        local digit = randomDigit() % modulus + offset
+        return sub(hex, digit, digit)
+    end
+    local withHexDigits = template:gsub("x", function() return hexDigit(16, 1) end)
+    return withHexDigits:gsub("y", function() return hexDigit(4, 8) end)
+end
+
+function AntiTamper.seal(payload, options)
+    options = options or {}
+    local generator = options.generator
+
+    local function randomOf(length)
+        return AntiTamper.randomBytes(length, generator)
+    end
+
+    local guardIdentifier = options.guardIdentifier or DEFAULT_GUARD_IDENTIFIER
+    local capsuleKey = options.capsuleKey or randomOf(LIMIT.keyLength)
+    local nonce = options.nonce or randomOf(LIMIT.nonceLength)
+    local keyHalfLeft = options.keyHalfLeft or randomOf(LIMIT.keyLength)
+
+    if #capsuleKey ~= LIMIT.keyLength then
+        AntiTamper.abort(ERROR.tamper)
+    end
+    if #nonce ~= LIMIT.nonceLength then
+        AntiTamper.abort(ERROR.cipherParameters)
+    end
+    if #keyHalfLeft ~= LIMIT.keyLength then
+        AntiTamper.abort(ERROR.keyLength)
+    end
+
+    local keyHalfRight = AntiTamper.xorStrings(keyHalfLeft, capsuleKey)
+    local frame = options.frame or AntiTamper.buildFrame(payload, options.compressor)
+    local cipherText = AntiTamper.chacha20(frame,
+        AntiTamper.deriveEncryptionKey(capsuleKey, guardIdentifier), nonce)
+
+    local credentialMask = AntiTamper.hmacSha256(
+        capsuleKey, AntiTamper.credentialDomain(guardIdentifier))
+    local capabilityMask = AntiTamper.hmacSha256(
+        capsuleKey, AntiTamper.capabilityDomain(guardIdentifier))
+
+    local credentialLeft = options.credentialMaskLeft or randomOf(LIMIT.keyLength)
+    local credentialValue = options.guardCredential or randomOf(LIMIT.keyLength)
+    local credentialRight = AntiTamper.xorStrings(
+        AntiTamper.xorStrings(credentialLeft, credentialValue), credentialMask)
+
+    local capabilityValue = options.guardCapability or randomOf(LIMIT.keyLength)
+    local capabilityMaskBytes = AntiTamper.xorStrings(capabilityValue, capabilityMask)
+
+    return {
+        guardIdentifier = guardIdentifier,
+        keyHalfLeft = AntiTamper.base93Encode(keyHalfLeft),
+        keyHalfRight = AntiTamper.base93Encode(keyHalfRight),
+        nonce = AntiTamper.base93Encode(nonce),
+        credentialMaskLeft = AntiTamper.base93Encode(credentialLeft),
+        credentialMaskRight = AntiTamper.base93Encode(credentialRight),
+        capabilityMask = AntiTamper.base93Encode(capabilityMaskBytes),
+        expectedTag = AntiTamper.base93Encode(
+            AntiTamper.computeCapsuleTag(capsuleKey, guardIdentifier, nonce, cipherText)),
+        expectedDigest = AntiTamper.computePayloadDigest(capsuleKey, frame),
+        watermarkPayload = DOMAIN.watermarkPrefix .. AntiTamper.base93Encode(cipherText),
+        payloadLength = #payload,
+        frameLength = #frame,
+    }
+end
+
+function AntiTamper.inspectCapsule(capsule, watermarkPayload, report)
+    watermarkPayload = watermarkPayload or capsule.watermarkPayload
+    if type(watermarkPayload) ~= TYPE_NAME.string then
+        AntiTamper.abort(ERROR.watermark)
+    end
+
+    report.stage = "watermark"
+    if sub(watermarkPayload, 1, #DOMAIN.watermarkPrefix) ~= DOMAIN.watermarkPrefix then
+        AntiTamper.abort(ERROR.watermark)
+    end
+
+    report.stage = "capsule key"
+    local capsuleKey = AntiTamper.xorStrings(
+        AntiTamper.base93Decode(capsule.keyHalfLeft),
+        AntiTamper.base93Decode(capsule.keyHalfRight))
+    report.capsuleKeyLength = #capsuleKey
+    if #capsuleKey ~= LIMIT.keyLength then
+        AntiTamper.abort(ERROR.tamper)
+    end
+    report.capsuleKey = capsuleKey
+
+    report.stage = "decoding"
+    local nonce = AntiTamper.base93Decode(capsule.nonce)
+    local storedTag = AntiTamper.base93Decode(capsule.expectedTag)
+    local cipherText = AntiTamper.base93Decode(sub(watermarkPayload, #DOMAIN.watermarkPrefix + 1))
+    report.nonceLength = #nonce
+    report.cipherLength = #cipherText
+    report.tagLength = #storedTag
+    if #nonce ~= LIMIT.nonceLength then
+        AntiTamper.abort(ERROR.cipherParameters)
+    end
+    if #storedTag ~= LIMIT.tagLength then
+        AntiTamper.abort(ERROR.capsuleAuthentication)
+    end
+
+    report.stage = "capsule authentication"
+    report.guardIdentifier = capsule.guardIdentifier
+    report.authenticationKey = AntiTamper.deriveAuthenticationKey(capsuleKey, capsule.guardIdentifier)
+    report.computedTag = AntiTamper.computeCapsuleTag(
+        capsuleKey, capsule.guardIdentifier, nonce, cipherText)
+    report.tagMatches = AntiTamper.constantTimeEqual(report.computedTag, storedTag)
+    if not report.tagMatches then
+        AntiTamper.abort(ERROR.capsuleAuthentication)
+    end
+
+    report.stage = "payload decryption"
+    report.encryptionKey = AntiTamper.deriveEncryptionKey(capsuleKey, capsule.guardIdentifier)
+    local frame = AntiTamper.chacha20(cipherText, report.encryptionKey, nonce)
+    report.frameMode = byte(frame, 1)
+    report.frameDeclaredSize = readUInt32LittleEndian(frame, 2)
+    report.frameLength = #frame
+    report.body = AntiTamper.readFrame(frame)
+
+    report.stage = "payload digest"
+    if capsule.expectedDigest then
+        report.digestMatches = AntiTamper.constantTimeEqual(
+            AntiTamper.computePayloadDigest(capsuleKey, frame), capsule.expectedDigest)
+        if not report.digestMatches then
+            AntiTamper.abort(ERROR.tamper)
+        end
+    else
+        report.digestMatches = "not published by the original protector"
+    end
+
+    report.stage = "guard values"
+    report.guardCredential = AntiTamper.xorStrings(
+        AntiTamper.xorStrings(AntiTamper.base93Decode(capsule.credentialMaskLeft),
+            AntiTamper.base93Decode(capsule.credentialMaskRight)),
+        AntiTamper.hmacSha256(capsuleKey, AntiTamper.credentialDomain(capsule.guardIdentifier)))
+    report.guardCapability = AntiTamper.base64Encode(AntiTamper.xorStrings(
+        AntiTamper.base93Decode(capsule.capabilityMask),
+        AntiTamper.hmacSha256(capsuleKey, AntiTamper.capabilityDomain(capsule.guardIdentifier))))
+
+    return frame
+end
+
+function AntiTamper.verifyCapsule(capsule, watermarkPayload)
+    local report = { stage = "entry", ok = nil, reason = nil }
+    local ok, frame = pcall(AntiTamper.inspectCapsule, capsule, watermarkPayload, report)
+    if ok then
+        report.ok = true
+        report.reason = ERROR.notTampered
+        report.frame = frame
+    else
+        report.ok = false
+        report.reason = frame
+        report.frame = nil
+    end
+    return report
+end
+
+function AntiTamper.sealRegion(plainText, regionKey, kind, regionIndex, nonce, counter)
+    local header = DOMAIN.regionHeader .. kind .. DOMAIN.nul .. tostring(regionIndex)
+    nonce = nonce or AntiTamper.randomBytes(LIMIT.nonceLength)
+    local cipherKey = AntiTamper.hmacSha256(regionKey, header .. DOMAIN.nul)
+    local authenticationKey = AntiTamper.hmacSha256(regionKey, header .. DOMAIN.one)
+    local cipherText = AntiTamper.chacha20(plainText, cipherKey, nonce, counter)
+    local tag = AntiTamper.hmacSha256(authenticationKey, nonce .. cipherText)
+    return nonce .. tag .. cipherText
+end
+
+function AntiTamper.openRegion(regionBlob, regionKey, kind, regionIndex)
+    if not regionBlob or #regionBlob < LIMIT.minimumRegionBlob then
+        AntiTamper.abort(ERROR.regionLength)
+    end
+
+    local header = DOMAIN.regionHeader .. kind .. DOMAIN.nul .. tostring(regionIndex)
+    local nonce = sub(regionBlob, 1, LIMIT.nonceLength)
+    local storedTag = sub(regionBlob, LIMIT.nonceLength + 1, LIMIT.nonceLength + LIMIT.tagLength)
+    local cipherText = sub(regionBlob, LIMIT.minimumRegionBlob + 1)
+
+    local authenticationKey = AntiTamper.hmacSha256(regionKey, header .. DOMAIN.one)
+    if not AntiTamper.constantTimeEqual(storedTag,
+        AntiTamper.hmacSha256(authenticationKey, nonce .. cipherText)) then
+        AntiTamper.abort(ERROR.regionAuthentication)
+    end
+
+    local cipherKey = AntiTamper.hmacSha256(regionKey, header .. DOMAIN.nul)
+    return AntiTamper.chacha20(cipherText, cipherKey, nonce)
+end
+
+function AntiTamper.regionAccessSelector(programState, kind, regionIndex, seed)
+    local header = DOMAIN.accessHeader .. kind .. DOMAIN.nul .. tostring(regionIndex) .. DOMAIN.nul
+        .. tostring(seed or AntiTamper.routeHash(programState.routeSeed, 0))
+    return header
+end
+
+function AntiTamper.regionAccess(programState, kind, regionIndex, store, seed)
+    if not store then
+        AntiTamper.abort(ERROR.regionIndex)
+    end
+
+    local header = AntiTamper.regionAccessSelector(programState, kind, regionIndex, seed)
+    local selectorKey = sub(AntiTamper.hmacSha256(programState.regionKey, header .. DOMAIN.nul), 1,
+        LIMIT.selectorLength)
+    local rekeyMaterial = AntiTamper.hmacSha256(programState.regionKey, header .. DOMAIN.one)
+
+    if #store[1] == LIMIT.tagLength then
+        if not programState.guardStream then
+            AntiTamper.abort(ERROR.streamUnavailable)
+        end
+        local regionBlob, regionKeyDelta = programState.guardStream(store[1], selectorKey)
+        return AntiTamper.openRegion(regionBlob,
+            AntiTamper.xorStrings(regionKeyDelta, rekeyMaterial), kind, regionIndex)
+    end
+
+    local entry = store[2][selectorKey]
+    if not entry then
+        local label = REGION_LABEL[kind] or REGION_LABEL[REGION_KIND["function"]]
+        AntiTamper.abort(DOMAIN.dependencyPrefix .. label .. DOMAIN.dependencySuffix)
+    end
+    return AntiTamper.openRegion(store[1],
+        AntiTamper.xorStrings(entry, rekeyMaterial), kind, regionIndex)
+end
+
+function AntiTamper.checkHandlerSignature(record, expectedTag, expectedAuthWord,
+                                         expectedOperandCount, expectedKeyWord)
+    if not record then
+        return false
+    end
+    return record[2] == expectedTag
+        and record[5] == expectedAuthWord
+        and record[7] == expectedOperandCount
+        and record[4] == expectedKeyWord
+        and record[3] ~= nil
+        and record[1] ~= nil
+end
+
+function AntiTamper.checkPacketVector(operandCount, cipherLength)
+    if operandCount > cipherLength - LIMIT.frameHeaderLength - 1 then
+        AntiTamper.abort(ERROR.packetVector)
+    end
+    return operandCount
+end
+
+function AntiTamper.checkOperandChain(operands, position, previousHash, salt, width, operandLimit)
+    local folded = bxor(previousHash, operands[position] or 0)
+    local expectedNext = bxor(
+        AntiTamper.routeHash(previousHash, rshift(previousHash, salt + operands[1])),
+        AntiTamper.routeHash(folded, width))
+    if position ~= #operands - 1 or folded >= operandLimit or operands[position + 1] ~= expectedNext then
+        AntiTamper.abort(ERROR.packetIntegrity)
+    end
+    return folded
+end
+
+function AntiTamper.checkRouteIntegrity(machineState, instructionIndex, targetIndex,
+                                       expectedHash, regionCount)
+    if targetIndex < 1 or targetIndex > regionCount
+        or AntiTamper.routeHash(instructionIndex, targetIndex) ~= expectedHash then
+        machineState.stateValid = false
+        AntiTamper.abort(ERROR.routeIntegrity)
+    end
+    return targetIndex
+end
+
+function AntiTamper.bootstrap()
+    local integrityConstants = {
+        { 1020575663, 1398386337, 3826584221 },
+        { 677962578, 3599304199, 342895141 },
+    }
+    local instructionCounter = { n = 0 }
+
+    if table.freeze then
+        table.freeze(instructionCounter)
+        for index = 1, #integrityConstants do
+            table.freeze(integrityConstants[index])
+        end
+    end
+
+    local canInspectCallSites = debug ~= nil and debug.info ~= nil
+    local pristineNext = canInspectCallSites
+        and debug.info(next, DEBUG_MARKER.sourceKind) == DEBUG_MARKER.cSource and next or nil
+    local pristinePairs = canInspectCallSites
+        and debug.info(pairs, DEBUG_MARKER.sourceKind) == DEBUG_MARKER.cSource and pairs or nil
+
+    local metatableCache = setmetatable({}, { __mode = DEBUG_MARKER.weakMode })
+    local function protectWithMetatable(object, metatable)
+        object = setmetatable(object, metatable)
+        metatableCache[object] = metatable
+        return object
+    end
+
+    return {
+        integrityConstants = integrityConstants,
+        instructionCounter = instructionCounter,
+        pristineNext = pristineNext,
+        pristinePairs = pristinePairs,
+        metatableCache = metatableCache,
+        protectWithMetatable = protectWithMetatable,
+        globalsLookPristine = pristineNext ~= nil,
+    }
+end
+
+local LUAQ_SAMPLE_CAPSULE = {
+    guardIdentifier = "341d1701-ef02-4cc1-a501-7b1e96764fc0",
+    keyHalfLeft = "UbdpcU#,7[};>CurZ=vB<a^o!w;/`_lMr[@.}b+'",
+    keyHalfRight = "qG[3UR.xTv4R}43x-*q:,.Q8^W>nDA,sgDrillZ&",
+    nonce = "nuDWKGb?e:V3#n0",
+    expectedTag = "R7x5q2],9m}=3c)@rb)r[:{7vRO5EPHa!uW,dne&",
+    credentialMaskLeft = "i[CnpKRXR,]xqJ%~~B'7(_sU|>`te0c![)0lk(N",
+    credentialMaskRight = "0sBdqXEf(b!tqcUQ~'b^)9Q[%SZ*=RRD!o/fP(e#",
+    capabilityMask = "FaZT#N1l(}X3=sgoalsGwFn!yu?>(j8Peo<Q`aq",
+}
+
+AntiTamper.LUAQ_SAMPLE_CAPSULE = LUAQ_SAMPLE_CAPSULE
+
+function AntiTamper.verifyLuaqSample(watermarkPayload)
+    return AntiTamper.verifyCapsule(LUAQ_SAMPLE_CAPSULE, watermarkPayload)
+end
+
+local CAPSULE_SOURCE_NAMES = {
+    guardIdentifier = "L",
+    keyHalfLeft = "B",
+    keyHalfRight = "w",
+    nonce = "b",
+    expectedTag = "a",
+    credentialMaskLeft = "e",
+    credentialMaskRight = "z",
+    capabilityMask = "W",
+}
+
+local CAPSULE_FIELD_NAMES = {
+    "guardIdentifier",
+    "keyHalfLeft",
+    "keyHalfRight",
+    "nonce",
+    "expectedTag",
+    "credentialMaskLeft",
+    "credentialMaskRight",
+    "capabilityMask",
+}
+
+local function readLongString(sourceText, openerPosition)
+    local equals = sourceText:match("%[(=*)%[", openerPosition)
+    if not equals then
+        return nil
+    end
+    local opener = "[" .. equals .. "["
+    if sub(sourceText, openerPosition, openerPosition + #opener - 1) ~= opener then
+        return nil
+    end
+    local contentStart = openerPosition + #opener
+    local closer = "]" .. equals .. "]"
+    local contentEnd = find(sourceText, closer, contentStart, true)
+    if not contentEnd then
+        return nil
+    end
+    return sub(sourceText, contentStart, contentEnd - 1), closer
+end
+
+local SIMPLE_ESCAPES = {
+    a = "\7", b = "\8", f = "\12", n = "\10", r = "\13", t = "\9", v = "\11",
+}
+
+local function decodeLuaStringEscapes(literal)
+    local parts, index = {}, 1
+    while index <= #literal do
+        local current = sub(literal, index, index)
+        if current ~= "\\" then
+            parts[#parts + 1] = current
+            index = index + 1
+        else
+            local marker = sub(literal, index + 1, index + 1)
+            if marker == "x" then
+                parts[#parts + 1] = char(tonumber(sub(literal, index + 2, index + 3), 16))
+                index = index + 4
+            elseif marker == "z" then
+                index = index + 2
+                while sub(literal, index, index):match("%s") do
+                    index = index + 1
+                end
+            elseif marker:match("%d") then
+                local digits = marker
+                local follow = sub(literal, index + 2, index + 2)
+                if follow:match("%d") then
+                    digits = digits .. follow
+                    follow = sub(literal, index + 3, index + 3)
+                    if follow:match("%d") then
+                        digits = digits .. follow
+                    end
+                end
+                parts[#parts + 1] = char(tonumber(digits))
+                index = index + 1 + #digits
+            elseif marker == "u" then
+                local braced = sub(literal, index + 2):match("^{(%x+)}")
+                parts[#parts + 1] = char(tonumber(braced, 16) % 0x100)
+                index = index + 4 + #braced
+            else
+                parts[#parts + 1] = SIMPLE_ESCAPES[marker] or marker
+                index = index + 2
+            end
+        end
+    end
+    return concat(parts)
+end
+
+local function findQuoteEnd(text, openQuotePosition)
+    local index = openQuotePosition + 1
+    while index <= #text do
+        local current = sub(text, index, index)
+        if current == "\\" then
+            index = index + 2
+        elseif current == '"' then
+            return index
+        else
+            index = index + 1
+        end
+    end
+    return nil
+end
+
+local function readQuotedTailFields(sourceText, payloadFieldStart)
+    local windowStart = payloadFieldStart - 4000
+    if windowStart < 1 then
+        windowStart = 1
+    end
+    local window = sub(sourceText, windowStart, payloadFieldStart - 1)
+
+    local capsule = {}
+    for field, sourceName in pairs(CAPSULE_SOURCE_NAMES) do
+        local lastValue, searchFrom = nil, 1
+        while true do
+            local markPosition = find(window, "," .. sourceName .. '="', searchFrom, true)
+            if not markPosition then
+                break
+            end
+            local quotePosition = markPosition + #sourceName + 2
+            local closePosition = findQuoteEnd(window, quotePosition)
+            if closePosition then
+                lastValue = decodeLuaStringEscapes(sub(window, quotePosition + 1, closePosition - 1))
+            end
+            searchFrom = markPosition + 1
+        end
+        if lastValue == nil then
+            return nil
+        end
+        capsule[field] = lastValue
+    end
+    return capsule
+end
+
+function AntiTamper.extractCapsuleFromSource(sourceText)
+    local candidates = {}
+    for nameStart, fieldName, equals in gmatch(sourceText, "()(%a+)=%[(=*)%[") do
+        candidates[#candidates + 1] = {
+            field = fieldName,
+            nameStart = nameStart,
+            openerPosition = nameStart + #fieldName + 1,
+            equals = equals,
+        }
+    end
+    table.sort(candidates, function(first, second) return first.nameStart > second.nameStart end)
+
+    for _, candidate in ipairs(candidates) do
+        local payload = readLongString(sourceText, candidate.openerPosition)
+        if payload and sub(payload, 1, #DOMAIN.watermarkPrefix) == DOMAIN.watermarkPrefix then
+            local capsule = readQuotedTailFields(sourceText, candidate.nameStart)
+            if capsule then
+                return capsule, payload
+            end
+        end
+    end
+
+    return nil, "no watermark payload with capsule fields found in this file"
+end
+
+local function skipSpaces(text, position)
+    while sub(text, position, position):match("%s") do
+        position = position + 1
+    end
+    return position
+end
+
+local function readQuotedFieldValue(text, searchFrom, fieldName)
+    local lastValue, cursor = nil, searchFrom
+    while true do
+        local markPosition = find(text, fieldName, cursor, true)
+        if not markPosition then
+            break
+        end
+        local afterName = skipSpaces(text, markPosition + #fieldName)
+        if sub(text, afterName, afterName) ~= "=" then
+            cursor = markPosition + 1
+        else
+            local quotePosition = skipSpaces(text, afterName + 1)
+            if sub(text, quotePosition, quotePosition) ~= '"' then
+                cursor = quotePosition
+            else
+                local closePosition = findQuoteEnd(text, quotePosition)
+                if closePosition then
+                    lastValue = decodeLuaStringEscapes(
+                        sub(text, quotePosition + 1, closePosition - 1))
+                end
+                cursor = quotePosition + 1
+            end
+        end
+    end
+    return lastValue
+end
+
+function AntiTamper.extractCapsuleFromLoader(sourceText)
+    local blockStart = find(sourceText, "local capsule = {", 1, true)
+    if not blockStart then
+        return nil
+    end
+    local blockEnd = find(sourceText, string.char(10) .. "}", blockStart, true)
+    if not blockEnd then
+        return nil
+    end
+    local block = sub(sourceText, blockStart, blockEnd)
+
+    local capsule = {}
+    for _, field in ipairs(CAPSULE_FIELD_NAMES) do
+        local value = readQuotedFieldValue(block, blockStart, field)
+        if value == nil then
+            return nil
+        end
+        capsule[field] = value
+    end
+
+    local payloadMark = find(block, "watermarkPayload = [", 1, true)
+    if not payloadMark then
+        return nil
+    end
+    local payload = readLongString(block, payloadMark + #"watermarkPayload = ")
+    if not payload then
+        return nil
+    end
+
+    local digestHex = readQuotedFieldValue(block, blockStart, "expectedDigest")
+    if digestHex then
+        capsule.expectedDigest = AntiTamper.hexToBytes(digestHex)
+    end
+    return capsule, payload
+end
+
+function AntiTamper.embedCapsuleInSource(sealed, librarySource)
+    local equals = ""
+    repeat
+        if not find(sealed.watermarkPayload, "]" .. equals .. "[", 1, true)
+            and not find(sealed.watermarkPayload, "]" .. equals .. "]", 1, true)
+            and not find(librarySource, "]" .. equals .. "[", 1, true)
+            and not find(librarySource, "]" .. equals .. "]", 1, true) then
+            break
+        end
+        equals = equals .. "="
+    until #equals > 8
+
+    local function quote(text)
+        return "[" .. equals .. "[" .. text .. "]" .. equals .. "]"
+    end
+
+    return concat({
+        "local capsule = {",
+        format("    guardIdentifier = %q,", sealed.guardIdentifier),
+        format("    keyHalfLeft = %q,", sealed.keyHalfLeft),
+        format("    keyHalfRight = %q,", sealed.keyHalfRight),
+        format("    nonce = %q,", sealed.nonce),
+        format("    expectedTag = %q,", sealed.expectedTag),
+        format("    credentialMaskLeft = %q,", sealed.credentialMaskLeft),
+        format("    credentialMaskRight = %q,", sealed.credentialMaskRight),
+        format("    capabilityMask = %q,", sealed.capabilityMask),
+        format("    expectedDigest = %q,", AntiTamper.hexDump(sealed.expectedDigest)),
+        format("    watermarkPayload = %s,", quote(sealed.watermarkPayload)),
+        "}",
+        "",
+        format("local engineSource = %s", quote(librarySource)),
+        "ANTI_TAMPER_LIBRARY_INLINE = true",
+        "local engine = assert(load(engineSource, \"=(anti_tamper engine)\"))()",
+        "ANTI_TAMPER_LIBRARY_INLINE = nil",
+        "",
+        "capsule.expectedDigest = engine.hexToBytes(capsule.expectedDigest)",
+        "local report = engine.verifyCapsule(capsule, capsule.watermarkPayload)",
+        "if not report.ok then",
+        "    error(\"protected script integrity check failed: \" .. tostring(report.reason), 0)",
+        "end",
+        "local entryPoint = assert(load(report.body, \"=(protected payload)\"))",
+        "return entryPoint(...)",
+        "",
+    }, "\n")
+end
+
+function AntiTamper.protectFile(inputPath, outputPath, options)
+    options = options or {}
+    local input = io.open(inputPath, "rb")
+    if not input then
+        return nil, "cannot open " .. tostring(inputPath)
+    end
+    local payload = input:read("a")
+    input:close()
+
+    local libraryPath = options.libraryPath or AntiTamper.scriptDirectory() .. "/anti_tamper.lua"
+    local libraryFile = io.open(libraryPath, "rb")
+    if not libraryFile then
+        return nil, "cannot open the engine source " .. tostring(libraryPath)
+    end
+    local librarySource = libraryFile:read("a")
+    libraryFile:close()
+
+    local sealed = AntiTamper.seal(payload, {
+        guardIdentifier = options.guardIdentifier or AntiTamper.newGuardIdentifier(),
+        capsuleKey = options.capsuleKey,
+        nonce = options.nonce,
+    })
+    local report = AntiTamper.verifyCapsule(sealed, sealed.watermarkPayload)
+    if not report.ok then
+        return nil, "refusing to write a capsule that does not verify: " .. tostring(report.reason)
+    end
+
+    local output = io.open(outputPath, "wb")
+    if not output then
+        return nil, "cannot write " .. tostring(outputPath)
+    end
+    output:write(AntiTamper.embedCapsuleInSource(sealed, librarySource))
+    output:close()
+
+    return sealed, report
+end
+
+function AntiTamper.verifyFile(path)
+    local handle, openError = io.open(path, "rb")
+    if not handle then
+        return nil, openError
+    end
+    local text = handle:read("a")
+    handle:close()
+
+    if sub(text, 1, #DOMAIN.watermarkPrefix) == DOMAIN.watermarkPrefix then
+        return AntiTamper.verifyLuaqSample(text)
+    end
+
+    local capsule, payload = AntiTamper.extractCapsuleFromLoader(text)
+    local failureName = "loader capsule"
+    if not capsule then
+        failureName = "Luaq source"
+        capsule, payload = AntiTamper.extractCapsuleFromSource(text)
+    end
+    if not capsule then
+        return nil, "no " .. failureName .. " fields found in " .. tostring(path)
+    end
+    return AntiTamper.verifyCapsule(capsule, payload)
+end
+
+function AntiTamper.scriptDirectory()
+    local launchPath = (arg and arg[0]) or "anti_tamper.lua"
+    local lastSlash = nil
+    for position in gmatch(launchPath, "()/") do
+        lastSlash = position
+    end
+    if not lastSlash then
+        return "."
+    end
+    return sub(launchPath, 1, lastSlash - 1)
+end
+
+function AntiTamper.readTextFile(path)
+    local handle = io.open(path, "rb")
+    if not handle then
+        return nil
+    end
+    local text = handle:read("a")
+    handle:close()
+    return text
+end
+
+local function printField(name, value)
+    local padding = 30 - #name
+    if padding < 1 then
+        padding = 1
+    end
+    print(name .. rep(" ", padding) .. tostring(value))
+end
+
+function AntiTamper.printReport(path, report)
+    print(path or "capsule")
+    printField("result", report.ok and "OK" or "FAILED")
+    printField("stage reached", report.stage)
+    printField("reason", report.reason)
+    printField("guard identifier", report.guardIdentifier)
+    printField("capsule key length", report.capsuleKeyLength)
+    printField("nonce length", report.nonceLength)
+    printField("cipher length", report.cipherLength)
+    printField("tag length", report.tagLength)
+    printField("tag matches", report.tagMatches)
+    printField("frame mode", report.frameMode)
+    printField("frame declared size", report.frameDeclaredSize)
+    printField("frame length", report.frameLength)
+    printField("payload length", report.body and #report.body or "unread")
+    printField("digest matches", report.digestMatches)
+    if report.capsuleKey then
+        printField("capsule key", AntiTamper.hexDump(report.capsuleKey, 16) .. "...")
+        printField("authentication key", AntiTamper.hexDump(report.authenticationKey, 16) .. "...")
+        printField("encryption key", AntiTamper.hexDump(report.encryptionKey, 16) .. "...")
+        printField("computed tag", AntiTamper.hexDump(report.computedTag, 16) .. "...")
+        printField("guard credential", AntiTamper.hexDump(report.guardCredential, 16) .. "...")
+        printField("guard capability", report.guardCapability)
+    end
+end
+
+function AntiTamper.selfTest()
+    local passed, failed, skipped = 0, 0, 0
+
+    local function check(name, got, want)
+        if got == want then
+            passed = passed + 1
+            print(format("  %-46s PASS", name))
+        else
+            failed = failed + 1
+            print(format("  %-46s FAIL got=%s want=%s", name, tostring(got), tostring(want)))
+        end
+    end
+
+    local function checkOptional(name, got, want, available)
+        if available then
+            check(name, got, want)
+        else
+            skipped = skipped + 1
+            print(format("  %-46s SKIP (fixture missing)", name))
+        end
+    end
+
+    math.randomseed((os and os.time and os.time() or 0) + 7919)
+
+    check("sha256 of abc", AntiTamper.hexDump(AntiTamper.sha256("abc")),
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+    check("hmacSha256 RFC 4231 test case 2",
+        AntiTamper.hexDump(AntiTamper.hmacSha256("Jefe", "what do ya want for nothing?")),
+        "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843")
+
+    local rfcKey = ""
+    for value = 0, 31 do
+        rfcKey = rfcKey .. char(value)
+    end
+    local rfcNonce = char(0, 0, 0, 0, 0, 0, 0, 0x4a, 0, 0, 0, 0)
+    local rfcPlainText = "Ladies and Gentlemen of the class of '99: If I could offer you only "
+        .. "one tip for the future, sunscreen would be it."
+    check("chacha20 RFC 7539 section 2.4.2",
+        AntiTamper.hexDump(AntiTamper.chacha20(rfcPlainText, rfcKey, rfcNonce, 1), 16),
+        "6e2e359a2568f98041ba0728dd0d6981")
+    check("chacha20 is its own inverse",
+        AntiTamper.chacha20(AntiTamper.chacha20(rfcPlainText, rfcKey, rfcNonce, 1), rfcKey, rfcNonce, 1)
+            == rfcPlainText and "yes", "yes")
+
+    local base93Stable = true
+    for length = 1, 64 do
+        local raw = AntiTamper.randomBytes(length)
+        if AntiTamper.base93Decode(AntiTamper.base93Encode(raw)) ~= raw then
+            base93Stable = false
+        end
+    end
+    check("base93 round trip for lengths 1 to 64", base93Stable and "yes", "yes")
+    check("base93 alphabet size", #BASE93_ALPHABET, 93)
+    check("base64 round trip", AntiTamper.base64Decode(AntiTamper.base64Encode("Luaq!123")), "Luaq!123")
+    check("hex round trip", AntiTamper.hexDump(AntiTamper.hexToBytes("00ff10")), "00ff10")
+    check("constantTimeEqual true and false",
+        tostring(AntiTamper.constantTimeEqual("abcdef", "abcdef")
+            and not AntiTamper.constantTimeEqual("abcdef", "abcdeg")
+            and not AntiTamper.constantTimeEqual("abcdef", "abcde")), "true")
+    check("xorStrings is involutive",
+        AntiTamper.xorStrings(AntiTamper.xorStrings("\1\2\3\4\5", "\9\8\7\6\5"), "\9\8\7\6\5"),
+        "\1\2\3\4\5")
+    check("xorStrings rejects mismatched lengths",
+        tostring(select(2, pcall(AntiTamper.xorStrings, "abc", "ab"))), ERROR.keyLength)
+    check("routeHash is deterministic and 32 bit",
+        tostring(AntiTamper.routeHash(2082114255, 0) == AntiTamper.routeHash(2082114255, 0)
+            and AntiTamper.routeHash(1, 2) < U32), "true")
+
+    local compressed = AntiTamper.lz77Compress("abcdefghabcdefghabcdefghabcdefghabcdefgh")
+    check("lz77 decompresses through readFrame",
+        AntiTamper.readFrame(char(1) .. writeUInt32LittleEndian(40) .. compressed),
+        "abcdefghabcdefghabcdefghabcdefghabcdefgh")
+    check("lz77 shrinks repeated text", tostring(#compressed < 40), "true")
+    check("readFrame rejects a lying size field",
+        tostring(select(2, pcall(AntiTamper.readFrame, char(0) .. writeUInt32LittleEndian(9) .. "abc"))),
+        ERROR.frameLength)
+    check("readFrame rejects an unknown mode",
+        tostring(select(2, pcall(AntiTamper.readFrame, char(7) .. writeUInt32LittleEndian(0)))),
+        ERROR.frameMode)
+
+    local image = AntiTamper.buildImage(function(writeVarInt, writeString)
+        writeVarInt(300)
+        writeVarInt(0)
+        writeString("hello")
+    end)
+    local readVarInt, readString, assertFullyRead = AntiTamper.imageReader(image)
+    check("varint round trip", readVarInt(), 300)
+    check("varint single byte zero", readVarInt(), 0)
+    check("image string round trip", readString(), "hello")
+    local imageClosedOk = pcall(assertFullyRead)
+    check("image reader consumed everything", tostring(imageClosedOk), "true")
+    check("varint rejects a redundant continuation byte",
+        tostring(select(2, pcall(function()
+            local reader = AntiTamper.imageReader(char(128, 0))
+            reader()
+        end))), ERROR.imageInteger)
+
+    local sampleCapsuleKey = AntiTamper.xorStrings(
+        AntiTamper.base93Decode(LUAQ_SAMPLE_CAPSULE.keyHalfLeft),
+        AntiTamper.base93Decode(LUAQ_SAMPLE_CAPSULE.keyHalfRight))
+    local sampleKeyHalfLeft = AntiTamper.base93Decode(LUAQ_SAMPLE_CAPSULE.keyHalfLeft)
+    local sampleNonce = AntiTamper.base93Decode(LUAQ_SAMPLE_CAPSULE.nonce)
+    local sealed = AntiTamper.seal("print('protected payload')", {
+        guardIdentifier = LUAQ_SAMPLE_CAPSULE.guardIdentifier,
+        capsuleKey = sampleCapsuleKey,
+        nonce = sampleNonce,
+        keyHalfLeft = sampleKeyHalfLeft,
+    })
+    local sealedReport = AntiTamper.verifyCapsule(sealed)
+    check("seal then verifyCapsule passes", tostring(sealedReport.ok), "true")
+    check("verifyCapsule recovers the payload", sealedReport.body, "print('protected payload')")
+    check("verifyCapsule marks the digest as matched", tostring(sealedReport.digestMatches), "true")
+    check("guard credential is 32 bytes",
+        sealedReport.guardCredential and #sealedReport.guardCredential, 32)
+    check("guard capability is base64",
+        tostring(#AntiTamper.base64Decode(sealedReport.guardCapability) == 32), "true")
+
+    local cipherText = AntiTamper.base93Decode(sub(sealed.watermarkPayload,
+        #DOMAIN.watermarkPrefix + 1))
+    local flippedCipher = sub(cipherText, 1, 10) .. char(bxor(byte(cipherText, 11), 1))
+        .. sub(cipherText, 12)
+    check("one flipped cipher byte aborts at the tag",
+        AntiTamper.verifyCapsule(sealed,
+            DOMAIN.watermarkPrefix .. AntiTamper.base93Encode(flippedCipher)).reason,
+        ERROR.capsuleAuthentication)
+
+    local flipAt = #DOMAIN.watermarkPrefix + 10
+    local scrambledPayload = sub(sealed.watermarkPayload, 1, flipAt - 1) .. "A"
+        .. sub(sealed.watermarkPayload, flipAt + 1)
+    check("a scrambled base93 payload is rejected while decoding",
+        AntiTamper.verifyCapsule(sealed, scrambledPayload).reason,
+        ERROR.base93Tail)
+
+    local tamperedTag = { guardIdentifier = sealed.guardIdentifier, keyHalfLeft = sealed.keyHalfLeft,
+        keyHalfRight = sealed.keyHalfRight, nonce = sealed.nonce,
+        expectedTag = sub(sealed.expectedTag, 1, 3) .. "Q" .. sub(sealed.expectedTag, 5),
+        credentialMaskLeft = sealed.credentialMaskLeft, credentialMaskRight = sealed.credentialMaskRight,
+        capabilityMask = sealed.capabilityMask }
+    check("one flipped tag byte aborts at the tag",
+        AntiTamper.verifyCapsule(tamperedTag, sealed.watermarkPayload).reason, ERROR.capsuleAuthentication)
+
+    local tamperedHalf = { guardIdentifier = sealed.guardIdentifier,
+        keyHalfLeft = sealed.keyHalfLeft,
+        keyHalfRight = sub(sealed.keyHalfRight, 1, 5) .. "Q" .. sub(sealed.keyHalfRight, 7),
+        nonce = sealed.nonce, expectedTag = sealed.expectedTag,
+        credentialMaskLeft = sealed.credentialMaskLeft, credentialMaskRight = sealed.credentialMaskRight,
+        capabilityMask = sealed.capabilityMask }
+    check("a flipped key half aborts at the tag",
+        AntiTamper.verifyCapsule(tamperedHalf, sealed.watermarkPayload).reason, ERROR.capsuleAuthentication)
+
+    local tamperedNonce = { guardIdentifier = sealed.guardIdentifier, keyHalfLeft = sealed.keyHalfLeft,
+        keyHalfRight = sealed.keyHalfRight,
+        nonce = sub(sealed.nonce, 1, 4) .. "Q" .. sub(sealed.nonce, 6), expectedTag = sealed.expectedTag,
+        credentialMaskLeft = sealed.credentialMaskLeft, credentialMaskRight = sealed.credentialMaskRight,
+        capabilityMask = sealed.capabilityMask }
+    check("a flipped nonce byte aborts at the tag",
+        AntiTamper.verifyCapsule(tamperedNonce, sealed.watermarkPayload).reason,
+        ERROR.capsuleAuthentication)
+
+    check("a payload without the watermark prefix aborts",
+        AntiTamper.verifyCapsule(sealed, "NOPE" .. sub(sealed.watermarkPayload, 6)).reason, ERROR.watermark)
+
+    local lyingFrame = AntiTamper.seal("abcdefghij", {
+        guardIdentifier = sealed.guardIdentifier,
+        capsuleKey = sampleCapsuleKey,
+        nonce = sampleNonce,
+        frame = char(0) .. writeUInt32LittleEndian(999) .. "abcdefghij",
+    })
+    check("a lying frame size aborts after the tag",
+        tostring(AntiTamper.verifyCapsule(lyingFrame).stage) .. "/"
+            .. tostring(AntiTamper.verifyCapsule(lyingFrame).reason),
+        "payload decryption/" .. ERROR.frameLength)
+
+    local resealed = AntiTamper.seal("same payload", {
+        guardIdentifier = sealed.guardIdentifier,
+        capsuleKey = sampleCapsuleKey,
+        nonce = sampleNonce,
+    })
+    local resealedCopy = {}
+    for key, value in pairs(resealed) do
+        resealedCopy[key] = value
+    end
+    resealedCopy.expectedDigest = AntiTamper.sha256("an attacker replaced the payload and kept the tag")
+    check("a stale payload digest aborts at the digest",
+        AntiTamper.verifyCapsule(resealedCopy).reason, ERROR.tamper)
+
+    local regionKey = AntiTamper.sha256("region key")
+    local regionBlob = AntiTamper.sealRegion("local secret = 42", regionKey, REGION_KIND.constant, 7)
+    check("region seal and open round trip",
+        AntiTamper.openRegion(regionBlob, regionKey, REGION_KIND.constant, 7), "local secret = 42")
+    check("a flipped region tag byte aborts",
+        tostring(select(2, pcall(AntiTamper.openRegion,
+            sub(regionBlob, 1, 43) .. char(bxor(byte(regionBlob, 44), 1)) .. sub(regionBlob, 45),
+            regionKey, REGION_KIND.constant, 7))), ERROR.regionAuthentication)
+    check("a flipped region cipher byte aborts",
+        tostring(select(2, pcall(AntiTamper.openRegion,
+            sub(regionBlob, 1, 60) .. char(bxor(byte(regionBlob, 61), 1)) .. sub(regionBlob, 62),
+            regionKey, REGION_KIND.constant, 7))), ERROR.regionAuthentication)
+    check("reading a region under the wrong index aborts",
+        tostring(select(2, pcall(AntiTamper.openRegion, regionBlob, regionKey, REGION_KIND.constant, 8))),
+        ERROR.regionAuthentication)
+    check("reading a region with the wrong key aborts",
+        tostring(select(2, pcall(AntiTamper.openRegion, regionBlob,
+            AntiTamper.sha256("other key"), REGION_KIND.constant, 7))), ERROR.regionAuthentication)
+    check("a short region blob aborts",
+        tostring(select(2, pcall(AntiTamper.openRegion, "short", regionKey, REGION_KIND.constant, 7))),
+        ERROR.regionLength)
+
+    local accessState = { regionKey = AntiTamper.sha256("header key"), routeSeed = 2082114255 }
+    local selector = sub(AntiTamper.hmacSha256(accessState.regionKey,
+        AntiTamper.regionAccessSelector(accessState, REGION_KIND.constant, 3, 4242) .. DOMAIN.nul), 1,
+        LIMIT.selectorLength)
+    local entryId = AntiTamper.sha256("entry id")
+    local accessStore = { regionBlob, { [selector] = entryId } }
+    local accessed, accessError = pcall(AntiTamper.regionAccess, accessState, REGION_KIND.constant, 3,
+        accessStore, 4242)
+    check("region access needs a matching selector and key",
+        tostring(accessed) .. "/" .. tostring(accessError), "false/" .. ERROR.regionAuthentication)
+    local lookupStore = { rep("b", 60), { ["nomatch!"] = entryId } }
+    check("an unknown selector reports a missing dependency",
+        tostring(select(2, pcall(AntiTamper.regionAccess, accessState, REGION_KIND.page, 3,
+            lookupStore, 4242))),
+        DOMAIN.dependencyPrefix .. MESSAGE.regionLabelPage .. DOMAIN.dependencySuffix)
+    check("a 32 byte store needs the guard stream",
+        tostring(select(2, pcall(AntiTamper.regionAccess, accessState, REGION_KIND.page, 3,
+            { rep("b", 32), {} }, 4242))), ERROR.streamUnavailable)
+    check("missing region access store aborts",
+        tostring(select(2, pcall(AntiTamper.regionAccess, accessState, REGION_KIND.constant, 1, nil))),
+        ERROR.regionIndex)
+
+    local machineState = { stateValid = true }
+    local routeOk = pcall(AntiTamper.checkRouteIntegrity, machineState, 1, 7, 12345, 4)
+    check("route check aborts and latches the machine state",
+        tostring(routeOk) .. "/" .. tostring(machineState.stateValid), "false/false")
+    local goodTarget = 3
+    check("route check accepts a matching hash",
+        AntiTamper.checkRouteIntegrity({ stateValid = true }, 11, goodTarget,
+            AntiTamper.routeHash(11, goodTarget), 4), goodTarget)
+    check("packet vector bounds guard fires",
+        tostring(select(2, pcall(AntiTamper.checkPacketVector, 999, 40))), ERROR.packetVector)
+    check("packet vector bounds guard passes", AntiTamper.checkPacketVector(20, 40), 20)
+
+    local previousHash, salt, width = 12345678, 3, 9
+    local operand = 5
+    local foldedOperand = bxor(previousHash, operand)
+    local expectedNext = bxor(
+        AntiTamper.routeHash(previousHash, rshift(previousHash, salt + operand)),
+        AntiTamper.routeHash(foldedOperand, width))
+    check("operand chain accepts a consistent chain",
+        AntiTamper.checkOperandChain({ operand, expectedNext }, 1, previousHash, salt, width, U32),
+        foldedOperand)
+    check("operand chain rejects a broken chain",
+        tostring(select(2, pcall(AntiTamper.checkOperandChain, { operand, 999 }, 1,
+            previousHash, salt, width, U32))), ERROR.packetIntegrity)
+    check("operand chain rejects a chain that is too long",
+        tostring(select(2, pcall(AntiTamper.checkOperandChain, { operand, expectedNext, 7 }, 1,
+            previousHash, salt, width, U32))), ERROR.packetIntegrity)
+
+    check("handler signature accepts a matching tuple",
+        tostring(AntiTamper.checkHandlerSignature({ 1, 2, 3, 4, 5, 6, 7 }, 2, 5, 7, 4)), "true")
+    check("handler signature rejects a changed slot",
+        tostring(AntiTamper.checkHandlerSignature({ 1, 2, 3, 4, 5, 6, 8 }, 2, 5, 7, 4)), "false")
+    check("handler signature rejects an empty record",
+        tostring(AntiTamper.checkHandlerSignature(nil, 2, 5, 7, 4)), "false")
+
+    local boot = AntiTamper.bootstrap()
+    check("bootstrap publishes both integrity constants", #boot.integrityConstants, 2)
+    check("bootstrap integrity constant values",
+        boot.integrityConstants[1][1] .. "/" .. boot.integrityConstants[2][3], "1020575663/342895141")
+    check("bootstrap keeps a weak metatable cache",
+        tostring(getmetatable(boot.metatableCache).__mode), DEBUG_MARKER.weakMode)
+
+    local samplePath = AntiTamper.scriptDirectory() .. "/sample_payload.b93"
+    local samplePayload = AntiTamper.readTextFile(samplePath)
+    local sampleReport = samplePayload and AntiTamper.verifyLuaqSample(samplePayload)
+    checkOptional("uploaded Luaq capsule verifies untampered",
+        sampleReport and sampleReport.reason, ERROR.notTampered, samplePayload ~= nil)
+    checkOptional("uploaded Luaq capsule recovers the capsule key",
+        sampleReport and AntiTamper.hexDump(sampleReport.capsuleKey),
+        "b3da5faf8d74cea7e431bf6211f4685e6c4a0ccad9d4be40f7949a39ccdf323b", samplePayload ~= nil)
+    checkOptional("uploaded Luaq capsule recovers the authentication key",
+        sampleReport and AntiTamper.hexDump(sampleReport.authenticationKey),
+        "70236bf8a9f09f97b145c310e4ae0cd1676037a004fc100262a413760c7e738d", samplePayload ~= nil)
+    checkOptional("uploaded Luaq capsule recovers the encryption key",
+        sampleReport and AntiTamper.hexDump(sampleReport.encryptionKey),
+        "80fc2a1bbdb797d16921dbe48a84e2fdf2cdb7c6618a2f642b996132a2638f01", samplePayload ~= nil)
+    checkOptional("uploaded Luaq capsule frame is raw mode 0",
+        sampleReport and sampleReport.frameMode .. "/" .. sampleReport.frameDeclaredSize, "0/113802",
+        samplePayload ~= nil)
+    checkOptional("uploaded Luaq guard values are recovered",
+        sampleReport and (AntiTamper.hexDump(sampleReport.guardCredential)
+            .. "/" .. sampleReport.guardCapability),
+        "bdaf54bf50a5d1d82664cd0d7c08e67705e35da80b46f4d372aec758c94a2b74"
+            .. "/5Duig8u8IN00FOPUE8pTEsIGS1K1w02OvpF1VQMXbjQ", samplePayload ~= nil)
+    checkOptional("image header reader stops at the unmapped manifest tail",
+        sampleReport and tostring(select(2, pcall(AntiTamper.programHeader, sampleReport.body))),
+        ERROR.imageInteger, samplePayload ~= nil)
+
+    print(format("  %d passed, %d failed, %d skipped", passed, failed, skipped))
+    return passed, failed
+end
+
+function AntiTamper.tamperDemo()
+    local secret = "local function total(values)\n    local sum = 0\n"
+        .. "    for index = 1, #values do sum = sum + values[index] end\n    return sum\nend\n"
+        .. "print(total({ 1, 2, 3, 4 }))\n"
+
+    print("sealing a fresh payload with the extracted scheme")
+    local sealed = AntiTamper.seal(secret, { guardIdentifier = AntiTamper.newGuardIdentifier() })
+    local report = AntiTamper.verifyCapsule(sealed)
+    printField("verify result", tostring(report.ok) .. " / " .. tostring(report.reason))
+    printField("payload recovered", tostring(report.body == secret))
+    printField("plaintext length", sealed.payloadLength)
+    printField("frame mode / size", report.frameMode .. " / " .. report.frameDeclaredSize)
+    printField("cipher length", report.cipherLength)
+    printField("capsule key", AntiTamper.hexDump(report.capsuleKey, 8) .. "...")
+    printField("encryption key", AntiTamper.hexDump(report.encryptionKey, 8) .. "...")
+    printField("guard credential", AntiTamper.hexDump(report.guardCredential, 8) .. "...")
+    printField("guard capability", report.guardCapability)
+
+    print("single byte edits and where the chain stops them")
+    local edits = {
+        { name = "watermark prefix", field = "watermarkPayload",
+            value = "NOPE!" .. sub(sealed.watermarkPayload, 6) },
+        { name = "payload byte 41", field = "watermarkPayload",
+            value = sub(sealed.watermarkPayload, 1, 40) .. "Z" .. sub(sealed.watermarkPayload, 42) },
+        { name = "tag byte 4", field = "expectedTag",
+            value = sub(sealed.expectedTag, 1, 3) .. "Q" .. sub(sealed.expectedTag, 5) },
+        { name = "key half byte 6", field = "keyHalfRight",
+            value = sub(sealed.keyHalfRight, 1, 5) .. "Q" .. sub(sealed.keyHalfRight, 7) },
+        { name = "nonce byte 5", field = "nonce",
+            value = sub(sealed.nonce, 1, 4) .. "Q" .. sub(sealed.nonce, 6) },
+        { name = "capability mask byte 8", field = "capabilityMask",
+            value = sub(sealed.capabilityMask, 1, 7) .. "Q" .. sub(sealed.capabilityMask, 9) },
+    }
+    for _, edit in ipairs(edits) do
+        local candidate = {}
+        for key, value in pairs(sealed) do
+            candidate[key] = value
+        end
+        candidate[edit.field] = edit.value
+        local outcome = AntiTamper.verifyCapsule(candidate, candidate.watermarkPayload)
+        printField(edit.name, tostring(outcome.ok) .. " / " .. tostring(outcome.reason)
+            .. " at stage " .. tostring(outcome.stage))
+    end
+
+    print("region blobs")
+    local regionKey = AntiTamper.sha256("region key")
+    local blob = AntiTamper.sealRegion("local answer = 42", regionKey, REGION_KIND.constant, 3)
+    printField("region round trip", AntiTamper.openRegion(blob, regionKey, REGION_KIND.constant, 3))
+    local editedBlob = sub(blob, 1, 50) .. char(bxor(byte(blob, 51), 1)) .. sub(blob, 52)
+    printField("region cipher byte flipped",
+        tostring(select(2, pcall(AntiTamper.openRegion, editedBlob, regionKey, REGION_KIND.constant, 3))))
+end
+
+function AntiTamper.runCommandLine(argv)
+    local command = argv[1] or "help"
+
+    if command == "selftest" then
+        print("Lua " .. _VERSION .. "  bit32=" .. tostring(bit32 ~= nil)
+            .. "  engine v" .. AntiTamper.version)
+        local _, failed = AntiTamper.selfTest()
+        return failed > 0 and 1 or 0
+    elseif command == "demo" then
+        AntiTamper.tamperDemo()
+        return 0
+    elseif command == "verify" then
+        if not argv[2] then
+            print("usage: lua anti_tamper.lua verify <protected.lua | payload.b93>")
+            return 2
+        end
+        local report, err = AntiTamper.verifyFile(argv[2])
+        if not report then
+            print("cannot read a capsule from " .. argv[2] .. ": " .. tostring(err))
+            return 2
+        end
+        AntiTamper.printReport(argv[2], report)
+        return report.ok and 0 or 1
+    elseif command == "protect" then
+        if not argv[2] or not argv[3] then
+            print("usage: lua anti_tamper.lua protect <input.lua> <output.lua>")
+            return 2
+        end
+        local sealed, err = AntiTamper.protectFile(argv[2], argv[3])
+        if not sealed then
+            print("protect failed: " .. tostring(err))
+            return 2
+        end
+        print("protected " .. argv[2] .. " into " .. argv[3])
+        printField("guard identifier", sealed.guardIdentifier)
+        printField("payload length", sealed.payloadLength)
+        printField("frame length", sealed.frameLength)
+        printField("encoded payload", #sealed.watermarkPayload .. " characters")
+        printField("verify after seal", tostring(AntiTamper.verifyCapsule(sealed).ok))
+        return 0
+    end
+
+    print("usage: lua anti_tamper.lua <command>")
+    print("  selftest            run the built in checks for every primitive and guard")
+    print("  demo                seal a payload, flip bytes, show where each edit is caught")
+    print("  verify <file>       verify a Luaq protected file or a raw LUAQ? capsule dump")
+    print("  protect <in> <out>  seal <in> into a self verifying standalone script at <out>")
+    return 2
+end
+
+local engineRunDirectly = arg ~= nil and arg[0] ~= nil and not ANTI_TAMPER_LIBRARY_INLINE
+if engineRunDirectly then
+    local exitCode = AntiTamper.runCommandLine(arg)
+    if exitCode ~= 0 and os and os.exit then
+        os.exit(exitCode)
+    end
+end
+
+return AntiTamper
