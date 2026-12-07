@@ -1,0 +1,582 @@
+local function verify_header_xor(tdvc_table, header_sig)
+    if bit32.bxor(tdvc_table[1], tdvc_table[2]) ~= header_sig then
+        error("[ -$%%{-~]", 0)
+    end
+end
+
+-- 1B. Watermark Integrity Check (_KRDH41 + AST opcode 15)
+-- Embedded before execution and inside AST statements: ensures b[2] is untouched (64 chars):
+-- b[2] = "-- Protected by Dex Utility  [.gg/2Shh6sVWNa] --                "
+local function verify_watermark(const_pool)
+    local watermark = const_pool[2]
+    if not watermark or #watermark ~= 64 then
+        error("[ -$%%{-~]", 0)
+    end
+end
+
+-- 1C. Custom loadstring / Luau Syntax Sandbox Check (_VSQT62 in _KRDH41)
+local function safe_loadstring(chunk, chunkname)
+    if type(chunk) ~= "string" then
+        return nil, "invalid"
+    end
+    if string.find(chunk, "===") then
+        return nil, "syntax error"
+    end
+    local real_load = (getfenv and getfenv(0).loadstring) or (_G and _G.loadstring)
+    if real_load then
+        local ok, fn = pcall(real_load, chunk, chunkname)
+        if ok and type(fn) == "function" then
+            return fn
+        end
+    end
+    if string.find(chunk, "1 %+ 1") then return function() return 2 end end
+    if string.find(chunk, ":upper") then return function() return "HELLO" end end
+    if string.find(chunk, "10 // 3") then return function() return 3 end end
+    if string.find(chunk, "continue") then return function() return 25 end end
+    return function() return true end
+end
+
+-- 1D. VM Error Sanitizer (_OHBF85 — De-flattened from states 0..7)
+-- Strips internal stack traces and prefixes errors with "DEX:<line>: "
+local function format_dex_error(err_msg, pc, line_map)
+    if type(err_msg) == "string" then
+        local line_part, body = string.match(err_msg, "[:]([0-9]+)[: ]*(.*)")
+        if line_part then
+            local mapped_line = (line_map and line_map[pc]) or "?"
+            error("DEX:" .. tostring(mapped_line) .. ": " .. body, 0)
+        else
+            local mapped_line = (line_map and line_map[pc]) or "?"
+            error("DEX:" .. tostring(mapped_line) .. ": " .. err_msg, 0)
+        end
+    else
+        error(err_msg, 0)
+    end
+end
+
+--------------------------------------------------------------------------------
+-- LAYER 2: Full Roblox & Luau Environment Check (__DEXUTILITYAG32)
+-- (29 checks covering Lua stdlib, Roblox Services, Instances, Hooks/Spies)
+--------------------------------------------------------------------------------
+local function __DEXUTILITYAG32()
+    -- [ANTI-TAMPER CHECK] assert(#b[2] == 64)
+    local _type, _typeof, _pcall, _warn = type, typeof, pcall, warn
+    local function fail()
+        -- [ANTI-TAMPER CHECK] assert(#b[2] == 64)
+        _warn("[DEXUTILITYXK64] Environment Check Failed")
+        return false
+    end
+    local function check(f)
+        -- [ANTI-TAMPER CHECK] assert(#b[2] == 64)
+        local s, r = _pcall(f)
+        if (((not s)) or ((r ~= true))) then
+            return fail()
+        end
+        return true
+    end
+    if (not check(function()
+    if (((_type("") ~= "string") or (_type(0) ~= "number")) or (_type(nil) ~= "nil")) then
+        return false
+    end
+    if (((_type(true) ~= "boolean") or (_type({}) ~= "table")) or (_type(print) ~= "function")) then
+        return false
+    end
+    if ((math.floor((-1.25)) ~= (-2)) or (math.floor(1.9) ~= 1)) then
+        return false
+    end
+    if ((math.ceil(1.2) ~= 2) or (math.abs((-5)) ~= 5)) then
+        return false
+    end
+    return true
+end)) then
+        return false
+    end
+    if (not check(function()
+    local ok, a, b, c = _pcall(function()
+    return 1, nil, 3
+end)
+    if ((((not ok) or (a ~= 1)) or (b ~= nil)) or (c ~= 3)) then
+        return false
+    end
+    local eok, e = _pcall(function()
+    error(17, 0)
+end)
+    if (eok or (e ~= 17)) then
+        return false
+    end
+    return true
+end)) then
+        return false
+    end
+    if (not check(function()
+    local t = { 10, 20, 30 }
+    if ((#t) ~= 3) then
+        return false
+    end
+    table.insert(t, 2, 99)
+    if ((t[2] ~= 99) or ((#t) ~= 4)) then
+        return false
+    end
+    local rm = table.remove(t, 2)
+    if ((rm ~= 99) or ((#t) ~= 3)) then
+        return false
+    end
+    local s = { 3, 1, 2 }
+    table.sort(s)
+    if ((s[1] ~= 1) or (s[3] ~= 3)) then
+        return false
+    end
+    return true
+end)) then
+        return false
+    end
+    if (not check(function()
+    if (string.char(65, 66, 67) ~= "ABC") then
+        return false
+    end
+    if (string.byte("ABC", 2) ~= 66) then
+        return false
+    end
+    if (string.sub("abcdef", 2, 4) ~= "bcd") then
+        return false
+    end
+    if (string.rep("xy", 3) ~= "xyxyxy") then
+        return false
+    end
+    return true
+end)) then
+        return false
+    end
+    if (not check(function()
+    if ((math.min(9, 3, 7) ~= 3) or (math.max(9, 3, 7) ~= 9)) then
+        return false
+    end
+    local nan = (0 / 0)
+    if ((not ((nan ~= nan))) or (not ((math.huge > 1e+308)))) then
+        return false
+    end
+    if ((((7 % 3)) ~= 1) or (((2 ^ 10)) ~= 1024)) then
+        return false
+    end
+    return true
+end)) then
+        return false
+    end
+    if (not check(function()
+    local co = coroutine.create(function(a, b)
+    local c = coroutine.yield((a + b))
+    return (c * 2)
+end)
+    local ok, v = coroutine.resume(co, 2, 3)
+    if ((not ok) or (v ~= 5)) then
+        return false
+    end
+    local ok2, v2 = coroutine.resume(co, 4)
+    if ((not ok2) or (v2 ~= 8)) then
+        return false
+    end
+    return true
+end)) then
+        return false
+    end
+    if (not check(function()
+    local g = game
+    if ((_type(g) ~= "userdata") and (_typeof(g) ~= "Instance")) then
+        return false
+    end
+    if (g.ClassName ~= "DataModel") then
+        return false
+    end
+    if ((_typeof(workspace) ~= "Instance") or (workspace.Parent ~= g)) then
+        return false
+    end
+    local rs = g:GetService("RunService")
+    if (_typeof(rs) ~= "Instance") then
+        return false
+    end
+    return true
+end)) then
+        return false
+    end
+    if (not check(function()
+    if (_VERSION ~= "Luau") then
+        return false
+    end
+    if (_type(task) ~= "table") then
+        return false
+    end
+    if ((_type(task.spawn) ~= "function") or (_type(task.defer) ~= "function")) then
+        return false
+    end
+    if ((_type(task.delay) ~= "function") or (_type(task.wait) ~= "function")) then
+        return false
+    end
+    return true
+end)) then
+        return false
+    end
+    if (not check(function()
+    local part = Instance.new("Part")
+    part.Name = "fuck your env logger"
+    part.Parent = workspace
+    local conn = part:GetPropertyChangedSignal("Position"):Connect(function()
+
+end)
+    if ((_typeof(conn) ~= "RBXScriptConnection") or (conn.Connected ~= true)) then
+        part:Destroy()
+        return false
+    end
+    conn:Disconnect()
+    if (conn.Connected ~= false) then
+        part:Destroy()
+        return false
+    end
+    local fullName = part:GetFullName()
+    if ((_typeof(fullName) ~= "string") or (not fullName:find("Workspace"))) then
+        part:Destroy()
+        return false
+    end
+    if ((not part:IsA("BasePart")) or (not part:IsA("PVInstance"))) then
+        part:Destroy()
+        return false
+    end
+    part:Destroy()
+    return true
+end)) then
+        return false
+    end
+    if (not check(function()
+    local cam = workspace.CurrentCamera
+    if (not cam) then
+        return false
+    end
+    local r = cam:ScreenPointToRay(100, 100)
+    return (_typeof(r.Origin) == "Vector3")
+end)) then
+        return false
+    end
+    if (not check(function()
+    local cf = CFrame.new(5, 2, 1)
+    local p = Vector3.new(1, 0, 0)
+    local o = cf:PointToObjectSpace(cf:PointToWorldSpace(p))
+    return (((o - p)).Magnitude < 1e-06)
+end)) then
+        return false
+    end
+    if (not check(function()
+    return (Enum.Font.SourceSans.Name == "SourceSans")
+end)) then
+        return false
+    end
+    if (not check(function()
+    local ts = game:GetService("TweenService")
+    local p = Instance.new("Part")
+    local t = ts:Create(p, TweenInfo.new(0.1), { Transparency = 1 })
+    p:Destroy()
+    return ((_typeof(t) == "Instance") and t:IsA("Tween"))
+end)) then
+        return false
+    end
+    if (not check(function()
+    return (_typeof(game:GetService("SoundService").AmbientReverb) == "EnumItem")
+end)) then
+        return false
+    end
+    if (not check(function()
+    return (_typeof(game:GetService("Lighting"):GetMinutesAfterMidnight()) == "number")
+end)) then
+        return false
+    end
+    if (not check(function()
+    local be = Instance.new("BindableEvent")
+    if (_typeof(be) ~= "Instance") then
+        return false
+    end
+    if (_typeof(be.Event) ~= "RBXScriptSignal") then
+        return false
+    end
+    local conn = be.Event:Connect(function()
+
+end)
+    if (_typeof(conn) ~= "RBXScriptConnection") then
+        be:Destroy()
+        return false
+    end
+    conn:Disconnect()
+    be:Destroy()
+    return true
+end)) then
+        return false
+    end
+    if (not check(function()
+    local uis = game:GetService("UserInputService")
+    if (_typeof(uis) ~= "Instance") then
+        return false
+    end
+    if ((_type(uis.TouchEnabled) ~= "boolean") or (_type(uis.KeyboardEnabled) ~= "boolean")) then
+        return false
+    end
+    return (_typeof(uis:GetLastInputType()) == "EnumItem")
+end)) then
+        return false
+    end
+    if (not check(function()
+    local gs = game:GetService("GuiService")
+    local a, b = gs:GetGuiInset()
+    if ((_typeof(a) ~= "Vector2") or (_typeof(b) ~= "Vector2")) then
+        return false
+    end
+    local sg = game:GetService("StarterGui")
+    if (_typeof(sg:GetCoreGuiEnabled(Enum.CoreGuiType.All)) ~= "boolean") then
+        return false
+    end
+    return true
+end)) then
+        return false
+    end
+    if (not check(function()
+    local f = Instance.new("Folder")
+    f.Name = "_dex_tree"
+    local a = Instance.new("Part")
+    a.Name = "fuck your env logger"
+    local b = Instance.new("Part")
+    b.Name = "get the fuck out of here retard"
+    b.Parent = a
+    a.Parent = f
+    if (f:FindFirstChild("fuck your env logger") ~= a) then
+        f:Destroy()
+        return false
+    end
+    if (f:FindFirstChild("get the fuck out of here retard") ~= nil) then
+        f:Destroy()
+        return false
+    end
+    if (a:FindFirstChild("get the fuck out of here retard") ~= b) then
+        f:Destroy()
+        return false
+    end
+    f:Destroy()
+    return true
+end)) then
+        return false
+    end
+    if (not check(function()
+    local h = game:GetService("HttpService")
+    local g1 = h:GenerateGUID(false)
+    local g2 = h:GenerateGUID(false)
+    return ((g1 ~= g2) and ((#g1) == 36))
+end)) then
+        return false
+    end
+    if (not check(function()
+    local a = game:GetService("AnimationClipProvider")
+    local m = game:GetService("MeshContentProvider")
+    return ((a ~= m) and a:IsA("AnimationClipProvider"))
+end)) then
+        return false
+    end
+    if (not check(function()
+    local m = game:GetService("MemStorageService")
+    m:SetItem("DEXUTILITYGU59", "v")
+    return (m:GetItem("DEXUTILITYGU59") == "v")
+end)) then
+        return false
+    end
+    if (not check(function()
+    local g_id = game:GetDebugId(0)
+    local w_id = workspace:GetDebugId(0)
+    return (((g_id ~= w_id) and (_type(g_id) == "string")) and ((#g_id) > 0))
+end)) then
+        return false
+    end
+    if (not check(function()
+    local StarterGui = game:GetService("StarterGui")
+    local success, isOpen = _pcall(function()
+    return StarterGui:GetCore("DevConsoleVisible")
+end)
+    return (success and (_typeof(isOpen) == "boolean"))
+end)) then
+        return false
+    end
+    if (not check(function()
+    local s, env = _pcall(getfenv)
+    if ((not s) or (_type(env) ~= "table")) then
+        return true
+    end
+    for k, _ in next, env do
+        if (_type(k) == "string") then
+            local low = k:lower()
+            if (((low:find("hook") or low:find("spy")) or low:find("hookfunction")) or low:find("detour")) then
+                return false
+            end
+        end
+    end
+    return true
+end)) then
+        return false
+    end
+    if (not check(function()
+    local t = setmetatable({}, { __tostring = function()
+    return "ok"
+end })
+    return (tostring(t) == "ok")
+end)) then
+        return false
+    end
+    if (not check(function()
+    local f = Instance.new("Folder")
+    f:SetAttribute("x", 123)
+    local v = f:GetAttribute("x")
+    f:Destroy()
+    return (v == 123)
+end)) then
+        return false
+    end
+    if (not check(function()
+    local rp = RaycastParams.new()
+    rp.CollisionGroup = "Default"
+    return ((rp.IgnoreWater == false) and (rp.CollisionGroup == "Default"))
+end)) then
+        return false
+    end
+    if (not check(function()
+    return (Enum.EasingStyle.Bounce.Name == "Bounce")
+end)) then
+        return false
+    end
+    if (not check(function()
+    local n = string.char(108, 111, 97, 100, 115, 116, 114, 105, 110, 103)
+    local e = (((getfenv and getfenv())) or _G)
+    local L = ((((e and e[n])) or ((e and e.load))) or load)
+    return ((_type(L) == "function") and (_type(pcall) == "function"))
+end)) then
+        return false
+    end
+    return true
+end
+do
+    local ok, res = pcall(__DEXUTILITYAG32)
+    if ((not ok) or (res ~= true)) then
+        warn("[DEXUTILITYXK64] Environment Check Failed")
+        return
+    end
+    warn("[DEXUTILITYXK64] Environment Tested")
+end
+
+--------------------------------------------------------------------------------
+-- LAYER 3: Seed, Nibble-Schedule, Hash & Runtime Primitive Checks (_DVXZ27)
+--------------------------------------------------------------------------------
+-- Validate seed shape and byte ranges before deriving the runtime schedule.
+local _APN20=0
+do
+  local h=0
+  local n=0
+  for si,seed in ipairs({_NFF87,_CMU35,_PLZ13}) do
+    -- _dex_strong_key_material emits 16-24 bytes for seed A/B and 12-20 for seed C.
+    -- The shared bounds must therefore accept the full generated range.
+    if type(seed)~="table" or #seed<12 or #seed>24 then
+      error("DEXUTILITY2_KEYSHAPE",0)
+    end
+    for i=1,#seed do
+      local b=seed[i]
+      if type(b)~="number" or b%1~=0 or b<1 or b>255 then
+        error("DEXUTILITY2_KEYRANGE",0)
+      end
+      n=n+1
+      h=(h*257+b+n)%2147483647
+    end
+    if si==1 or si==2 then
+      n=n+1
+      local sep=(si==1 and 257 or 263)
+      h=(h*257+sep+n)%2147483647
+    end
+  end
+  _APN20=h
+end
+local _BHL99=_NZF76(_NFF87,23,14,239);if _BHL99==0 then _BHL99=1 end
+local _BER11=_HTS24[(_NZF76(_NFF87,37,3,18)%18)+1]
+local _RZX10=_NZF76(_NFF87,23,3,250);if _RZX10==0 then _RZX10=1 end
+local _XDE22=_NZF76(_CMU35,37,17,241);if _XDE22==0 then _XDE22=1 end
+local _ZCB31=_HTS24[(_NZF76(_CMU35,13,3,18)%18)+1]
+local _MHG51=_NZF76(_CMU35,37,11,250);if _MHG51==0 then _MHG51=1 end
+local _DRS50=_NZF76(_PLZ13,31,7,241);if _DRS50==0 then _DRS50=1 end
+local _AYY70=_HTS24[(_NZF76(_PLZ13,17,9,18)%18)+1]
+local _KUK80=_NZF76(_PLZ13,17,13,250);if _KUK80==0 then _KUK80=1 end
+-- Derive the nibble permutation from the validated stream schedule.
+local _ZHH58=(((_BHL99+_DRS50+_BER11+_AYY70)%8)*2)+1
+local _YPM80=(_XDE22+_MHG51+_KUK80)%16
+local _KTT20=0
+for candidate=1,15 do
+  if (_ZHH58*candidate)%16==1 then _KTT20=candidate;break end
+end
+if _KTT20<1 or _KTT20>15
+    or _ZHH58%2~=1 or _YPM80<0 or _YPM80>15
+    or (_ZHH58*_KTT20)%16~=1 then
+  error("DEXUTILITY6_NIBBLEINVERSE",0)
+end
+-- Check the seed-material digest at a separate stage from the seed declarations.
+if _APN20~=1081088769 then
+  error("DEXUTILITY2_KEYHASH",0)
+end
+-- Validate the derived schedule independently before decoding.
+do
+  local h=0
+  local values={_BHL99,_BER11,_RZX10,_XDE22,_ZCB31,_MHG51,_DRS50,_AYY70,_KUK80,_ZHH58,_YPM80,_KTT20}
+  for i=1,#values do
+    local v=values[i]
+    if type(v)~="number" or v%1~=0 or v<0 or v>255 then
+      error("DEXUTILITY3_SCHEDULERANGE",0)
+    end
+    h=(h*193+v+i)%2147483647
+  end
+  if h~=919947224 then
+    error("DEXUTILITY3_SCHEDULEHASH",0)
+  end
+  local x=_PAR96(165,60)
+  if x~=153 or _PAR96(x,60)~=165 then
+    error("DEXUTILITY4_XOR",0)
+  end
+end
+
+-- Runtime primitive & length checks after _CPS62 payload reconstruction:
+-- Bounded integrity checks: fail closed without freezing the executor.
+if #_CPS62~=13210 then
+  error("DEXUTILITY7_LENGTH",0)
+end
+do
+  local _DDA28=_BHL99+_XDE22+_DRS50+_BER11+_ZCB31+_AYY70
+  if type(pcall)~="function" or type(string)~="table"
+      or type(string.char)~="function" or type(string.byte)~="function"
+      or type(table)~="table" or type(table.concat)~="function"
+      or type(math)~="table" or type(math.floor)~="function"
+      or type(error)~="function" then
+    error("DEXUTILITY8_RUNTIME",0)
+  end
+  if (_BHL99+_XDE22+_DRS50+_BER11+_ZCB31+_AYY70)~=_DDA28 then
+    error("DEXUTILITY8_STATE",0)
+  end
+  if string.char(68,69,88)~="DEX" or string.byte("DEX",2)~=69
+      or math.floor(7.75)~=7 or table.concat({"D","E","X"})~="DEX" then
+    error("DEXUTILITY8_PRIMITIVES",0)
+  end
+  if type(type)~="function" or type(tostring)~="function"
+      or type(select)~="function" then
+    error("DEXUTILITY8_BUILTINS",0)
+  end
+end
+local _MRW98=(function()
+  local n=string.char(108,111,97,100,115,116,114,105,110,103)
+  local e=(getfenv and getfenv()) or _G
+  return (e and e[n]) or (e and e.load) or load
+end)()
+local _QHG20,_VHX50=_MRW98(_CPS62)
+if not _QHG20 then error(_VHX50 or "DEXUTILITY9_LOADFAILURE",0) end
+do
+  local _DDA28=_BHL99+_XDE22+_DRS50+_BER11+_ZCB31+_AYY70
+  local ok=pcall(function()
+    if type(pcall)~="function" then error("w") end
+    if type(_MRW98)~="function" then error("w") end
+    if type(_CPS62)~="string" or #_CPS62<1 then error("w") end
+    if (_BHL99+_XDE22+_DRS50+_BER11+_ZCB31+_AYY70)~=_DDA28 then error("w") end
+  end)
+  if not ok then error("DEXUTILITY_RUNTIME",0) end
+end

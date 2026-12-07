@@ -1,0 +1,1894 @@
+
+local l0 = nil
+local ok_64_5, res_64_5 = pcall(function()
+    if (not (rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game)) then
+        return
+    end
+    if ((not (type((rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game)) == "userdata")) and (not ((type((rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game)) == "table") and (type((rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game).GetService) == "function")))) then
+        return
+    end
+    if (not (rawget((getfenv and getfenv() or _G), "Instance") or (getfenv and getfenv() or _G).Instance)) then
+        return
+    end
+    local ok_64_213, res_64_213 = pcall(function()
+        return (rawget((getfenv and getfenv() or _G), "Instance") or (getfenv and getfenv() or _G).Instance).new("Part")
+    end)
+    if ((not ok_64_213) or (not res_64_213)) then
+        return
+    end
+    local ok_64_234, res_64_234 = pcall(function()
+        return res_64_213.ClassName
+    end)
+    if ((not ok_64_234) or (not (res_64_234 == "Part"))) then
+        return
+    end
+    l0 = true
+end)
+if (not (l0 == true)) then
+    local ok_64_46, res_64_46 = pcall(function()
+        local r64_3 = (__iv89041429.warn or print)("Miguel")
+    end)
+    return
+end
+local l2 = nil
+local ok_64_55, res_64_55 = pcall(function()
+    if (((not (type((rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game)) == "userdata")) and rawget((getfenv and getfenv() or _G), "hookfunction")) and rawget((getfenv and getfenv() or _G), "getconnections")) then
+        l2 = true
+    end
+end)
+if l2 then
+    return
+end
+local ok_64_66, res_64_66 = pcall(function()
+    if ((rawget((getfenv and getfenv() or _G), "Instance") or (getfenv and getfenv() or _G).Instance) and (rawget((getfenv and getfenv() or _G), "Instance") or (getfenv and getfenv() or _G).Instance).new) then
+        local ok_64_89, res_64_89 = pcall(function()
+            return (rawget((getfenv and getfenv() or _G), "Instance") or (getfenv and getfenv() or _G).Instance).new("Part")
+        end)
+        if (((not ok_64_89) or (not res_64_89)) or (not (res_64_89.ClassName == "Part"))) then
+            return
+        end
+    end
+end)
+local t65_70 = {}
+t65_70[1] = 65
+local t66_74 = {}
+t66_74.__mode = "k"
+local r64_78 = setmetatable(t65_70, t66_74)
+r64_78.f = function()
+    return 72
+end
+local ok_64_90, res_64_90 = pcall(r64_78.f)
+local ok_64_95, res_64_95 = pcall(function()
+    rawget((getfenv and getfenv() or _G), "Instance").new("ScreenGui").Name = "Tarzqfog"
+end)
+local ok_64_100, res_64_100 = pcall(function()
+    local r64_132 = (rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game).GetService((rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game), "SurfaceService")
+end)
+local ok_64_105, res_64_105 = pcall(function()
+    local r64_141 = (rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game).GetService((rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game), "TeleportService")
+end)
+local ok_64_110, res_64_110 = pcall(function()
+    local r64_143 = (rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game).GetService((rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game), "TeleportService")
+end)
+local ok_64_115, res_64_115 = pcall(function()
+    local r64_114 = (rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game).GetService((rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game), "Hrzxzlic")
+end)
+local t65_119 = {}
+t65_119[1] = 69
+local t66_123 = {}
+t66_123.__mode = "k"
+local r64_127 = setmetatable(t65_119, t66_123)
+r64_127.f = function()
+    return 426
+end
+local ok_64_139, res_64_139 = pcall(r64_127.f)
+local t65_143 = {}
+t65_143[1] = 66
+local t66_147 = {}
+t66_147.__mode = "k"
+local r64_151 = setmetatable(t65_143, t66_147)
+r64_151.f = function()
+    return 483
+end
+local ok_64_163, res_64_163 = pcall(r64_151.f)
+local ok_64_168, res_64_168 = pcall(function()
+    local r64_132 = (rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game).GetService((rawget((getfenv and getfenv() or _G), "game") or (getfenv and getfenv() or _G).game), "SurfaceService")
+end)
+local t65_172 = {}
+t65_172[1] = 31
+local t66_176 = {}
+t66_176.__mode = "k"
+local r64_180 = setmetatable(t65_172, t66_176)
+r64_180.f = function()
+    return 618
+end
+local ok_64_192, res_64_192 = pcall(r64_180.f)
+local t65_196 = {}
+t65_196[1] = 15
+local t66_200 = {}
+t66_200.__mode = "k"
+local r64_204 = setmetatable(t65_196, t66_200)
+r64_204.f = function()
+    return 653
+end
+local ok_64_216, res_64_216 = pcall(r64_204.f)
+local ok_64_221, res_64_221 = pcall(function()
+    rawget((getfenv and getfenv() or _G), "Instance").new("Part").Name = "Owrjdmbjv"
+end)
+local l8 = 0
+local l9 = 0
+local r65_267 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(rawset)
+local r64_268 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_267)
+local r65_274 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(rawget)
+local r64_275 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_274)
+local r65_281 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(setmetatable)
+local r64_282 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_281)
+local r65_288 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(pcall)
+local r64_289 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_288)
+if Instance then
+    local r65_301 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(Instance.new)
+    local r64_302 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_301)
+end
+if game then
+    local r65_315 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(game.GetService)
+    local r64_316 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_315)
+end
+if Instance then
+    local r64_326 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        return Instance.new("Folder")
+    end)
+    if r64_326 then
+        local r65_337 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+            return (type(r64_326) == "userdata")
+        end)
+        local r64_338 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_337)
+        local r65_344 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+            return (typeof(r64_326) == "Instance")
+        end)
+        local r64_345 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_344)
+        local r64_350 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+            return Instance.new("Folder")
+        end)
+        local l18 = r64_350
+        if l18 then
+            local r65_361 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+                local r65_4 = rawequal(r64_326, l18)
+                return (not r65_4)
+            end)
+            local r64_362 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_361)
+        end
+        local r64_368 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+            return ((getrawmetatable or (debug and debug.getmetatable)) or getmetatable)(r64_326)
+        end)
+        if (type(r64_368) == "table") then
+            if (not (rawget(r64_368, "__newindex") == nil)) then
+                local r65_406 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(rawget(r64_368, "__newindex"))
+                local r64_407 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_406)
+            end
+            if ((not (rawget(r64_368, "__index") == nil)) and (type(rawget(r64_368, "__index")) == "function")) then
+                local r65_433 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(rawget(r64_368, "__index"))
+                local r64_434 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_433)
+            end
+        end
+        local ok_64_441, res_64_441 = pcall(function()
+            local r64_5 = r64_326.Destroy(r64_326)
+        end)
+        if l18 then
+            local ok_64_450, res_64_450 = pcall(function()
+                local r64_5 = l18.Destroy(l18)
+            end)
+        end
+    else
+        l8 = (l8 + 1)
+        l9 = (l9 + 1)
+    end
+end
+local r65_467 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r67_8 = Vector3.new(1, 2, 3)
+    return (type(r67_8) == "userdata")
+end)
+local r64_468 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_467)
+local r65_474 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r67_8 = Vector3.new(1, 2, 3)
+    return (typeof(r67_8) == "Vector3")
+end)
+local r64_475 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_474)
+local r65_481 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r67_10 = Vector3.new(0, 0, 0)
+    return ((Vector3.zero == r67_10) and (Vector3.zero.Magnitude == 0))
+end)
+local r64_482 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_481)
+local r65_488 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r67_5 = CFrame.new()
+    return (type(r67_5) == "userdata")
+end)
+local r64_489 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_488)
+local r65_495 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r67_5 = CFrame.new()
+    return (typeof(r67_5) == "CFrame")
+end)
+local r64_496 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_495)
+local r65_502 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r64_4 = CFrame.new()
+    if (r64_4 == CFrame.identity) then
+        local r69_27 = Vector3.new(0, 0, (-1))
+    end
+    return r64_4
+end)
+local r64_503 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_502)
+local r65_509 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r67_8 = Color3.new(1, 0, 0)
+    return (type(r67_8) == "userdata")
+end)
+local r64_510 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_509)
+local r65_516 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r67_8 = Color3.new(1, 0, 0)
+    return (typeof(r67_8) == "Color3")
+end)
+local r64_517 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_516)
+local r65_523 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r64_7 = Color3.fromRGB(255, 128, 0)
+    return ((r64_7.R == 1) and (r64_7.B == 0))
+end)
+local r64_524 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_523)
+local r65_530 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r67_5 = UDim2.new()
+    return (type(r67_5) == "userdata")
+end)
+local r64_531 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_530)
+local r65_537 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r67_5 = UDim2.new()
+    return (typeof(r67_5) == "UDim2")
+end)
+local r64_538 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_537)
+local r65_544 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r64_8 = UDim2.new(0.25, 10, 0.75, 20)
+    return ((r64_8.X.Scale == 0.25) and (r64_8.X.Offset == 10))
+end)
+local r64_545 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_544)
+local r65_551 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    return (((typeof(Enum) == "Enums") and (typeof(Enum.KeyCode) == "Enum")) and (typeof(Enum.KeyCode.A) == "EnumItem"))
+end)
+local r64_552 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_551)
+local r65_558 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    return ((Enum.KeyCode.A.Value == 97) and (Enum.KeyCode.A.Name == "A"))
+end)
+local r64_559 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_558)
+local r65_565 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local ok_64_7, res_64_7 = pcall(math.random, 5, 1)
+    return ((not ok_64_7) and (res_64_7 == "invalid argument #2 to 'random' (interval is empty)"))
+end)
+local r64_566 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_565)
+local r65_572 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local ok_64_7, res_64_7 = pcall(string.find, "a", nil)
+    return ((not ok_64_7) and (res_64_7 == "invalid argument #2 to 'find' (string expected, got nil)"))
+end)
+local r64_573 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_572)
+if game then
+    local r65_583 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        return (game.ClassName == "DataModel")
+    end)
+    local r64_584 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_583)
+    local r65_590 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        return ((not (workspace == nil)) and (workspace.Parent == game))
+    end)
+    local r64_591 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_590)
+    local r65_597 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        return (game.Parent == nil)
+    end)
+    local r64_598 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_597)
+    local r65_604 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        local svc_64_0 = game:GetService("Players")
+        return ((svc_64_0.LocalPlayer == nil) or (svc_64_0.LocalPlayer.Parent == svc_64_0))
+    end)
+    local r64_605 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_604)
+    local r65_611 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        local svc_65_0 = game:GetService("Players")
+        if (not svc_65_0.LocalPlayer) then
+            return true
+        end
+        return (((type(svc_65_0.LocalPlayer.AccountAge) == "number") and (0 <= svc_65_0.LocalPlayer.AccountAge)) and (svc_65_0.LocalPlayer.AccountAge == math.floor(svc_65_0.LocalPlayer.AccountAge)))
+    end)
+    local r64_612 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_611)
+    local r65_618 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        return (getmetatable(game) == "The metatable is locked")
+    end)
+    local r64_619 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_618)
+    local r65_625 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        return (getmetatable(workspace) == "The metatable is locked")
+    end)
+    local r64_626 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_625)
+    local r65_632 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        local svc_64_0 = game:GetService("Stats")
+        local ok_64_5, res_64_5 = pcall(function()
+            return svc_64_0.GetMemoryUsageMbForTag(svc_64_0, "Script")
+        end)
+        return ((ok_64_5 and (type(res_64_5) == "number")) and (0 <= res_64_5))
+    end)
+    local r64_633 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_632)
+    local r65_639 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        local r64_5 = workspace.GetRealPhysicsFPS(workspace)
+        return (((type(r64_5) == "number") and (0 <= r64_5)) and (r64_5 <= 300))
+    end)
+    local r64_640 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_639)
+    local r65_646 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        local ok_64_3, res_64_3 = pcall(function()
+            local r67_2 = settings()
+            return r67_2.Rendering.QualityLevel
+        end)
+        if ((not ok_64_3) or (not (typeof(res_64_3) == "EnumItem"))) then
+            return false
+        end
+        local r67_36 = Enum.QualityLevel.GetEnumItems(Enum.QualityLevel)
+        local iter_64_37, state_64_37, idx_64_37 = ipairs(r67_36)
+        local r69_43 = iter_64_37(state_64_37, idx_64_37)
+        if r69_43 then -- loop (back to 39)
+            if (r69_43_2 == res_64_3) then
+                return true
+            end
+        end
+        return false
+    end)
+    local r64_647 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_646)
+end
+local r65_654 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local v = Vector2.new(1, 2)
+    return (type(v) == "userdata") and (typeof(v) == "Vector2")
+end)
+local r64_655 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_654)
+local r65_661 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local v = NumberRange.new(1, 2)
+    return (type(v) == "userdata") and (typeof(v) == "NumberRange")
+end)
+local r64_662 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_661)
+local r65_668 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local v = BrickColor.new("Black")
+    return (type(v) == "userdata") and (typeof(v) == "BrickColor")
+end)
+local r64_669 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_668)
+local r65_675 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r64_5 = BrickColor.new("Black")
+    return ((r64_5.Name == "Black") and (r64_5.Number == 26))
+end)
+local r64_676 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_675)
+local r65_682 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r69_9 = Vector3.new()
+    local r70_14 = Vector3.new()
+    local r68_15 = Region3.new(r69_9, r70_14)
+    return (type(r68_15) == "userdata") and (typeof(Region3.new(Vector3.new(), Vector3.new())) == "Region3")
+end)
+local r64_683 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_682)
+local r65_689 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r64_5 = Random.new(42)
+    local r64_13 = Random.new(42)
+    local r65_23 = r64_5.NextInteger(r64_5, 1, 1000)
+    local r66_32 = r64_13.NextInteger(r64_13, 1, 1000)
+    return (r65_23 == r66_32)
+end)
+local r64_690 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_689)
+local r65_696 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    if ((string.find(tostring(math.sin), "CALL") or string.find(tostring(math.sin), "NAMECALL")) or string.find(tostring(math.sin), "CHECKINDEX")) then
+        return false
+    end
+    if (string.find(tostring(print), "CALL%(") or string.find(tostring(print), "NAMECALL")) then
+        return false
+    end
+    return true
+end)
+local r64_697 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_696)
+local r65_703 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r64_2 = gcinfo()
+    return ((type(r64_2) == "number") and (0 < r64_2))
+end)
+local r64_704 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_703)
+local r65_710 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r64_3 = ((getrawmetatable or (debug and debug.getmetatable)) or getmetatable)(game)
+    if (not (type(r64_3) == "table")) then
+        return true
+    end
+    if (rawget(r64_3, "__namecall") == nil) then
+        return true
+    end
+    return (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(rawget(r64_3, "__namecall"))
+end)
+local r64_711 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_710)
+local r65_717 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r64_3 = ((getrawmetatable or (debug and debug.getmetatable)) or getmetatable)(game)
+    if (not (type(r64_3) == "table")) then
+        return true
+    end
+    if ((rawget(r64_3, "__index") == nil) or (not (type(rawget(r64_3, "__index")) == "function"))) then
+        return true
+    end
+    return (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(rawget(r64_3, "__index"))
+end)
+local r64_718 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_717)
+local r65_724 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r64_3 = ((getrawmetatable or (debug and debug.getmetatable)) or getmetatable)(game)
+    local r64_9 = ((getrawmetatable or (debug and debug.getmetatable)) or getmetatable)(game)
+    if ((not (type(r64_3) == "table")) or (not (type(r64_9) == "table"))) then
+        return true
+    end
+    return rawequal(r64_3, r64_9)
+end)
+local r64_725 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_724)
+if game then
+    local r65_735 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        local svc_64_0 = game:GetService("Players")
+        local r67_10 = game.FindService(game, "Players")
+        local r66_13 = rawequal(r67_10, svc_64_0)
+        return ((r66_13 and (not (game.GetService == nil))) and (not (game.FindService == nil)))
+    end)
+    local r64_736 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_735)
+    local r65_742 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        local svc_65_0 = game:GetService("Players")
+        if (not svc_65_0.LocalPlayer) then
+            return true
+        end
+        return ((typeof(svc_65_0.LocalPlayer.MembershipType) == "EnumItem") and (svc_65_0.LocalPlayer.MembershipType.EnumType == Enum.MembershipType))
+    end)
+    local r64_743 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_742)
+    local r65_749 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        local svc_64_0 = game:GetService("ContextActionService")
+        local svc_64_2 = game:GetService("UserInputService")
+        local r64_30 = svc_64_0.BindAction(svc_64_0, ("IgDtc_" .. tostring(math.random(1000, 9999))), function() end, false, Enum.KeyCode.F10)
+        local r64_38 = svc_64_0.GetBoundActionInfo(svc_64_0, ("IgDtc_" .. tostring(math.random(1000, 9999))))
+        local r66_59 = svc_64_2.GetFocusedTextBox(svc_64_2)
+        local r65_70 = svc_64_0.IsA(svc_64_0, "ContextActionService")
+        if r65_70 then
+            local r69_82 = svc_64_2.IsA(svc_64_2, "UserInputService")
+        end
+        local r64_92 = svc_64_0.UnbindAction(svc_64_0, ("IgDtc_" .. tostring(math.random(1000, 9999))))
+        return (((r64_38 and (not (r64_38.priorityLevel == nil))) and (r66_59 == nil)) and (r66_59 == nil))
+    end)
+    local r64_750 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_749)
+    local r65_756 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        if (not workspace) then
+            return true
+        end
+        local svc_64_8 = game:GetService("Workspace")
+        return rawequal(workspace, svc_64_8)
+    end)
+    local r64_757 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_756)
+    local r65_763 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        local svc_64_0 = game:GetService("RunService")
+        local ok_64_5, res_64_5 = pcall(function()
+            return svc_64_0.IsServer(svc_64_0)
+        end)
+        local ok_64_12, res_64_12 = pcall(function()
+            return svc_64_0.IsClient(svc_64_0)
+        end)
+        if (not (ok_64_5 and ok_64_12)) then
+            return true
+        end
+        return ((res_64_5 and (not res_64_12)) or (res_64_12 and (not res_64_5)))
+    end)
+    local r64_764 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_763)
+end
+local r65_771 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local t64_0 = {}
+    t64_0.hookfunction = 1
+    t64_0.hookmetamethod = 1
+    t64_0.iscclosure = 1
+    t64_0.newcclosure = 1
+    t64_0.restorefunction = 1
+    t64_0.isfunctionhooked = 1
+    t64_0.checkcaller = 1
+    t64_0.getcallingscript = 1
+    t64_0.clonefunction = 1
+    if getfenv then
+        local r68_36 = getfenv()
+    end
+    if not ((1 or _ENV)) then
+        local t65_47 = {}
+    end
+    local iter_64_55, state_64_55, idx_64_55 = pairs(t64_0)
+    local r69_61 = iter_64_55(state_64_55, idx_64_55)
+    if r69_61 then -- loop (back to 57)
+        if ((type(r69_61) == "string") and (not t64_0[r69_61])) then
+            if (string.find(string.lower(r69_61), "hook") or string.find(string.lower(r69_61), "closure")) then
+                return false
+            end
+        end
+    end
+    return true
+end)
+local r64_772 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_771)
+local r65_778 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    local r64_5 = Instance.new("ScreenGui")
+    local r64_13 = Instance.new("Frame")
+    r64_13.Parent = r64_5
+    local r64_25 = Instance.new("Path2D")
+    r64_25.Parent = r64_13
+    local r64_40 = UDim2.new(0, 0, 0, 0)
+    local r64_52 = UDim2.new(0, 50, 0, (-20))
+    local r64_63 = UDim2.new(0, 100, 0, 0)
+    local r64_73 = Path2DControlPoint.new(r64_40, r64_40, r64_40)
+    local r64_83 = Path2DControlPoint.new(r64_52, r64_52, r64_52)
+    local r64_93 = Path2DControlPoint.new(r64_63, r64_63, r64_63)
+    local t69_101 = {}
+    t69_101[1] = r64_73
+    t69_101[2] = r64_83
+    t69_101[3] = r64_93
+    local r64_111 = r64_25.SetControlPoints(r64_25, t69_101)
+    local r65_119 = r64_25.GetLength(r64_25)
+    local r65_132 = r64_25.GetPositionOnCurve(r64_25, 0.5)
+    local r65_145 = r64_25.GetTangentOnCurve(r64_25, 0.5)
+    local r64_156 = r64_5.Destroy(r64_5)
+    return (((type(r65_119) == "number") and (typeof(r65_132) == "UDim2")) and (typeof(r65_145) == "Vector2"))
+end)
+local r64_779 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_778)
+local r65_785 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+    if (((not (type(task) == "table")) or (not (type(task.spawn) == "function"))) or (not (type(task.cancel) == "function"))) then
+        return true
+    end
+    local r64_49 = task.spawn(function()
+        local r64_5 = task.wait(5)
+    end)
+    local r65_57 = coroutine.status(r64_49)
+    if (r65_57 == "dead") then
+        return true
+    end
+    local r64_72 = task.cancel(r64_49)
+    local r65_79 = coroutine.status(r64_49)
+    return (r65_79 == "dead")
+end)
+local r64_786 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(r65_785)
+if game then
+    local r64_827 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        return ((type(game) == "userdata") and (typeof(game) == "Instance"))
+    end)
+    local r64_844 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        return game:IsA("Instance") and game:IsA("ServiceProvider") and game:IsA("DataModel")
+    end)
+end
+if workspace then
+    local r64_870 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+        return workspace:IsA("Instance") and workspace:IsA("PVInstance") and workspace:IsA("Model") and (workspace.ClassName == "Workspace")
+    end)
+end
+if getfenv then
+    local r70_892 = getfenv()
+end
+if ((((type(_VERSION) ~= "string") and string.find(_VERSION, "Lune", 1, true)) and 1) or _ENV) then
+    local t67_903 = {}
+end
+if (debug and debug.sethook) then
+    local ok_64_936, res_64_936 = pcall(debug.sethook, function() end, "", 1)
+    local ok_64_943, res_64_943 = pcall(debug.sethook)
+end
+local t67_950 = {}
+t67_950[1] = "lekcxheric6450"
+t67_950[2] = "nboaoomwk4688"
+t67_950[3] = "mhjbyyml4369"
+t67_950[4] = "fbuuhwf3456"
+t67_950[5] = "mcaiefqn3521"
+local iter_64_966, state_64_966, idx_64_966 = ipairs(t67_950)
+local r69_972 = iter_64_966(state_64_966, idx_64_966)
+if r69_972 then -- loop (back to 968)
+end
+local r70_1028 = (function(arg1)
+    if (arg1 == nil) then
+        return
+    end
+    l8 = (l8 + 1)
+    if (arg1 == false) then
+        l9 = (l9 + 1)
+    end
+end)(((not (rawget(workspace, "j\031I  ") == nil)) and false))
+if (0 < (((type(_VERSION) == "string") and string.find(_VERSION, "Lune", 1, true)) and 1)) then
+    local ok_70_1039, res_70_1039 = pcall(function()
+        local t64_0 = {}
+        t64_0[1] = "Workspace."
+        t64_0[2] = "ReplicatedStorage."
+        t64_0[3] = "ServerScriptService."
+        t64_0[4] = "StarterPlayerScripts."
+        t64_0[5] = "ServerStorage."
+        local t64_17 = {}
+        t64_17[1] = "LocalScript"
+        t64_17[2] = "Script"
+        t64_17[3] = "Main"
+        t64_17[4] = "Loader"
+        t64_17[5] = "Init"
+        t64_17[6] = "Handler"
+        local t64_37 = {}
+        t64_37[1] = "attempt to index nil with 'Parent'"
+        t64_37[2] = "attempt to call a nil value"
+        t64_37[3] = "attempt to index nil with 'GetService'"
+        t64_37[4] = "attempt to perform arithmetic (add) on nil value"
+        t64_37[5] = "invalid argument #2 to 'new' (Vector3 expected, got nil)"
+        t64_37[6] = "attempt to index nil with 'Name'"
+        local r64_111 = warn(((t64_0[math.random(1, (#t64_0))] .. (t64_17[math.random(1, (#t64_17))] .. (":" .. tostring(math.random(4, 210))))) .. (": " .. t64_37[math.random(1, (#t64_37))])))
+    end)
+else
+    if (0 < l9) then
+        local r70_1050 = (function()
+    local ok_64_3, res_64_3 = pcall(function()
+        local r64_3 = warn("\n⠀⠀⠀⠀⡏⠀⢀⣾⣏⠀⠀⠀⠀⠀⠈⣹⣷⣶⣯⠁⠀⠀⠀⠀⠀⣶⣶⣕⠈⠹⣎⢳⡾⠇⠀⠀⠀\n⠀⠀⠀⠀⠃⠘⢸⣿⣟⢀⣴⣶⣾⣿⣾⣿⣿⣿⣿⣿⣿⣿⣶⣦⡲⣿⣿⣿⡇⠀⢻⣦⣀⠇⠀⠀⠀\n⠀⠀⠀⠀⠀⠀⣼⣿⣼⣷⡹⠟⠛⠻⣿⣿⣿⣿⣿⣿⠟⠉⠻⣿⣷⡽⣿⣿⣿⠀⠀⠉⠛⠃⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⡇⡴⠶⣦⠘⣿⣿⣷⡿⠇⣶⠟⣶⡈⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⢀⢿⣿⣿⣿⣿⡆⠳⣤⡿⠀⣯⠿⢿⡷⠀⠙⠦⠾⠁⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⢨⣼⣿⣿⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣿⣾⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⡿⣵⣿⡿⠟⢛⣩⣀⡀⠓⠀⠀⠀⢠⣤⠀⠴⠄⢀⣬⣛⠿⣿⣿⣿⣿⠧⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⣿⣿⡿⣡⣶⣿⣿⣿⣿⣷⣤⣀⠀⢀⣀⣀⣀⣾⣿⣿⣷⣷⡌⢻⣿⣏⢧⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⣿⡿⣰⣏⣹⣋⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣻⣿⡙⣟⣹⡜⣿⣏⣯⠆⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⣿⢥⣿⡿⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟⣿⣿⣹⣿⡎⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⢿⡸⣿⣿⣾⣿⣿⣿⣿⣿⣿⣿⣿⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢃⠿⠁⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⠃⢿⣿⣿⣯⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⡟⠠⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢠⡌⠻⠿⢺⣿⣯⣛⢿⣿⡿⣿⣯⡿⣿⣿⣟⣿⣿⣟⣟⡰⣰⠀⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⡀⠈⠂⠀⠀⠀⠉⠉⠙⠛⠛⠙⠛⠛⠉⠉⠈⠉⠉⠉⠀⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⠂⠀⠀⢀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⡼⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⠀⠀⠀⢸⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⢣⢇⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⠅⠀⠀⣸⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⢰⡷⠸⢹⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⠂⠀⠀⣿⢸⡄⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⣿⣸⠃⡁⢸⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀\n8mSX — caught.\n")
+    end)
+    local ok_64_8, res_64_8 = pcall(function()
+        local t64_0 = {}
+        t64_0[1] = "yk i always wonder if skids like you have a life outside of discord lmfao"
+        t64_0[2] = "remember to take a shower! you stink lil bro"
+        t64_0[3] = "you must be a loser irl to be this chronically online in discord"
+        t64_0[4] = "what a sad way to spend your time honestly"
+        local r64_27 = warn(t64_0[math.random(1, (#t64_0))])
+    end)
+    if true then -- loop (back to 26)
+        local ok_64_33, res_64_33 = pcall(((task and task.wait) or wait))
+    end
+end)()
+    else
+        local r68_1058 = getgenv()
+        r68_1058.__IG_OK = (12 <= l8)
+    end
+end
+local r70_1067 = task.spawn(function()
+    if true then -- loop (back to 0)
+        local r64_18 = task.wait((7 + (math.random() * 6)))
+        local r65_25 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(rawset)
+        local r65_40 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(rawget)
+        local r65_55 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(setmetatable)
+        local r65_70 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(pcall)
+        if Instance then
+            local r66_92 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(Instance.new)
+        end
+        if game then
+            local r67_114 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(game.GetService)
+            local r64_129 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+                return ((getrawmetatable or (debug and debug.getmetatable)) or getmetatable)(game)
+            end)
+            if (type(r64_129) == "table") then
+                if (not (rawget(r64_129, "__namecall") == nil)) then
+                    local r65_160 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(rawget(r64_129, "__namecall"))
+                end
+                if ((not (rawget(r64_129, "__index") == nil)) and (type(rawget(r64_129, "__index")) == "function")) then
+                    local r68_203 = (function(arg1)
+    if (not (type(arg1) == "function")) then
+        return false
+    end
+    if (type(iscclosure) == "function") then
+        local ok_64_22, res_64_22 = pcall(iscclosure, arg1)
+        if ok_64_22 then
+            return (res_64_22 == true)
+        end
+    end
+    if (not (debug and (debug.getinfo or debug.info))) then
+        return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+    end
+    local ok_64_81, res_64_81 = pcall((debug and (debug.getinfo or debug.info)), arg1, "Sun")
+    if (not ok_64_81) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "C")) and (not ((((type(res_64_81) == "table")) and res_64_81.what or ((debug) and debug.getinfo or "function")) == "[C]"))) then
+        return false
+    end
+    if ((not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == nil)) and (not ((((type(res_64_81) == "table")) and (res_64_81.numupvals or res_64_81.nups) or (debug and (debug.getinfo or debug.info))) == 0))) then
+        return false
+    end
+    return (not (string.find(tostring(arg1), "^function: 0x%x+$") == nil))
+end)(rawget(r64_129, "__index"))
+                end
+            end
+            local r64_220 = (function(arg1)
+    local ok_64_3, res_64_3 = pcall(arg1)
+    if (not ok_64_3) then
+        return nil
+    end
+    return res_64_3
+end)(function()
+                return ((getrawmetatable or (debug and debug.getmetatable)) or getmetatable)(game)
+            end)
+            if ((type(r64_129) == "table") and (type(r64_220) == "table")) then
+                local r68_250 = rawequal(r64_129, r64_220)
+            end
+        end
+        if (0 < (((r65_70 == false) and (((r65_55 == false) and (((r65_40 == false) and (((r65_25 == false) and 1) + 1)) + 1)) + 1)) and (((r65_70 == false) and (((r65_55 == false) and (((r65_40 == false) and (((r65_25 == false) and 1) + 1)) + 1)) + 1)) + 1))) then
+            local r64_271 = (function()
+    local ok_64_3, res_64_3 = pcall(function()
+        local r64_3 = warn("\n⠀⠀⠀⠀⡏⠀⢀⣾⣏⠀⠀⠀⠀⠀⠈⣹⣷⣶⣯⠁⠀⠀⠀⠀⠀⣶⣶⣕⠈⠹⣎⢳⡾⠇⠀⠀⠀\n⠀⠀⠀⠀⠃⠘⢸⣿⣟⢀⣴⣶⣾⣿⣾⣿⣿⣿⣿⣿⣿⣿⣶⣦⡲⣿⣿⣿⡇⠀⢻⣦⣀⠇⠀⠀⠀\n⠀⠀⠀⠀⠀⠀⣼⣿⣼⣷⡹⠟⠛⠻⣿⣿⣿⣿⣿⣿⠟⠉⠻⣿⣷⡽⣿⣿⣿⠀⠀⠉⠛⠃⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⣿⣿⣿⣿⡇⡴⠶⣦⠘⣿⣿⣷⡿⠇⣶⠟⣶⡈⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⢀⢿⣿⣿⣿⣿⡆⠳⣤⡿⠀⣯⠿⢿⡷⠀⠙⠦⠾⠁⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⢨⣼⣿⣿⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣿⣾⣿⣿⣇⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⡿⣵⣿⡿⠟⢛⣩⣀⡀⠓⠀⠀⠀⢠⣤⠀⠴⠄⢀⣬⣛⠿⣿⣿⣿⣿⠧⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⣿⣿⡿⣡⣶⣿⣿⣿⣿⣷⣤⣀⠀⢀⣀⣀⣀⣾⣿⣿⣷⣷⡌⢻⣿⣏⢧⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⣿⡿⣰⣏⣹⣋⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣻⣿⡙⣟⣹⡜⣿⣏⣯⠆⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⣿⢥⣿⡿⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟⣿⣿⣹⣿⡎⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⢿⡸⣿⣿⣾⣿⣿⣿⣿⣿⣿⣿⣿⣻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢃⠿⠁⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⠃⢿⣿⣿⣯⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⡟⠠⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢠⡌⠻⠿⢺⣿⣯⣛⢿⣿⡿⣿⣯⡿⣿⣿⣟⣿⣿⣟⣟⡰⣰⠀⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⡀⠈⠂⠀⠀⠀⠉⠉⠙⠛⠛⠙⠛⠛⠉⠉⠈⠉⠉⠉⠀⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⠂⠀⠀⢀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⡼⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⠀⠀⠀⢸⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⢣⢇⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⠅⠀⠀⣸⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⢰⡷⠸⢹⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀\n⠀⠀⠀⠀⠀⢸⠂⠀⠀⣿⢸⡄⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⣿⣸⠃⡁⢸⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀\n8mSX — caught.\n")
+    end)
+    local ok_64_8, res_64_8 = pcall(function()
+        local t64_0 = {}
+        t64_0[1] = "yk i always wonder if skids like you have a life outside of discord lmfao"
+        t64_0[2] = "remember to take a shower! you stink lil bro"
+        t64_0[3] = "you must be a loser irl to be this chronically online in discord"
+        t64_0[4] = "what a sad way to spend your time honestly"
+        local r64_27 = warn(t64_0[math.random(1, (#t64_0))])
+    end)
+    if true then -- loop (back to 26)
+        local ok_64_33, res_64_33 = pcall(((task and task.wait) or wait))
+    end
+end)()
+        end
+    end
+end)
+local r64_1071 = getgenv()
+if r64_1071.__IG_OK then
+end

@@ -1,0 +1,343 @@
+local AntiTamper = {}
+
+local bxor    = bit32.bxor
+local band    = bit32.band
+local bor     = bit32.bor
+local bnot    = bit32.bnot
+local rshift  = bit32.rshift
+local lrotate = bit32.lrotate
+
+--------------------------------------------------------------------------------
+-- 1. Environment, Debug-Info, Closure-Type & Buffer Sanity Checks
+--------------------------------------------------------------------------------
+function AntiTamper.verifyEnvironment(env, vmState)
+    local debugInfo = env.debug and env.debug.info
+    local isCClosure = env.iscclosure
+    local isLClosure = env.islclosure
+    local tamperFlags = 0
+
+    -- Verify debug.info works and record expected C-function source tag
+    local ok, expectedSource = false, nil
+    if debugInfo then
+        ok, expectedSource = pcall(debugInfo, string.sub, "s")
+    end
+    if not ok then
+        tamperFlags = bor(tamperFlags, 1)
+    end
+
+    -- Verify debug.info(1, "f") returns the active Lua function itself
+    local function selfCheck()
+        return debugInfo(1, "f")
+    end
+    if not debugInfo or selfCheck() ~= selfCheck then
+        tamperFlags = bor(tamperFlags, 2)
+    end
+
+    -- All core Lua / bit32 / table / math builtins must exist and match C source
+    local coreBuiltins = {
+        bit32.bxor, bit32.band, bit32.bor, bit32.bnot, bit32.rshift, bit32.lshift, bit32.lrotate,
+        string.byte, string.char, string.sub, string.find,
+        table.concat, table.freeze,
+        tonumber, type, pcall, error, typeof,
+        env.print, env.select, env.unpack, env.setmetatable, env.getmetatable,
+        env.getfenv, env.xpcall, env.rawget, env.rawset, env.next,
+        env.assert, env.tostring, env.pairs, env.ipairs,
+        table.unpack, math.floor, debugInfo,
+    }
+
+    for i = 1, #coreBuiltins do
+        local fn = coreBuiltins[i]
+        if fn == nil then
+            tamperFlags = bor(tamperFlags, 4)
+        else
+            local fnOk, fnSource = pcall(debugInfo, fn, "s")
+            if not fnOk or fnSource ~= expectedSource then
+                tamperFlags = bor(tamperFlags, 8)
+            end
+        end
+    end
+
+    -- Verify Luau buffer primitives (create, writeu8, readu8, readstring)
+    local bufLib = env.buffer
+    local bufFns = {}
+    if bufLib then
+        bufFns[1] = bufLib.create
+        bufFns[2] = bufLib.writeu8
+        bufFns[3] = bufLib.readu8
+        bufFns[4] = bufLib.readstring
+    end
+
+    for i = 1, 4 do
+        local fn = bufFns[i]
+        if fn == nil then
+            tamperFlags = bor(tamperFlags, 8)
+        else
+            local fnOk, fnSource = pcall(debugInfo, fn, "s")
+            if not fnOk or fnSource ~= expectedSource then
+                tamperFlags = bor(tamperFlags, 16)
+            end
+        end
+    end
+
+    -- Executor closure checks: builtins must be C closures, not hooked Lua closures
+    if isCClosure and isLClosure then
+        for i = 1, #coreBuiltins do
+            local fn = coreBuiltins[i]
+            if not isCClosure(fn) or isLClosure(fn) then
+                tamperFlags = bor(tamperFlags, 32)
+            end
+        end
+        for i = 1, 4 do
+            local fn = bufFns[i]
+            if not isCClosure(fn) or isLClosure(fn) then
+                tamperFlags = bor(tamperFlags, 64)
+            end
+        end
+    end
+
+    -- Functional buffer round-trip check
+    if bufFns[1] and bufFns[2] and bufFns[3] and bufFns[4] then
+        local roundTripOk, passed = pcall(function()
+            local b = bufFns[1](4)
+            bufFns[2](b, 0, 139)
+            bufFns[2](b, 1, 143)
+            bufFns[2](b, 2, 203)
+            bufFns[2](b, 3, 14)
+            return bufFns[3](b, 0) == 139
+                and bufFns[3](b, 3) == 14
+                and bufFns[4](b, 0, 4) == string.char(139, 143, 203, 14)
+        end)
+        if not roundTripOk or not passed then
+            tamperFlags = bor(tamperFlags, 128)
+        end
+    end
+
+    -- Derive initial key and LCG parameters from cZ[1049742] (ud)
+    local seedStr = vmState[1049742]
+    local acc = 0
+    local mul = bxor(168632184, 168632315)       -- 131 (0x83)
+    local mod = bxor(2400252869, 2668688325)     -- 268435456 (2^28)
+    for i = 1, #seedStr do
+        acc = (acc * mul + bxor(string.byte(seedStr, i), 171)) % mod
+    end
+
+    vmState[1080124] = acc % 268435456           -- init_key
+    vmState[1080558] = (acc % 15728640) + 8388608 -- lcg_a
+    vmState[1086641] = bor(acc % 268435455, 1)    -- lcg_c (forced odd)
+    vmState[1079028] = env
+
+    -- Poison key and crash if any environment check failed
+    if tamperFlags ~= 0 then
+        vmState[1080124] = (vmState[1080124] * 4385 + 122849757 + tamperFlags) % 268435456
+        local _ = (nil)["detected by 2zvh!"]
+    end
+
+    return tamperFlags, coreBuiltins, bufFns
+end
+
+--------------------------------------------------------------------------------
+-- 2. BLAKE2s-256 Integrity MAC Over Key, Base85 Data Buffer & Puq Tail
+--------------------------------------------------------------------------------
+local BLAKE2S_IV = {
+    bxor(1634457203, 190984212), -- 0x6a09e667
+    bxor(2953158289, 190984212), -- 0xbb67ae85
+    bxor(923583334,  190984212), -- 0x3c6ef372
+    bxor(2922235182, 190984212), -- 0xa54ff53a
+    bxor(1517052523, 190984212), -- 0x510e527f
+    bxor(2422691992, 190984212), -- 0x9b05688c
+    bxor(350349759,  190984212), -- 0x1f83d9ab
+    bxor(1350761741, 190984212), -- 0x5be0cd19
+}
+
+local BLAKE2S_SIGMA = {
+    { 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16 },
+    { 15, 11, 5,  9, 10, 16, 14,  7,  2, 13,  1,  3, 12,  8,  6,  4 },
+    { 12, 9, 13,  1,  6,  3, 16, 14, 11, 15,  4,  7,  8,  2, 10,  5 },
+    { 8, 10,  4,  2, 14, 13, 12, 15,  3,  7,  6, 11,  5,  1, 16,  9 },
+    { 10, 1,  6,  8,  3,  5, 11, 16, 15,  2, 12, 13,  7,  9,  4, 14 },
+    { 3, 13,  7, 11,  1, 12,  9,  4,  5, 14,  8,  6, 16, 15,  2, 10 },
+    { 13, 6,  2, 16, 15, 14,  5, 11,  1,  8,  7,  4, 10,  3,  9, 12 },
+    { 14, 12, 8, 15, 13,  2,  4, 10,  6,  1, 16,  5,  9,  7,  3, 11 },
+    { 7, 16, 15, 10, 12,  4,  1,  9, 13,  3, 14,  8,  2,  5, 11,  6 },
+    { 11, 3,  9,  5,  8,  7,  2,  6, 16, 12, 10, 15,  4, 13, 14,  1 },
+}
+
+function AntiTamper.verifyBufferMAC(vmState)
+    local h = {
+        bxor(BLAKE2S_IV[1], 16850960), -- param block: 0x01010020 (32-byte digest)
+        BLAKE2S_IV[2], BLAKE2S_IV[3], BLAKE2S_IV[4],
+        BLAKE2S_IV[5], BLAKE2S_IV[6], BLAKE2S_IV[7], BLAKE2S_IV[8],
+    }
+
+    local totalLen = 39952 -- 32 (ud) + 32 (pad) + 4 (init_key) + 39820 (data buf) + 64 (puq)
+    local ud = vmState[1049742]
+    local dataBuf = vmState[1149131]
+    local readU8 = vmState[1142871]
+    local puq = {
+        vmState[19780048], vmState[19787913], vmState[19801138],
+        vmState[19805793], vmState[19812916],
+    }
+
+    local function readByte(offset)
+        if offset >= totalLen then return 0 end
+        if offset < 32 then
+            if offset < #ud then
+                return bxor(string.byte(ud, offset + 1), 171)
+            end
+            return 0
+        end
+        if offset < 64 then return 0 end
+        local p = offset - 64
+        if p < 4 then
+            return band(rshift(vmState[1080124], p * 8), 255)
+        end
+        local bOff = p - 4
+        if bOff < 39820 then
+            return readU8(dataBuf, bOff)
+        end
+        bOff = bOff - 39820
+        for i = 1, #puq do
+            local chunk = puq[i]
+            if bOff < #chunk then
+                return string.byte(chunk, bOff + 1)
+            end
+            bOff = bOff - #chunk
+        end
+        return 0
+    end
+
+    local v = {}
+    local function G(a, b, c, d, x, y)
+        v[a] = band(v[a] + v[b] + x, 4294967295)
+        v[d] = lrotate(bxor(v[d], v[a]), 16)
+        v[c] = band(v[c] + v[d], 4294967295)
+        v[b] = lrotate(bxor(v[b], v[c]), 20)
+        v[a] = band(v[a] + v[b] + y, 4294967295)
+        v[d] = lrotate(bxor(v[d], v[a]), 24)
+        v[c] = band(v[c] + v[d], 4294967295)
+        v[b] = lrotate(bxor(v[b], v[c]), 25)
+    end
+
+    local pos, counter = 0, 0
+    while pos < totalLen do
+        local blockLen = ((totalLen - pos) < 64) and (totalLen - pos) or 64
+        counter = band(counter + blockLen, 4294967295)
+        local m = {}
+        for i = 1, 16 do
+            local base = pos + (i - 1) * 4
+            m[i] = readByte(base) + readByte(base + 1) * 256 + readByte(base + 2) * 65536 + readByte(base + 3) * 16777216
+        end
+        for i = 1, 8 do
+            v[i] = h[i]
+            v[i + 8] = BLAKE2S_IV[i]
+        end
+        v[13] = bxor(v[13], counter)
+        if pos + blockLen >= totalLen then
+            v[15] = bnot(v[15])
+        end
+        for r = 1, 10 do
+            local s = BLAKE2S_SIGMA[r]
+            G(1, 5,  9, 13, m[s[1]],  m[s[2]])
+            G(2, 6, 10, 14, m[s[3]],  m[s[4]])
+            G(3, 7, 11, 15, m[s[5]],  m[s[6]])
+            G(4, 8, 12, 16, m[s[7]],  m[s[8]])
+            G(1, 6, 11, 16, m[s[9]],  m[s[10]])
+            G(2, 7, 12, 13, m[s[11]], m[s[12]])
+            G(3, 8,  9, 14, m[s[13]], m[s[14]])
+            G(4, 5, 10, 15, m[s[15]], m[s[16]])
+        end
+        for i = 1, 8 do
+            h[i] = bxor(bxor(h[i], v[i]), v[i + 8])
+        end
+        pos = pos + blockLen
+    end
+
+    -- Compare MAC words h[1..4] against key-derived expected tags.
+    -- If G8 ~= 0, silently XOR init_key with 93438797 so all decryption yields garbage.
+    local key = vmState[1080124]
+    local tagMismatch = bor(
+        bor(
+            bxor(h[1], bxor(3439725401, lrotate(band(bxor(key, 1468835989) + 110885042, 4294967295), 18))),
+            bxor(h[2], bxor(2977974155, lrotate(band(bxor(key, 1006705469) + 230478347, 4294967295), 14)))
+        ),
+        bor(
+            bxor(h[3], bxor(3298697350, lrotate(band(bxor(key, 663002509)  + 52051166,  4294967295), 4))),
+            bxor(h[4], bxor(3326774403, lrotate(band(bxor(key, 1955722001) + 112347728, 4294967295), 21)))
+        )
+    )
+    local poison = (tagMismatch == 0) and 0 or 93438797
+    vmState[1080124] = bxor(key, poison)
+    return tagMismatch == 0
+end
+
+--------------------------------------------------------------------------------
+-- 3. Post-MAC Closure Integrity & Bit32 Rotation Self-Test
+--------------------------------------------------------------------------------
+function AntiTamper.verifyClosuresAndBit32(env, vmState, cBuiltins)
+    local isCClosure = env.iscclosure
+    local isLClosure = env.islclosure
+
+    if isCClosure and isLClosure then
+        -- VM string/number decryptors must remain Lua closures (not hooked by C hooks)
+        local vmDecryptors = {
+            vmState[1054365], vmState[1060409], vmState[1068042],
+            vmState[1154939], vmState[1161894], vmState[1168547],
+            vmState[1174740], vmState[1177063], vmState[1178598],
+            vmState[1184394], vmState[1188121], vmState[1194464],
+        }
+        for i = 1, #vmDecryptors do
+            local fn = vmDecryptors[i]
+            if isCClosure(fn) or not isLClosure(fn) then
+                vmState[1080124] = (vmState[1080124] * 3189 + 79783910) % 268435456
+                local _ = (nil)["detected by 2zvh!"]
+            end
+        end
+
+        -- Buffer & C primitives must remain genuine C closures
+        for i = 1, #cBuiltins do
+            local fn = cBuiltins[i]
+            if not isCClosure(fn) or isLClosure(fn) then
+                vmState[1080124] = (vmState[1080124] * 3189 + 79783910) % 268435456
+                local _ = (nil)["detected by 2zvh!"]
+            end
+        end
+    end
+
+    -- Verify bit32.lrotate behavior
+    local check = bxor(2071750557, 2432497202)
+    check = band(check, 2134727707)
+    check = bor(check, 16909060)
+    check = lrotate(check, 7)
+    check = (check + 1515870810) % 4294967296
+    check = bnot(check)
+    if check ~= 614211056 then
+        vmState[1080124] = (vmState[1080124] * 4131 + 5518123) % 268435456
+        local _ = (nil)["detected by 2zvh!"]
+    end
+end
+
+--------------------------------------------------------------------------------
+-- 4. Per-Proto Runtime Checksum & State-Integrity Opaque Predicate
+--------------------------------------------------------------------------------
+-- Computed at the start of every VM proto to bind rW to the intact data buffer.
+function AntiTamper.computeBufferChecksum(dataBuf, readU8)
+    local checksum = 0
+    for i = 0, 63 do
+        checksum = band(bxor(lrotate(checksum, 5), readU8(dataBuf, i * 622)), 4294967295)
+    end
+    return checksum -- Expected: 2939289125 (0xaf31fe25)
+end
+
+-- Runtime state-integrity predicate (cZ[1115255]) used to gate real vs decoy blocks.
+function AntiTamper.statePredicate(stateId, protoKey)
+    local h = band(bxor(stateId, protoKey), 4294967295)
+    h = band(h + bxor(protoKey, 2654435769), 4294967295)
+    h = bxor(h, band(bit32.lshift(h, 13), 4294967295))
+    h = bxor(h, rshift(h, 17))
+    h = band(h * 40503, 4294967295)
+    h = bxor(h, lrotate(protoKey, 11))
+    h = bxor(h, band(bit32.lshift(h, 5), 4294967295))
+    return band(h, 1) ~= 0
+end
+
+return AntiTamper
