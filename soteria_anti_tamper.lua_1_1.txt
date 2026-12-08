@@ -1,0 +1,672 @@
+--this file is was deobfuscated By Montaser
+--Soteria v8.0 [https://soteria.rip] Anti tamper
+local AntiTamper = {}
+
+local band = bit32.band
+local bxor = bit32.bxor
+local lshift = bit32.lshift
+local rshift = bit32.rshift
+local byteswap = bit32.byteswap
+local byte = string.byte
+local sub = string.sub
+local nativePcall = pcall
+local nativeGetmetatable = getmetatable
+
+local UINT32_MASK = 4294967295
+local UINT32_MODULUS = 4294967296
+local EXPECTED_SEED = 1892914069
+local SIGNATURE_POISON = 1518090721
+local INITIAL_KEY_CONSTANT = 2187202216
+local PATH_SALT_CONSTANT = 2567862441
+
+AntiTamper.reference = {
+    sourceProtection = "Soteria v8.0",
+    expectedSeed = EXPECTED_SEED,
+    outerHeaderByteSum = 391,
+    vmHeaderByteSum = 454,
+    decodedVmDataLength = 49865,
+    decodedVmDataByteSum = 6335738,
+    auditedHelperCount = 584,
+    suspiciousSignatureThreshold = 350,
+    vmEntryCoroutineValue = 2239971585,
+    blockCoroutineValue = 2793277441,
+}
+
+local AUDITED_HELPER_NAMES = {
+    "y", "Lx", "Fo", "Sr", "tu", "Ri", "Iw", "Ul",
+    "uj", "Dj", "yg", "Oy", "Jv", "ih", "wo", "Vk",
+    "tk", "Ii", "vu", "bc", "Ic", "sk", "Lo", "tj",
+    "Fr", "Sb", "Du", "Eg", "xw", "hz", "Go", "Vc",
+    "Rc", "om", "gv", "Zm", "El", "Al", "eo", "yw",
+    "Mp", "Qx", "Ds", "wy", "ho", "zs", "ks", "sg",
+    "Vp", "nh", "fq", "Ff", "Oe", "Tk", "lg", "Cd",
+    "Bl", "Rr", "lq", "Rz", "Nd", "cu", "bv", "fd",
+    "Sa", "av", "xi", "He", "vg", "at", "Iq", "ms",
+    "Jn", "Qk", "fg", "pw", "hd", "wm", "gu", "Jm",
+    "rt", "Ky", "Ma", "Bu", "hf", "gp", "Bn", "ze",
+    "yf", "eu", "Ew", "Gz", "Qs", "tz", "Xp", "Qt",
+    "Bj", "cj", "Gy", "Pm", "Uy", "vc", "Tu", "Cq",
+    "Ji", "fl", "kd", "pu", "Md", "ou", "Ap", "Fv",
+    "Bk", "Dv", "Wv", "ut", "Ed", "St", "Nw", "Kf",
+    "jm", "wj", "So", "Tz", "Lr", "Au", "Be", "xz",
+    "Pw", "bn", "Vx", "If", "Db", "ss", "fy", "cx",
+    "Na", "Dq", "Rs", "jk", "fb", "Hw", "xj", "vp",
+    "Xn", "Vs", "Vn", "Rl", "Bd", "Ly", "Kr", "ox",
+    "kb", "Ou", "Dc", "Fq", "jc", "Ol", "dy", "Nm",
+    "Ze", "xo", "Ph", "og", "nk", "Zs", "ph", "uf",
+    "bp", "hl", "Br", "yj", "Lw", "Xf", "qq", "id",
+    "xy", "Zb", "wi", "mb", "hk", "Cn", "Rm", "qf",
+    "Ej", "Ny", "Zc", "yp", "vi", "bm", "qb", "Bm",
+    "Yh", "nl", "mo", "Ub", "mg", "xc", "dh", "vs",
+    "Ry", "Hp", "hg", "tr", "Ml", "ew", "bz", "Wt",
+    "Cl", "Fl", "Kj", "zg", "xn", "Hl", "sq", "fh",
+    "Td", "vl", "Ak", "Mw", "Ho", "cm", "sx", "Iu",
+    "Gx", "Ch", "du", "Kp", "Tt", "ix", "qa", "Sn",
+    "qe", "Pa", "fj", "Yg", "Fi", "tw", "bs", "Ud",
+    "Em", "ir", "ca", "Qn", "In", "vn", "Aw", "Jr",
+    "pa", "Tw", "Wb", "Uz", "ee", "lz", "lx", "Xv",
+    "Ms", "Nz", "yk", "bb", "zw", "Bs", "Hj", "jx",
+    "Bo", "Hm", "Ue", "yb", "Rv", "hw", "Gs", "sj",
+    "Lh", "At", "Hc", "vb", "pv", "ly", "wt", "Qp",
+    "Bq", "md", "Fd", "qg", "nz", "Sc", "Og", "dp",
+    "pc", "Gb", "pi", "Fs", "Qf", "si", "Ia", "Pr",
+    "fx", "xb", "Nv", "Gn", "vf", "Pk", "ct", "xx",
+    "km", "uo", "Cb", "Ih", "Zr", "fo", "br", "Mm",
+    "Xt", "kt", "Bc", "Cy", "Th", "Yx", "xk", "Om",
+    "ps", "Uv", "Hv", "Sy", "oj", "ak", "Fh", "Ca",
+    "Cf", "Cr", "gc", "rd", "th", "ef", "Wq", "ww",
+    "Lb", "yq", "An", "di", "ub", "ce", "tv", "Xq",
+    "Yp", "Dd", "zh", "sb", "Mb", "px", "Pb", "Jk",
+    "ji", "Xu", "fu", "ip", "Bz", "bw", "we", "ro",
+    "Cu", "Jh", "ml", "Jf", "ap", "Az", "Re", "mt",
+    "Vq", "Jc", "vx", "Xz", "Oj", "Lz", "oy", "Yf",
+    "fa", "Yc", "Xo", "Jx", "Ie", "Zv", "Ab", "Ql",
+    "Bh", "Vu", "oi", "gn", "gs", "nd", "pk", "ns",
+    "ka", "Gc", "jg", "qc", "Vj", "Tb", "Ea", "Cm",
+    "Zq", "vk", "ds", "z9", "SI", "H1", "YB", "SD",
+    "aY", "LD", "nS", "d4", "lI", "YT", "tP", "AK",
+    "tD", "s6", "G1", "W0", "c9", "hL", "KY", "PD",
+    "eI", "M4", "rK", "DH", "V0", "fF", "WN", "f3",
+    "X5", "EK", "IE", "k8", "sF", "wL", "BA", "t5",
+    "oI", "iU", "iO", "XX", "kE", "LO", "P7", "aF",
+    "KL", "EY", "WG", "bE", "GQ", "GD", "jS", "rQ",
+    "NN", "pO", "eG", "R8", "lV", "HQ", "BH", "p0",
+    "x6", "C1", "O2", "uU", "AR", "YU", "CS", "fQ",
+    "lX", "dS", "VO", "E8", "NH", "uE", "JM", "RH",
+    "iL", "RI", "fP", "IP", "hA", "r5", "j6", "TR",
+    "ZN", "aL", "XZ", "XE", "U8", "HF", "sE", "uD",
+    "gK", "HG", "LF", "kV", "P6", "FX", "s8", "FK",
+    "z6", "oX", "MK", "sC", "CQ", "OH", "LJ", "eD",
+    "tM", "rD", "XI", "KS", "LL", "T8", "rY", "DJ",
+    "m9", "oQ", "YQ", "iH", "eW", "NP", "E0", "pY",
+    "I2", "RC", "yV", "AB", "aP", "C6", "jN", "mL",
+    "uC", "P8", "uS", "iB", "e8", "g1", "FH", "DW",
+    "pH", "WZ", "u9", "Q4", "DE", "rE", "WL", "UJ",
+    "U5", "c6", "BV", "rR", "d2", "XH", "D3", "lT",
+    "zF", "TQ", "TK", "gL", "QI", "k2", "jT", "bV",
+    "WC", "dY", "vQ", "uX", "tY", "J6", "UE", "dG",
+    "H9", "gQ", "MW", "CH", "TW", "iE", "DB", "O7",
+}
+
+AntiTamper.auditedHelperNames = AUDITED_HELPER_NAMES
+
+function AntiTamper.envelopeBytesToSkip(text, expectedByteSum)
+    local sum = 0
+    for index = 1, 5 do
+        sum = sum + byte(text, index)
+    end
+    if sum == expectedByteSum then
+        return 5
+    end
+    return 10
+end
+
+function AntiTamper.outerLoaderNameMatches(loader, debugInfo)
+    local info = debugInfo or debug.info
+    return sub(info(loader, "n"), 1, 1) == "l"
+end
+
+function AntiTamper.checkSeedBuffer(seed, readerPosition)
+    if type(seed) ~= "buffer"
+        or buffer.len(seed) < 4
+        or buffer.readu32(seed, 0) ~= EXPECTED_SEED
+    then
+        return readerPosition + buffer.len(seed)
+    end
+    return readerPosition
+end
+
+function AntiTamper.sumDecodedVmData(decodedData)
+    local sum = 0
+    for index = 1, #decodedData do
+        sum = sum + byte(decodedData, index)
+    end
+    return sum
+end
+
+function AntiTamper.auditHelperSignatures(originalHelpers, debugLibrary)
+    local library = debugLibrary
+    if library == nil then
+        library = debug
+    end
+    local info = library and library.info
+    local suspiciousCount = 0
+
+    if info then
+        for index = 1, #AUDITED_HELPER_NAMES do
+            local helper = originalHelpers[AUDITED_HELPER_NAMES[index]]
+            if type(helper) == "function" then
+                local fixedParameters, isVararg = info(helper, "a")
+                if fixedParameters == 0 and isVararg == true then
+                    suspiciousCount = suspiciousCount + 1
+                end
+            end
+        end
+    end
+
+    local penalty = 0
+    if suspiciousCount >= 350 then
+        penalty = SIGNATURE_POISON
+    end
+    return penalty, suspiciousCount
+end
+
+function AntiTamper.fingerprintCoreBuiltins(environment)
+    local fingerprint = 0
+
+    local function add(left, right)
+        return left + right
+    end
+
+    local _, errorMessage = nativePcall(add, nil, 1)
+    local performPosition = string.find(errorMessage, "perform") or 0
+    fingerprint = bxor(fingerprint, byte(errorMessage, performPosition + 3) or 0)
+
+    local newVector = environment.Vector3.new
+    local vectorType = environment.typeof(newVector(0, 0, 0))
+    fingerprint = bxor(fingerprint, byte(vectorType, 4) or 0)
+    fingerprint = bxor(fingerprint, newVector(6, 6, 17).Magnitude or 0)
+
+    local dotMethod = newVector(1, 9, 2).Dot
+    local left = newVector(1, 9, 2)
+    local right = newVector(9, 13, 10)
+    fingerprint = bxor(fingerprint, dotMethod(left, right) or 0)
+
+    fingerprint = bxor(fingerprint, bxor(2187148524, 209100049))
+    fingerprint = bxor(fingerprint, bxor(1014233077, 2182184400))
+    fingerprint = bxor(fingerprint, bxor(2648510343, 797242326))
+    fingerprint = bxor(fingerprint, band(619969535, 619949015))
+    fingerprint = bxor(fingerprint, bxor(1913200366, 931046937))
+    return fingerprint
+end
+
+function AntiTamper.coroutineRoundTrip(value)
+    local thread = coroutine.create(coroutine.yield)
+    coroutine.resume(thread)
+    local _, result = coroutine.resume(thread, value)
+    return result
+end
+
+function AntiTamper.readYieldedConstant(value)
+    local thread = coroutine.create(function()
+        coroutine.yield(value)
+        return 0
+    end)
+    local _, result = coroutine.resume(thread)
+    return result
+end
+
+function AntiTamper.deriveInitialRuntimeKey(byteSum, helperPenalty, coreFingerprint)
+    local key = bxor(INITIAL_KEY_CONSTANT, byteSum, helperPenalty)
+
+    key = bxor(key, byte("" .. (1 / 3), 17) or 0)
+    key = bxor(key, AntiTamper.coroutineRoundTrip(101) or 0)
+
+    local indexedProbe = setmetatable({}, {
+        __index = function()
+            return 46
+        end,
+    })
+    local combinedProbe = (AntiTamper.coroutineRoundTrip(92) or 0) * 2
+        + select("#", 14, 14, 14)
+        + indexedProbe.z
+    key = bxor(key, combinedProbe)
+    key = bxor(key, coreFingerprint)
+    return key
+end
+
+local PATH_CURVES = {
+    {
+        {
+            {0.12443124502897263, 7, 0.05051875486969948, 0},
+            {0.131160706281662, -7, 0.10053368657827377, -2},
+            {-0.23518994450569153, 5, -0.21343208849430084, 3},
+        },
+        {
+            {-0.2094307839870453, 6, -0.09448746591806412, -7},
+            {-0.048186708241701126, -1, -0.004483398050069809, 7},
+            {0.21647468209266663, -8, 0.16198846697807312, -7},
+        },
+        {
+            {0.16863299906253815, 7, 0.0042119636200368404, 0},
+            {0.08208604156970978, -8, 0.24753741919994354, 6},
+            {0.10880520194768906, -1, -0.09356535226106644, 0},
+        },
+        {
+            {-0.07904975116252899, 9, -0.12845732271671295, 6},
+            {0.11760660260915756, -8, 0.15574511885643005, -1},
+            {-0.05559947341680527, -10, -0.07296080142259598, 8},
+        },
+        {
+            {-0.22879558801651, -9, 0.21575522422790527, 2},
+            {-0.2368718981742859, 8, -0.21090243756771088, -7},
+            {0.18565155565738678, -6, 0.0615890771150589, -10},
+        },
+    },
+    {
+        {
+            {0.21013925969600677, 9, -0.06631048768758774, 7},
+            {-0.09206011146306992, 6, 0.22448848187923431, 4},
+            {-0.1860891729593277, -4, 0.10198472440242767, 2},
+        },
+        {
+            {0.1577642261981964, 9, -0.09679578989744186, -8},
+            {0.048230912536382675, 7, 0.16540224850177765, -4},
+            {0.02626938372850418, -7, 0.15751473605632782, 5},
+        },
+        {
+            {0.0648251324892044, 5, -0.09122651070356369, 1},
+            {0.24778017401695251, 6, -0.002785373479127884, -10},
+            {0.16430948674678802, 10, 0.016263818368315697, 0},
+        },
+        {
+            {-0.1703106313943863, -9, -0.21030522882938385, -3},
+            {-0.17708787322044373, 3, -0.15458615124225616, 2},
+            {0.037825629115104675, 6, 0.23691102862358093, 2},
+        },
+        {
+            {0.23494701087474823, 2, 0.15822099149227142, -4},
+            {-0.19060644507408142, 9, -0.029360340908169746, 3},
+            {0.17463447153568268, -5, -0.20441100001335144, -9},
+        },
+    },
+    {
+        {
+            {0.04269637539982796, -8, -0.10908927768468857, 8},
+            {0.06984852999448776, 10, -0.24140755832195282, -6},
+            {-0.20699374377727509, 10, -0.22022362053394318, -5},
+        },
+        {
+            {0.02972296252846718, 10, 0.1794092208147049, -6},
+            {-0.10741690546274185, 6, -0.012260010465979576, 6},
+            {-0.052391815930604935, -10, -0.2461501955986023, -4},
+        },
+        {
+            {0.2288568764925003, -10, -0.0940287634730339, 1},
+            {-0.14042866230010986, -8, 0.1463286578655243, -3},
+            {0.19186121225357056, -9, -0.07190579175949097, -1},
+        },
+        {
+            {-0.0036881454288959503, -9, 0.07156522572040558, 4},
+            {-0.04871196299791336, 1, -0.14415772259235382, 5},
+            {-0.21979503333568573, 8, -0.24211056530475616, -7},
+        },
+        {
+            {0.03861619159579277, 4, 0.17853988707065582, 4},
+            {0.08528001606464386, 9, 0.22479784488677979, -5},
+            {-0.21766066551208496, -6, 0.24310436844825745, 9},
+        },
+    },
+    {
+        {
+            {-0.10844900459051132, -7, -0.1926591843366623, -6},
+            {-0.05505947768688202, 7, -0.17837509512901306, -10},
+            {-0.08768084645271301, -9, 0.071902796626091, 6},
+        },
+        {
+            {-0.0009644632809795439, -5, -0.0016042710049077868, -6},
+            {0.14124418795108795, 6, -0.11657620966434479, -4},
+            {-0.1439206302165985, -7, -0.22872507572174072, 7},
+        },
+        {
+            {-0.04169642925262451, -7, -0.1645277440547943, -3},
+            {-0.110102578997612, 9, -0.02679312601685524, 10},
+            {-0.003675952088087797, -3, -0.12724669277668, 7},
+        },
+        {
+            {-0.20974470674991608, -3, 0.06939031928777695, -6},
+            {-0.20604893565177917, -5, -0.09028717875480652, 8},
+            {-0.15887275338172913, 6, -0.02647712640464306, -6},
+        },
+        {
+            {-0.20525336265563965, -5, 0.06341585516929626, 7},
+            {0.006277081556618214, 10, -0.2153131663799286, -2},
+            {0.023409627377986908, 8, -0.10401900857686996, 8},
+        },
+    },
+    {
+        {
+            {-0.20393173396587372, -6, 0.07983565330505371, -1},
+            {-0.20978499948978424, 0, 0.08349065482616425, 3},
+            {0.04163922369480133, -8, -0.1813698709011078, -7},
+        },
+        {
+            {0.15206877887248993, 3, 0.13243986666202545, -6},
+            {-0.16077615320682526, 8, 0.019775204360485077, -2},
+            {0.14780904352664948, -9, -0.032552871853113174, 0},
+        },
+        {
+            {0.2018907517194748, 9, -0.04994133114814758, 3},
+            {0.0003306889266241342, -9, 0.15477629005908966, 1},
+            {0.16632196307182312, -9, 0.06565340608358383, 9},
+        },
+        {
+            {0.17667831480503082, 8, -0.06780653446912766, 10},
+            {-0.1672835499048233, -7, 0.12988407909870148, -7},
+            {-0.13026490807533264, -9, -0.16152825951576233, 5},
+        },
+        {
+            {-0.15522843599319458, 0, -0.018352147191762924, 4},
+            {-0.12904445827007294, 2, 0.2183726578950882, -7},
+            {0.11174002289772034, -2, 0.1897844821214676, -10},
+        },
+    },
+    {
+        {
+            {-0.0068824137561023235, 3, -0.02852216176688671, 1},
+            {-0.23161892592906952, -10, 0.23136940598487854, 3},
+            {0.024195680394768715, -10, 0.19462209939956665, -7},
+        },
+        {
+            {0.0008478282834403217, -4, -0.11697053164243698, -10},
+            {-0.23539914190769196, -4, 0.06732243299484253, 7},
+            {-0.09425144642591476, 4, 0.12155209481716156, 1},
+        },
+        {
+            {0.020967602729797363, -2, 0.2111274003982544, 5},
+            {0.024385197088122368, -6, -0.012628371827304363, 1},
+            {0.20154359936714172, 10, 0.19755426049232483, -2},
+        },
+        {
+            {0.15837295353412628, -5, -0.21280737221240997, 7},
+            {-0.018160196021199226, 4, -0.12185075879096985, 7},
+            {-0.10328158736228943, 6, -0.13882921636104584, 7},
+        },
+        {
+            {0.1687893271446228, 2, 0.24404558539390564, 8},
+            {0.1778281033039093, -5, 0.05190669745206833, -10},
+            {0.1582144945859909, -7, 0.13488563895225525, -9},
+        },
+    },
+}
+
+function AntiTamper.fingerprintPath2D(environment)
+    local secondaryResult = 0
+    local ok, primaryResult = nativePcall(function()
+        local newInstance = environment.Instance.new
+        local newDimension = environment.UDim2.new
+        local newControlPoint = environment.Path2DControlPoint.new
+
+        local frame = newInstance("Frame")
+        frame.Size = newDimension(0, 100, 0, 100)
+
+        local samplePositions = {0.25, 0.75, 1}
+        local primary = 0
+        local secondary = 0
+
+        local function makeDimension(numbers)
+            return newDimension(numbers[1], numbers[2], numbers[3], numbers[4])
+        end
+
+        for curveIndex = 1, #PATH_CURVES do
+            local curveData = PATH_CURVES[curveIndex]
+            local points = table.create(#curveData)
+            for pointIndex = 1, #curveData do
+                local point = curveData[pointIndex]
+                points[pointIndex] = newControlPoint(
+                    makeDimension(point[1]),
+                    makeDimension(point[2]),
+                    makeDimension(point[3])
+                )
+            end
+
+            local path = newInstance("Path2D")
+            path.Parent = frame
+            path:SetControlPoints(points)
+
+            local length = path:GetLength()
+            local quantizedLength = band(length * 16 + 0.5, UINT32_MASK)
+            primary = band(bxor(primary, quantizedLength), UINT32_MASK)
+            secondary = band((secondary + quantizedLength) * 41667, UINT32_MASK)
+
+            for sampleIndex = 1, #samplePositions do
+                local position = path:GetPositionOnCurveArcLength(samplePositions[sampleIndex])
+                local quantizedX = band((position.X.Scale + 1) * 65536 + 0.5, UINT32_MASK)
+                local quantizedY = band((position.Y.Scale + 1) * 65536 + 0.5, UINT32_MASK)
+
+                primary = band(bxor(primary, quantizedX), UINT32_MASK)
+                secondary = band((secondary + quantizedX) * 47605, UINT32_MASK)
+                primary = band(bxor(primary, quantizedY), UINT32_MASK)
+                secondary = band((secondary + quantizedY) * 47605, UINT32_MASK)
+            end
+            path:Destroy()
+        end
+
+        frame:Destroy()
+        secondaryResult = secondary
+        return primary
+    end)
+
+    if ok then
+        return primaryResult or 0, secondaryResult
+    end
+    return 0, secondaryResult
+end
+
+function AntiTamper.applyEnvironmentChecks(key, environment, callerEnvironment, observedSourceLine)
+    local loader = environment.loadstring
+    local restoreFunction = environment.restorefunction
+    local isFunctionHooked = environment.isfunctionhooked
+    local environmentPcall = environment.pcall
+    local environmentGetmetatable = environment.getmetatable
+    local info = environment.debug.info
+    local originalPack = environment.table.pack
+    local originalConcat = environment.table.concat
+    local dataModel = environment.Game
+    local setEnvironment = environment.setfenv
+    local suppressChecks = false
+
+    local pathPrimary, pathSecondary = AntiTamper.fingerprintPath2D(environment)
+    key = bxor(key, pathPrimary)
+    key = AntiTamper.checkNegativeTableAllocation(key, environment)
+
+    local libraries = {environment.string, environment.table, environment.bit32}
+    for index = 1, #libraries do
+        if environmentGetmetatable(libraries[index]) then
+            key = band(bxor(key, 16017), UINT32_MASK)
+        end
+    end
+
+    local callerMetatable = nativeGetmetatable(callerEnvironment)
+    if type(callerMetatable.__index) ~= "table" and not suppressChecks then
+        key = band(bxor(key, 31292), UINT32_MASK)
+    end
+
+    local environmentChangeSucceeded = nil
+    for _, value in callerEnvironment do
+        if type(value) == "table" or type(value) == "function" then
+            environmentChangeSucceeded = environmentPcall(setEnvironment, value, callerEnvironment)
+            if environmentChangeSucceeded then
+                break
+            end
+        end
+    end
+    if environmentChangeSucceeded then
+        key = band(key + 31, UINT32_MASK)
+    end
+
+    local lineProbeSource = environment.string.format("\n\nreturn debug.info(1, %s)", "`l`")
+    if loader(lineProbeSource)() ~= 3 then
+        key = band(key * 3 + 1, UINT32_MASK)
+    end
+
+    if observedSourceLine >= 8 then
+        key = band(bxor(key, lshift(key, 3)), UINT32_MASK)
+    end
+
+    if tostring(dataModel) ~= "Ugc" then
+        key = band(key - 45, UINT32_MASK)
+    end
+
+    if info(environment.require, "s") ~= "[C]" and not suppressChecks then
+        key = bxor(key, 64)
+    end
+
+    local foundMarshallingJob = false
+    if not suppressChecks then
+        for _, job in dataModel.GetJobsInfo(dataModel) do
+            if job[1] == "Read Marshalled" then
+                foundMarshallingJob = true
+                break
+            end
+        end
+        if not foundMarshallingJob then
+            key = band(bxor(key, 31292), UINT32_MASK)
+        end
+    end
+
+    local restorationSucceeded = nil
+    if restoreFunction then
+        restorationSucceeded = nativePcall(restoreFunction, originalConcat)
+    end
+
+    local executorSucceeded, executorName = nativePcall(
+        environment.getexecutor or environment.identifyexecutor
+    )
+    if not executorSucceeded or not executorName then
+        key = band(key + 31, UINT32_MASK)
+    end
+
+    if environment.string.find(executorName, "Volt")
+        or environment.string.find(executorName, "Potassium")
+    then
+        suppressChecks = false
+    end
+
+    if restorationSucceeded and not suppressChecks then
+        key = band(key * 3 + 1, UINT32_MASK)
+    end
+
+    local packetPacker = nil
+    local packCompiled, packFactory = nativePcall(
+        loader,
+        "return function(...)return{n=select('#',...),...}end"
+    )
+    if packCompiled and packFactory then
+        local packCreated, result = nativePcall(packFactory)
+        if packCreated then
+            packetPacker = result
+        end
+    end
+
+    if isFunctionHooked and isFunctionHooked(originalConcat) then
+        key = band(bxor(key, lshift(key, 3)), UINT32_MASK)
+    end
+
+    if restoreFunction then
+        restorationSucceeded = nativePcall(restoreFunction, originalPack)
+    end
+    if (restorationSucceeded and not suppressChecks)
+        or (if isFunctionHooked then isFunctionHooked(originalPack) else isFunctionHooked)
+    then
+        key = band(key - 45, UINT32_MASK)
+    end
+
+    if info(loader, "n") ~= "loadstring" and not suppressChecks then
+        key = bxor(key, 64)
+    end
+
+    if restoreFunction then
+        nativePcall(restoreFunction, loader)
+    end
+
+    local numberProbeCompiled, numberProbe = nativePcall(
+        loader,
+        "return 0xffffffffffffffffffffffffffffffffffffffffffffff == 2 ^ 64"
+    )
+    if not (numberProbeCompiled and numberProbe()) then
+        key = band(bxor(key, 31292), UINT32_MASK)
+    end
+
+    return key, {
+        pathPrimary = pathPrimary,
+        pathSecondary = pathSecondary,
+        maskSalt = bxor(PATH_SALT_CONSTANT, pathSecondary),
+        executorSucceeded = executorSucceeded,
+        executorName = executorName,
+        foundMarshallingJob = foundMarshallingJob,
+        packetPacker = packetPacker,
+    }
+end
+
+function AntiTamper.checkNegativeTableAllocation(key, environment)
+    if environment.pcall(table.create, -1) then
+        return band(bxor(key, 23335), UINT32_MASK)
+    end
+    return key
+end
+
+function AntiTamper.mixBytecodeSalt(key, rawHeaderWord)
+    local salt = byteswap(rawHeaderWord)
+    return bxor(key, salt), salt
+end
+
+function AntiTamper.deriveVerificationMask(key, index, multiplier, outputMask, pathSecondary)
+    if key == 0 then
+        return 0
+    end
+    local value = bxor(key, band(index * multiplier, UINT32_MASK))
+    value = band(value * 41667, UINT32_MASK)
+    value = bxor(value, rshift(value, 15))
+    value = bxor(value, bxor(PATH_SALT_CONSTANT, pathSecondary))
+    value = band(value * 47605, UINT32_MASK)
+    value = bxor(value, rshift(value, 13))
+
+    for _ = 1, 24 do
+        value = band(value * 52381, UINT32_MASK)
+        value = bxor(value, rshift(value, 13))
+    end
+    value = band(value * 47605, UINT32_MASK)
+    value = bxor(value, rshift(value, 16))
+    return band(value, outputMask)
+end
+
+local BLOCK_MULTIPLIERS = {99, 259, 307}
+local BLOCK_INCREMENTS = {88, 79, 190}
+
+function AntiTamper.newOpcodeGuard(blockKind)
+    return {
+        state = AntiTamper.readYieldedConstant(2793277441),
+        multiplier = BLOCK_MULTIPLIERS[blockKind],
+        increment = BLOCK_INCREMENTS[blockKind],
+    }
+end
+
+function AntiTamper.unmaskOpcode(guard, opcode, isProtectedInstruction)
+    if isProtectedInstruction then
+        return opcode - guard.state % 256
+    end
+    return opcode
+end
+
+function AntiTamper.advanceOpcodeGuard(guard, isProtectedInstruction, instructionSalt)
+    if isProtectedInstruction then
+
+        guard.state = (
+            guard.state * guard.multiplier + instructionSalt + guard.increment
+        ) % UINT32_MODULUS
+    end
+    return guard.state
+end
+
+return AntiTamper

@@ -1,0 +1,748 @@
+-- ts a file that came from discord.gg/f9XRGzVBYK
+-- deobfuscated by @wp1d 
+-- arcway anti tamper
+-- R3E 🤔🤔😂ок
+local R3E_7, R3E_2, R3E_8, R3E_9, R3E_3, R3E_4, R3E_5, R3E_6, R3E_1, R3E_0, R3E_10, R3E_11, R3E_12, R3E_13
+R3E_7 = error
+R3E_2 = pcall
+R3E_8 = type
+
+function R3E_9(A0_2)
+  local R3E_2, R3E_8, R3E_9, R3E_3, R3E_4
+  R3E_2 = task
+  if R3E_2 then
+    R3E_2 = task
+    R3E_2 = R3E_2.wait
+  end
+  if A0_2 then
+    R3E_8 = "セキュリティチェックに失敗しました: "
+    R3E_9 = A0_2
+    R3E_8 = R3E_8 .. R3E_9
+    if R3E_8 then
+      goto lbl_14
+    end
+  end
+  R3E_8 = "セキュリティチェックに失敗しました"
+  ::lbl_14::
+  while true do
+    R3E_9 = R3E_7
+    R3E_3 = R3E_8
+    R3E_4 = 0
+    R3E_9(R3E_3, R3E_4)
+    if R3E_2 then
+      R3E_9 = R3E_2
+      R3E_9()
+    end
+  end
+end
+
+function R3E_3()
+  local R3E_7, R3E_2, R3E_8, R3E_9, R3E_3, R3E_4, R3E_5, R3E_6, R3E_1
+  R3E_7 = false
+  R3E_2 = 0
+  R3E_8 = getfenv
+  R3E_9 = os
+  if R3E_9 then
+    R3E_9 = os
+    R3E_9 = R3E_9.clock
+  end
+  R3E_3 = R3E_8
+  R3E_4 = R3E_8
+  R3E_3 = R3E_3(R3E_4)
+  if R3E_3 == "function" then
+    R3E_3 = R3E_8
+    R3E_4 = coroutine
+    R3E_3 = R3E_3(R3E_4)
+    if R3E_3 == "table" then
+      R3E_3 = R3E_8
+      R3E_4 = coroutine
+      R3E_4 = R3E_4.create
+      R3E_3 = R3E_3(R3E_4)
+      if R3E_3 == "function" then
+        R3E_3 = R3E_8
+        R3E_4 = coroutine
+        R3E_4 = R3E_4.resume
+        R3E_3 = R3E_3(R3E_4)
+        if R3E_3 == "function" then
+          R3E_3 = R3E_8
+          R3E_4 = coroutine
+          R3E_4 = R3E_4.status
+          R3E_3 = R3E_3(R3E_4)
+          if R3E_3 == "function" then
+            goto lbl_39
+          end
+        end
+      end
+    end
+  end
+  R3E_3 = false
+  do return R3E_3 end
+  ::lbl_39::
+  R3E_3 = R3E_8
+  R3E_4 = R3E_9
+  R3E_3 = R3E_3(R3E_4)
+  if R3E_3 == "function" then
+    R3E_3 = R3E_9
+    R3E_3 = R3E_3()
+    if R3E_3 then
+      goto lbl_49
+    end
+  end
+  R3E_3 = 0
+  ::lbl_49::
+  R3E_4 = coroutine
+  R3E_4 = R3E_4.create
+  
+  function R3E_5()
+    local R3E_7, R3E_2, R3E_8, R3E_9, R3E_3
+    R3E_7 = 1
+    R3E_2 = 20001
+    R3E_8 = 1
+    for R3E_9 = R3E_7, R3E_2, R3E_8 do
+      R3E_3 = R3E_8
+      R3E_3()
+      R3E_2 = R3E_9
+    end
+    R3E_7 = true
+    R3E_7 = R3E_7
+  end
+  
+  R3E_4 = R3E_4(R3E_5)
+  R3E_5 = coroutine
+  R3E_5 = R3E_5.resume
+  R3E_6 = R3E_4
+  R3E_5 = R3E_5(R3E_6)
+  if not R3E_5 then
+    R3E_6 = true
+    return R3E_6
+  end
+  if 0 < R3E_3 then
+    R3E_6 = R3E_8
+    R3E_1 = R3E_9
+    R3E_6 = R3E_6(R3E_1)
+    if R3E_6 == "function" then
+      R3E_6 = R3E_9
+      R3E_6 = R3E_6()
+      R3E_6 = R3E_6 - R3E_3
+      if 0.25 < R3E_6 then
+        R3E_6 = true
+        return R3E_6
+      end
+    end
+  end
+  R3E_6 = coroutine
+  R3E_6 = R3E_6.status
+  R3E_1 = R3E_4
+  R3E_6 = R3E_6(R3E_1)
+  if R3E_6 ~= "dead" and R3E_2 == 19999 then
+    R3E_6 = true
+    return R3E_6
+  end
+  R3E_6 = false
+  return R3E_6
+end
+
+R3E_4 = R3E_3
+R3E_4 = R3E_4()
+if R3E_4 then
+  R3E_4 = R3E_9
+  R3E_5 = "scheduler probe"
+  R3E_4(R3E_5)
+end
+
+function R3E_4(A0_2, A1_2)
+  local R3E_8, R3E_9, R3E_3, R3E_4
+  R3E_8 = R3E_2
+  R3E_9 = A1_2
+  R3E_8, R3E_9 = R3E_8(R3E_9)
+  if not R3E_8 or R3E_9 ~= true then
+    R3E_3 = R3E_9
+    R3E_4 = A0_2
+    R3E_3(R3E_4)
+  end
+end
+
+function R3E_5(A0_2, A1_2)
+  local R3E_8, R3E_9, R3E_3
+  R3E_8 = R3E_2
+  
+  function R3E_9()
+    local R3E_7, R3E_2, R3E_8
+    R3E_7 = A0_2
+    R3E_2 = R3E_7
+    R3E_7 = R3E_7.GetService
+    R3E_8 = A1_2
+    return R3E_7(R3E_2, R3E_8)
+  end
+  
+  R3E_8, R3E_9 = R3E_8(R3E_9)
+  if R3E_8 then
+    return R3E_9
+  end
+  R3E_3 = nil
+  return R3E_3
+end
+
+function R3E_6(A0_2, A1_2)
+  local R3E_8, R3E_9, R3E_3
+  R3E_8 = R3E_2
+  
+  function R3E_9()
+    local R3E_7, R3E_2, R3E_8
+    R3E_7 = A0_2
+    if R3E_7 ~= nil then
+      R3E_7 = R3E_8
+      R3E_2 = A0_2
+      R3E_8 = A1_2
+      R3E_2 = R3E_2[R3E_8]
+      R3E_7 = R3E_7(R3E_2)
+      if R3E_7 == "function" then
+        goto lbl_13
+      end
+    end
+    R3E_7 = true
+    do return R3E_7 end
+    ::lbl_13::
+    R3E_7 = A0_2
+    R3E_2 = A1_2
+    R3E_7 = R3E_7[R3E_2]
+    R3E_2 = A0_2
+    R3E_7 = R3E_7(R3E_2)
+    R3E_7 = R3E_7 == true
+    return R3E_7
+  end
+  
+  R3E_8, R3E_9 = R3E_8(R3E_9)
+  R3E_3 = R3E_8 or R3E_3
+  R3E_3 = R3E_8 and R3E_9 == true
+  return R3E_3
+end
+
+function R3E_1(A0_2, A1_2)
+  local R3E_8, R3E_9, R3E_3
+  R3E_8 = R3E_2
+  
+  function R3E_9()
+    local R3E_7, R3E_2, R3E_8
+    R3E_7 = A0_2
+    if R3E_7 ~= nil then
+      R3E_7 = R3E_8
+      R3E_2 = A0_2
+      R3E_8 = A1_2
+      R3E_2 = R3E_2[R3E_8]
+      R3E_7 = R3E_7(R3E_2)
+      if R3E_7 == "function" then
+        goto lbl_13
+      end
+    end
+    R3E_7 = true
+    do return R3E_7 end
+    ::lbl_13::
+    R3E_7 = A0_2
+    R3E_2 = A1_2
+    R3E_7 = R3E_7[R3E_2]
+    R3E_2 = A0_2
+    R3E_7 = R3E_7(R3E_2)
+    R3E_7 = R3E_7 == false
+    return R3E_7
+  end
+  
+  R3E_8, R3E_9 = R3E_8(R3E_9)
+  R3E_3 = R3E_8 or R3E_3
+  R3E_3 = R3E_8 and R3E_9 == true
+  return R3E_3
+end
+
+function R3E_0()
+  local R3E_7, R3E_2, R3E_8, R3E_9
+  R3E_7 = R3E_2
+  
+  function R3E_2()
+    local R3E_7, R3E_2
+    R3E_7 = getfenv
+    if R3E_7 then
+      R3E_7 = getfenv
+      R3E_2 = 0
+      return R3E_7(R3E_2)
+    end
+  end
+  
+  R3E_7, R3E_2 = R3E_7(R3E_2)
+  if R3E_7 then
+    R3E_8 = R3E_8
+    R3E_9 = R3E_2
+    R3E_8 = R3E_8(R3E_9)
+    if R3E_8 == "table" then
+      return R3E_2
+    end
+  end
+  R3E_8 = R3E_8
+  R3E_9 = _ENV
+  R3E_8 = R3E_8(R3E_9)
+  if R3E_8 == "table" then
+    R3E_8 = _ENV
+    return R3E_8
+  end
+  R3E_8 = _G
+  if not R3E_8 then
+    R3E_8 = {}
+  end
+  return R3E_8
+end
+
+function R3E_10(A0_2)
+  local R3E_2
+  R3E_2 = true
+  return R3E_2
+end
+
+R3E_11 = R3E_2
+
+function R3E_12()
+  local R3E_7, R3E_2, R3E_8, R3E_9, R3E_3, R3E_4, R3E_5, R3E_6, R3E_1, R3E_0, R3E_10, R3E_11
+  R3E_7 = R3E_0
+  R3E_7 = R3E_7()
+  R3E_2 = R3E_7.game
+  if R3E_2 then
+    R3E_2 = R3E_7.task
+    if R3E_2 then
+      R3E_2 = R3E_7.typeof
+      if R3E_2 then
+        R3E_2 = R3E_7.workspace
+        if R3E_2 then
+          goto lbl_16
+        end
+      end
+    end
+  end
+  do return end
+  ::lbl_16::
+  R3E_2 = R3E_7.game
+  R3E_8 = R3E_7.task
+  R3E_9 = R3E_7.typeof
+  R3E_3 = R3E_7.workspace
+  R3E_4 = R3E_4
+  R3E_5 = "DataModel"
+  
+  function R3E_6()
+    local R3E_7, R3E_2
+    R3E_7 = R3E_9
+    R3E_2 = R3E_2
+    R3E_7 = R3E_7(R3E_2)
+    R3E_7 = R3E_7 == "Instance"
+    return R3E_7
+  end
+  
+  R3E_4(R3E_5, R3E_6)
+  R3E_4 = R3E_4
+  R3E_5 = "Workspace"
+  
+  function R3E_6()
+    local R3E_7, R3E_2, R3E_8
+    R3E_7 = R3E_9
+    R3E_2 = R3E_3
+    R3E_7 = R3E_7(R3E_2)
+    R3E_7 = R3E_3
+    R3E_2 = R3E_7
+    R3E_7 = R3E_7.IsA
+    R3E_8 = "Workspace"
+    R3E_7 = R3E_7 == "Instance" and R3E_7
+    return R3E_7
+  end
+  
+  R3E_4(R3E_5, R3E_6)
+  R3E_4 = R3E_4
+  R3E_5 = "library"
+  
+  function R3E_6()
+    local R3E_7, R3E_2
+    R3E_7 = R3E_8
+    R3E_2 = R3E_2
+    R3E_7 = R3E_7(R3E_2)
+    R3E_7 = R3E_7 == "function"
+    return R3E_7
+  end
+  
+  R3E_4(R3E_5, R3E_6)
+  R3E_4 = R3E_5
+  R3E_5 = R3E_2
+  R3E_6 = "RunService"
+  R3E_4 = R3E_4(R3E_5, R3E_6)
+  R3E_5 = R3E_4
+  R3E_6 = "RunService state"
+  
+  function R3E_1()
+    local R3E_7, R3E_2, R3E_8
+    R3E_7 = R3E_4
+    if R3E_7 == nil then
+      R3E_7 = false
+      return R3E_7
+    end
+    R3E_7 = R3E_2
+    
+    function R3E_2()
+      local R3E_7, R3E_2, R3E_8
+      R3E_7 = R3E_4
+      R3E_2 = R3E_7
+      R3E_7 = R3E_7.IsClient
+      R3E_7 = R3E_7(R3E_2)
+      R3E_2 = R3E_4
+      R3E_8 = R3E_2
+      R3E_2 = R3E_2.IsServer
+      R3E_2, R3E_8 = R3E_2(R3E_8)
+      return R3E_7, R3E_2, R3E_8
+    end
+    
+    R3E_7, R3E_2 = R3E_7(R3E_2)
+    R3E_8 = R3E_7 or R3E_8
+    R3E_8 = R3E_7 and R3E_2 ~= nil
+    return R3E_8
+  end
+  
+  R3E_5(R3E_6, R3E_1)
+  R3E_5 = R3E_4
+  R3E_6 = "runtime integrity"
+  
+  function R3E_1()
+    local R3E_7, R3E_2
+    R3E_7 = R3E_10
+    R3E_2 = R3E_7
+    return R3E_7(R3E_2)
+  end
+  
+  R3E_5(R3E_6, R3E_1)
+  R3E_5 = R3E_4
+  R3E_6 = "datatypes"
+  
+  function R3E_1()
+    local R3E_7, R3E_2, R3E_8, R3E_9, R3E_3
+    R3E_7 = R3E_9
+    R3E_2 = Vector3
+    R3E_2 = R3E_2.new
+    R3E_8 = 1
+    R3E_9 = 2
+    R3E_3 = 3
+    R3E_2, R3E_8, R3E_9, R3E_3 = R3E_2(R3E_8, R3E_9, R3E_3)
+    R3E_7 = R3E_7(R3E_2, R3E_8, R3E_9, R3E_3)
+    R3E_7 = R3E_7 == "Vector3"
+    return R3E_7
+  end
+  
+  R3E_5(R3E_6, R3E_1)
+  R3E_5 = R3E_5
+  R3E_6 = R3E_2
+  R3E_1 = "Players"
+  R3E_5 = R3E_5(R3E_6, R3E_1)
+  R3E_6 = R3E_4
+  R3E_1 = "Players"
+  
+  function R3E_0()
+    local R3E_7, R3E_2, R3E_8
+    R3E_7 = R3E_2
+    
+    function R3E_2()
+      local R3E_7, R3E_2
+      R3E_7 = R3E_5
+      R3E_7 = R3E_7 ~= nil
+      return R3E_7
+    end
+    
+    R3E_7, R3E_2 = R3E_7(R3E_2)
+    R3E_8 = R3E_7 or R3E_8
+    R3E_8 = R3E_7 and R3E_2 == true
+    return R3E_8
+  end
+  
+  R3E_6(R3E_1, R3E_0)
+  R3E_6 = R3E_4
+  R3E_1 = "LocalPlayer"
+  
+  function R3E_0()
+    local R3E_7, R3E_2, R3E_8, R3E_9
+    R3E_7 = R3E_4
+    R3E_2 = R3E_7
+    R3E_7 = R3E_7.IsClient
+    R3E_7 = R3E_7(R3E_2)
+    if not R3E_7 then
+      R3E_7 = true
+      return R3E_7
+    end
+    R3E_7 = R3E_5
+    R3E_7 = R3E_7.LocalPlayer
+    R3E_2 = R3E_9
+    R3E_8 = R3E_7
+    R3E_2 = R3E_2(R3E_8)
+    R3E_8 = R3E_7
+    R3E_2 = R3E_7.IsA
+    R3E_9 = "Player"
+    R3E_2 = R3E_7 == nil or R3E_2
+    return R3E_2
+  end
+  
+  R3E_6(R3E_1, R3E_0)
+  R3E_6 = R3E_4
+  R3E_1 = "stdlib"
+  
+  function R3E_0()
+    local R3E_7, R3E_2, R3E_8
+    R3E_7 = R3E_2
+    
+    function R3E_2()
+      local R3E_7, R3E_2, R3E_8, R3E_9, R3E_3
+      R3E_7 = string
+      R3E_7 = R3E_7.sub
+      R3E_2 = "lumora"
+      R3E_8 = 1
+      R3E_9 = 3
+      R3E_7 = R3E_7(R3E_2, R3E_8, R3E_9)
+      R3E_7 = R3E_7 == "lum"
+      return R3E_7
+    end
+    
+    R3E_7, R3E_2 = R3E_7(R3E_2)
+    R3E_8 = R3E_7 or R3E_8
+    R3E_8 = R3E_7 and R3E_2 == true
+    return R3E_8
+  end
+  
+  R3E_6(R3E_1, R3E_0)
+  R3E_6 = R3E_4
+  R3E_1 = "coroutine"
+  
+  function R3E_0()
+    local R3E_7, R3E_2, R3E_8
+    R3E_7 = R3E_2
+    
+    function R3E_2()
+      local R3E_7, R3E_2, R3E_8, R3E_9
+      R3E_7 = coroutine
+      R3E_7 = R3E_7.create
+      
+      function R3E_8()
+        local R3E_7, R3E_2
+        R3E_7 = "ok"
+        return R3E_7
+      end
+      
+      R3E_7 = R3E_7(R3E_8)
+      R3E_2 = coroutine
+      R3E_2 = R3E_2.resume
+      R3E_8 = R3E_7
+      R3E_2, R3E_8 = R3E_2(R3E_8)
+      R3E_9 = R3E_2 or R3E_9
+      R3E_9 = R3E_2 and R3E_8 == "ok"
+      return R3E_9
+    end
+    
+    R3E_7, R3E_2 = R3E_7(R3E_2)
+    R3E_8 = R3E_7 or R3E_8
+    R3E_8 = R3E_7 and R3E_2 == true
+    return R3E_8
+  end
+  
+  R3E_6(R3E_1, R3E_0)
+  R3E_6 = R3E_4
+  R3E_1 = "Workspace IsA"
+  
+  function R3E_0()
+    local R3E_7, R3E_2, R3E_8
+    R3E_7 = R3E_3
+    R3E_2 = R3E_7
+    R3E_7 = R3E_7.IsA
+    R3E_8 = "Workspace"
+    R3E_7 = R3E_7(R3E_2, R3E_8)
+    R3E_7 = R3E_7 == true
+    return R3E_7
+  end
+  
+  R3E_6(R3E_1, R3E_0)
+  R3E_6 = R3E_4
+  R3E_1 = "RunService IsClient"
+  
+  function R3E_0()
+    local R3E_7, R3E_2, R3E_8
+    R3E_7 = R3E_6
+    R3E_2 = R3E_4
+    R3E_8 = "IsClient"
+    return R3E_7(R3E_2, R3E_8)
+  end
+  
+  R3E_6(R3E_1, R3E_0)
+  R3E_6 = R3E_4
+  R3E_1 = "RunService IsServer"
+  
+  function R3E_0()
+    local R3E_7, R3E_2, R3E_8
+    R3E_7 = R3E_1
+    R3E_2 = R3E_4
+    R3E_8 = "IsServer"
+    return R3E_7(R3E_2, R3E_8)
+  end
+  
+  R3E_6(R3E_1, R3E_0)
+  R3E_6 = R3E_4
+  R3E_1 = "RunService IsRunning"
+  
+  function R3E_0()
+    local R3E_7, R3E_2, R3E_8
+    R3E_7 = R3E_6
+    R3E_2 = R3E_4
+    R3E_8 = "IsRunning"
+    return R3E_7(R3E_2, R3E_8)
+  end
+  
+  R3E_6(R3E_1, R3E_0)
+  R3E_6 = R3E_4
+  R3E_1 = "os.clock"
+  
+  function R3E_0()
+    local R3E_7, R3E_2
+    R3E_7 = R3E_8
+    R3E_2 = os
+    R3E_2 = R3E_2.clock
+    R3E_2 = R3E_2()
+    R3E_7 = R3E_7(R3E_2)
+    R3E_7 = R3E_7 == "number"
+    return R3E_7
+  end
+  
+  R3E_6(R3E_1, R3E_0)
+  R3E_6 = R3E_4
+  R3E_1 = "os.time"
+  
+  function R3E_0()
+    local R3E_7, R3E_2
+    R3E_7 = R3E_8
+    R3E_2 = os
+    R3E_2 = R3E_2.time
+    R3E_2 = R3E_2()
+    R3E_7 = R3E_7(R3E_2)
+    R3E_7 = R3E_7 == "number"
+    return R3E_7
+  end
+  
+  R3E_6(R3E_1, R3E_0)
+  R3E_6 = R3E_4
+  R3E_1 = "math.huge"
+  
+  function R3E_0()
+    local R3E_7, R3E_2
+    R3E_7 = math
+    R3E_7 = R3E_7.huge
+    R3E_7 = 0 < R3E_7
+    return R3E_7
+  end
+  
+  R3E_6(R3E_1, R3E_0)
+  R3E_6 = R3E_5
+  R3E_1 = R3E_2
+  R3E_0 = "TweenService"
+  R3E_6 = R3E_6(R3E_1, R3E_0)
+  R3E_1 = R3E_7.Enum
+  if not R3E_1 then
+    R3E_1 = _G
+    R3E_1 = R3E_1.Enum
+  end
+  R3E_0 = R3E_4
+  R3E_10 = "TweenService GetValue"
+  
+  function R3E_11()
+    local R3E_7, R3E_2, R3E_8, R3E_9, R3E_3
+    R3E_7 = R3E_6
+    if R3E_7 ~= nil then
+      R3E_7 = R3E_1
+      if R3E_7 ~= nil then
+        goto lbl_9
+      end
+    end
+    R3E_7 = true
+    do return R3E_7 end
+    ::lbl_9::
+    R3E_7 = R3E_6
+    R3E_2 = R3E_7
+    R3E_7 = R3E_7.GetValue
+    R3E_8 = 0.5
+    R3E_9 = R3E_1
+    R3E_9 = R3E_9.EasingStyle
+    R3E_9 = R3E_9.Linear
+    R3E_3 = R3E_1
+    R3E_3 = R3E_3.EasingDirection
+    R3E_3 = R3E_3.In
+    R3E_7 = R3E_7(R3E_2, R3E_8, R3E_9, R3E_3)
+    R3E_2 = R3E_8
+    R3E_8 = R3E_7
+    R3E_2 = R3E_2(R3E_8)
+    R3E_2 = R3E_2 == "number" and 0 <= R3E_7 and R3E_7 <= 1
+    return R3E_2
+  end
+  
+  R3E_0(R3E_10, R3E_11)
+  R3E_0 = R3E_4
+  R3E_10 = "Heartbeat"
+  
+  function R3E_11()
+    local R3E_7, R3E_2, R3E_8, R3E_9, R3E_3
+    R3E_7 = R3E_4
+    if R3E_7 ~= nil then
+      R3E_7 = R3E_4
+      R3E_7 = R3E_7.Heartbeat
+      if R3E_7 ~= nil then
+        R3E_7 = R3E_8
+        R3E_2 = R3E_4
+        R3E_2 = R3E_2.Heartbeat
+        R3E_2 = R3E_2.Connect
+        R3E_7 = R3E_7(R3E_2)
+        if R3E_7 == "function" then
+          goto lbl_17
+        end
+      end
+    end
+    R3E_7 = true
+    do return R3E_7 end
+    ::lbl_17::
+    R3E_7 = 0
+    R3E_2 = R3E_2
+    
+    function R3E_8()
+      local R3E_7, R3E_2, R3E_8
+      R3E_7 = R3E_4
+      R3E_7 = R3E_7.Heartbeat
+      R3E_2 = R3E_7
+      R3E_7 = R3E_7.Connect
+      
+      function R3E_8()
+        local R3E_7, R3E_2
+        R3E_7 = R3E_7
+        R3E_7 = R3E_7 + 1
+        R3E_7 = R3E_7
+      end
+      
+      return R3E_7(R3E_2, R3E_8)
+    end
+    
+    R3E_2, R3E_8 = R3E_2(R3E_8)
+    if R3E_2 and R3E_8 then
+      R3E_9 = R3E_8
+      R3E_3 = R3E_8.Disconnect
+      R3E_9 = R3E_9(R3E_3)
+      if R3E_9 == "function" then
+        R3E_3 = R3E_8
+        R3E_9 = R3E_8.Disconnect
+        R3E_9(R3E_3)
+      end
+    end
+    R3E_9 = R3E_2 == true
+    return R3E_9
+  end
+  
+  R3E_0(R3E_10, R3E_11)
+end
+
+R3E_11 = R3E_11(R3E_12)
+if not R3E_11 then
+  R3E_12 = R3E_9
+  R3E_12()
+end
+R3E_12 = print
+R3E_13 = "hi world"
+R3E_12(R3E_13)

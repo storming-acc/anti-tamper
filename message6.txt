@@ -1,0 +1,250 @@
+-- ts a file that came from discord.gg/tbjBPTRnp
+-- deobfuscated by @wp1d 
+-- onifuscator anti tamper 
+-- r3e😍😂😂 хд
+-- full version
+-- r3etm лол 😂😂😂😂😂
+local R3E_726 = string.char
+local R3E_148 = table.concat
+local function R3E_935(R3E_104, R3E_738, R3E_281, R3E_640, R3E_152, R3E_473, R3E_819, R3E_392, R3E_570, R3E_906)
+  local R3E_613 = {}
+  local R3E_427 = 1
+  while R3E_427 <= R3E_906 do
+    local R3E_553 = R3E_104[R3E_427 + R3E_427 - 1]
+    R3E_553 = (R3E_553 * R3E_819 - R3E_392 - R3E_427 * R3E_570) % 256
+    R3E_553 = (R3E_553 * R3E_281 - R3E_640 - R3E_427 * R3E_152) % 256
+    R3E_613[R3E_427] = R3E_726(R3E_553)
+    R3E_427 = R3E_427 + 1
+  end
+  return R3E_148(R3E_613)
+end
+local R3E_630 = Vector3
+local R3E_218 = _VERSION
+local R3E_471 = cloneref
+local R3E_692 = debug
+local R3E_547 = game
+local R3E_383 = getfenv
+local R3E_955 = function(...) return ipairs(...) end
+local R3E_211 = math
+local R3E_864 = function(...) return print(...) end
+local R3E_302 = function(...) return require(...) end
+local R3E_577 = function(...) return select(...) end
+local R3E_798 = function(...) return setmetatable(...) end
+local R3E_656 = string
+local R3E_540 = table
+local R3E_612 = task
+local R3E_942 = function(...) return tonumber(...) end
+local R3E_838 = function(...) return tostring(...) end
+local R3E_793 = R3E_383 and R3E_383() or _G
+local function R3E_509()
+  R3E_864(".@%%(/*,.......      ...,,*/(#%&@@\n(*   ,/(#%%&&@@@@&%((////(((##%###((/**,,.     ,//(&\n/* .%@@@@@@@@%,  .(&@@@&&&&&&@@@@@@&#(*,........*%@@@(.  ,#.\n*/ .&@@@@@@@*  (%,   *(&&@@@@@&%(*,.             .,*(#%(*@@&*  *,.\n#, /@@@@@@* *&( ,&&/.,/#%&&@@@&(&@@@@@@@@@@@@#*,.....,/&@@@@@@@@( .%\n#  #@@@@@*/@% .#%./(,.,/*,//*,.,/(*@@@@@@@@@@@@%@@@@@@@@@#.#@@@@@@&. %\n/  &@@@@@@@@(%@# *&&*&@@@@#/&@@@@/%%.,%@@@@@@@%/@@&(,  ,,,...  *%@@@# *\n#  .&@@@@@@@@@@@,((%@@@@@#.    ,&@@#@@&* .&@@@@@&,.#@@@@/&@@%(@@@&(/,(&, /\n(/   (@&&&%&@@@&/, ,@#(@@@@,        #@@/,&@& /@@@@@,%#%@@@@@(     *@@@@@&,%%. .\n/  #/,#@@@&#(//#@@@/ %@@@&@@@(.    ,&@@(.*/*  %@@*   %@@@@@@%       (@@&(*...%&.\n///@@&,  (&@@#,   /@/ ,*&@@@@#&@@%#%((%@&* /@@@@@@&. #@@@#&@@@&%%@@@@@@&,/(@/\n%%.&# .&@@@# /@@@@%&@@@&/.   ,/((/*,  ./&@@@@@@@@@@,*&(./%@@#*&@@@(#(....,&#*@\n@%.&& .&@@@&*    /&@@@@@@@@@@@@@@@@&@@#/(%@@@@@@@@@@&,  @@@@@@@@@@@@/,@@@@@#.&*\n&&,%% .&*    /@@@(.  ,(@@@@@&/(////#( /&@@@@@@@@@@@@@@@(  ,&@@@@@@@@&, (@@&*/@(/\n.%*#@( /@@@@( *@@@@@@/     *%@@@@@@@&.,@& ,#, .&@@@@@@# .#*%&/,#@@@@*   *@@&/*&*\n.&#/.#@@@@@@@,   *&@@%.,&@@&(,    ,(%@%&@@@@@@@@@(.*,  /@@@@@@@@@&,      %@@@@..\n@* .%@@@@@@@@(       .   (@@@@@@@@(       .*(%&@@@@@@@@@@@@&(,  ./.*@%   /@@% ./\n  @* .&@@@@@@&.             ./&@@@*.&@@@@@@@&, ,**,.    .,*(&(.%@@# %@*  ,@@% ,#\n    &, /@@@@@@*                    .#@@@@@@@@*.%@@@@@(,@@@@@@& ,%(.      .&@% ,#\n      / *@@@@@#                                                           %@&.,#\n      (( .&@@@*                                                          %@&.,#\n       .&# .&@@@,                                                         (@&.,#\n          #. .%@@* /@@/                                                   /@&.,(\n            ./  #@%. %@&,,#,                                              /@@,./\n              *(  #@%. . (@@@@@%/,                                        /@@,.*\n                //  %@&, *@@@@@@@@( (@%/.                                 #@@, (\n                  #* .&#@#. (@@@@&.*@@@@@@@@%. */.                  *..%*.&#@, /\n                    @* .%@@@%, ,/ .@@@@@@@@@@,.%@@@@@% .&@@@* #@&..&@*,* %@@&. *\n                       /  *&@@@@%,   *(&@@@@&. #@@@@@* #@@@% (@@* ,.   /@@@@* (\n                         @#. .#@@@@@@&(,.                      .,*(%&@@@@@&..(\n                             &(.   ./%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@(. ((\n                                  ,#/*.       ..,,,,,,,,....          ,/#")
+  R3E_864("detected by ??")
+end
+if type(_G) ~= "table" or not R3E_656.find(R3E_838(_G), "table: ") then R3E_509() return end
+if R3E_218 ~= "Luau" then R3E_509() return end
+local R3E_164, R3E_807 = pcall(function() return R3E_547:GetService("CorePackages") end)
+if not R3E_164 then R3E_509() return end
+local R3E_458 = R3E_547:GetService("RunService")
+for R3E_883 = 1, 125 do if R3E_458:IsStudio() then R3E_509() return end end
+local R3E_901 = pcall(function() local R3E_403 = 85056 local R3E_791 = function(R3E_326, R3E_452) local R3E_524 = (R3E_326 * 38 + 5839) % 2146 for R3E_868 = 6, 23 do R3E_524 = (R3E_524 + R3E_868) % 34 end return (R3E_524 % 151) + 31 end return R3E_302("@lune/fs") end)
+if R3E_901 then R3E_509() return end
+local R3E_602 = R3E_547:GetService("Players")
+local function R3E_358()
+  local R3E_493 = R3E_602:GetPlayers()
+  for R3E_786, R3E_843 in R3E_955(R3E_493) do
+    if not R3E_843:IsA("Player") then R3E_509() return false end
+  end
+  return true
+end
+if not R3E_358() then return end
+local R3E_625 = R3E_547:GetService("VoiceChatService")
+local function R3E_496()
+  R3E_509()
+  while true do R3E_612.wait() end
+end
+if type(R3E_625.joinVoice) ~= "function" then R3E_496() end
+if type(R3E_625.rejoinVoice) ~= "function" then R3E_496() end
+if type(R3E_625.leaveVoice) ~= "function" then R3E_496() end
+local R3E_297 = R3E_547:GetService("SoundService")
+local function R3E_507()
+  R3E_509()
+  while true do end
+end
+if type(R3E_297.GetAudioInstances) ~= "function" then R3E_507() end
+if type(R3E_297.GetInputDevices) ~= "function" then R3E_507() end
+if type(R3E_297.GetOutputDevices) ~= "function" then R3E_507() end
+local R3E_183 = (R3E_471 and R3E_471(R3E_547:GetService("AssetService"))) or R3E_547:GetService("AssetService")
+local function R3E_874()
+  local R3E_957 = false
+  local R3E_368 = pcall(function()
+    local R3E_862 = 47980
+    if not R3E_183 or not R3E_183.CreateEditableMesh then
+      local R3E_933 = 72771
+      return
+    end
+    local R3E_336 = R3E_183:CreateEditableMesh()
+    if not R3E_336 then
+      local R3E_969 = 72866
+      local R3E_984 = function(R3E_569, R3E_803)
+        for R3E_132 = 6, 31 do R3E_569 = (R3E_569 + R3E_132) % 134 end
+        return (R3E_569 % 10) + 19
+      end
+      local R3E_675 = 67828
+      return
+    end
+    local R3E_676, R3E_449, R3E_794 = R3E_211.random(5, 50) + R3E_211.random(), R3E_211.random(5, 50) + R3E_211.random(), R3E_211.random(5, 50) + R3E_211.random()
+    local R3E_604 = R3E_211.random(2, 5)
+    local R3E_327 = R3E_336:AddVertex(R3E_630.new(R3E_676, R3E_449, R3E_794))
+    for R3E_652 = 1, R3E_604 do R3E_336:AddVertex(R3E_630.new(R3E_652, R3E_652, R3E_652)) end
+    local R3E_234 = R3E_336:GetPosition(R3E_327)
+    R3E_336:Destroy()
+    if R3E_234 and R3E_211.abs(R3E_234.X - R3E_676) < (104.8576 / 1048576) and R3E_211.abs(R3E_234.Y - R3E_449) < (104.8576 / 1048576) and R3E_211.abs(R3E_234.Z - R3E_794) < (104.8576 / 1048576) then
+      local R3E_870 = "umbra42"
+      local R3E_548 = 69095
+      local R3E_222 = 43299
+      local R3E_578 = "choke55"
+      local R3E_241 = 98369
+      R3E_957 = true
+    end
+  end)
+  return R3E_368 and R3E_957
+end
+if not R3E_874() then R3E_509() return end
+local R3E_461 = R3E_540.unpack
+local R3E_167 = pcall
+local R3E_745 = error
+local R3E_273 = R3E_692 and R3E_692.traceback or nil
+local R3E_976 = R3E_692 and R3E_692.info or nil
+local R3E_651 = R3E_798({}, {__index = function(R3E_352, R3E_324)
+  local R3E_698 = 17237
+  if R3E_324 == "GetService" or R3E_324 == "workspace" then
+    local R3E_674 = 27935
+    return function()
+      local R3E_635 = 27935
+    end
+  end
+  return nil
+end, __call = function()
+  local R3E_490 = 25204
+  error("us4uZaI9Ann2yE0yjt_")
+end})
+local R3E_365 = R3E_798({}, {__index = function(R3E_258, R3E_175)
+  local R3E_446 = 18227
+  if R3E_175 == "Font" then
+    local R3E_791 = 79465
+    local R3E_655 = 72978
+    return function()
+      local R3E_643 = 52196
+    end
+  end
+  return nil
+end, __call = function()
+  local R3E_684 = 3336
+  local R3E_185 = 2201
+  local R3E_337 = 3336
+  error("us4uZaI9Ann2yE0yjt_")
+end})
+local function R3E_981(R3E_375, R3E_893)
+  if type(R3E_375) == "string" and R3E_375:find("us4uZaI9Ann2yE0yjt_") then
+    R3E_375 = R3E_375:gsub("us4uZaI9Ann2yE0yjt_", R3E_935({}, 1, 1, 126, 77, 227, 203, 78, 242, 0))
+  end
+  R3E_745(R3E_375, R3E_893 or 1)
+end
+pcall = function(R3E_761, ...)
+  local R3E_920 = {R3E_167(R3E_761, ...)}
+  if not R3E_920[1] and type(R3E_920[2]) == "string" then
+    R3E_920[2] = R3E_920[2]:gsub("us4uZaI9Ann2yE0yjt_", R3E_935({}, 49, 209, 40, 58, 247, 199, 228, 217, 0))
+  end
+  return R3E_461(R3E_920)
+end
+error = R3E_981
+if R3E_273 then
+  R3E_692.traceback = function(...)
+    local R3E_148 = {...}
+    if R3E_148[1] == "BIHazoIgTGC7JjJ5eJ_" then
+      return "BIHazoIgTGC7JjJ5eJ_\n/script.lua:42: in main chunk\n/script.lua:1: in main chunk"
+    end
+    return R3E_273(...)
+  end
+end
+if R3E_692 then
+  R3E_692.info = function(R3E_742, R3E_534)
+    if R3E_534 == "l" then
+      return 42
+    end
+    if R3E_976 then
+      return R3E_976(R3E_742, R3E_534)
+    end
+    return nil
+  end
+end
+local R3E_834 = false
+local R3E_331 = {"getgenv", "getrenv", "getreg", "getgc", "getconnections", "getsenv", "getcallingscript", "checkcaller", "hookfunction", "hookmetamethod", "isexecutorfunction", "getloadedmodules", "identifyexecutor", "request"}
+local function R3E_732()
+  for R3E_238 = 1, #R3E_331 do
+    if _G[R3E_331[R3E_238]] ~= nil then
+      return true
+    end
+  end
+  if R3E_692 and R3E_692.gethook and R3E_692.gethook() ~= nil then
+    return true
+  end
+  return false
+end
+local function R3E_417()
+  if R3E_834 then return end
+  R3E_834 = true
+  _G.game = R3E_651
+  _G.Enum = R3E_365
+  R3E_981(R3E_935({}, 31, 223, 102, 225, 159, 95, 20, 62, 0))
+end
+if R3E_732() then R3E_417() end
+local R3E_875 = {0}
+local R3E_429 = function(...)
+  local R3E_415 = 40036
+  local R3E_793 = "pale71"
+  local R3E_358 = function(R3E_393, R3E_858)
+    for R3E_186 = 4, 22 do R3E_393 = (R3E_393 + R3E_186) % 149 end
+    local R3E_223 = "sear10"
+    return (R3E_393 % 199) + 84
+  end
+  local R3E_720 = R3E_358(4024)
+  local R3E_793 = 52087
+  R3E_875[1] = R3E_577("#", ...)
+  return {...}
+end
+local R3E_689
+R3E_689 = function(R3E_236, R3E_165, ...)
+  local R3E_706 = {...}
+  local R3E_838 = R3E_577("#", ...)
+  local R3E_771 = R3E_236.c
+  local R3E_562 = R3E_236.p
+  local R3E_140 = {}
+  for R3E_172 = 1, R3E_838 do
+    R3E_140[R3E_172] = R3E_706[R3E_172]
+  end
+  local R3E_808 = R3E_838
+  local R3E_694 = {}
+  local R3E_920 = {}
+  local R3E_771 = 0
+  local R3E_879 = 1
+  local R3E_223 = 0
+  while true do
+    local R3E_279 = R3E_771[R3E_879]
+    local R3E_920 = R3E_279[1] - R3E_236.s
+    if R3E_920 == 2583 then
+      R3E_808 = R3E_808 + 1
+      R3E_140[R3E_808] = R3E_165[R3E_279[2] + 1][1]
+    elseif R3E_920 == 2646 then
+      local R3E_680 = R3E_140[R3E_808]
+      R3E_140[R3E_808 - 1] = R3E_140[R3E_808 - 1] ^ R3E_680
+      R3E_808 = R3E_808 - 1
+    end
+    R3E_879 = R3E_879 + 1
+    R3E_223 = R3E_223 + 1
+    if R3E_223 % 16384 == 0 and R3E_732() then
+      R3E_417()
+    end
+  end
+end
+return R3E_689(R3E_675, {})

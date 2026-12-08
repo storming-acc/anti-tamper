@@ -19,3 +19,6 @@ build/
 # OS junk
 .DS_Store
 Thumbs.db
+
+# Files
+pushit.js
