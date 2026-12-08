@@ -2,5 +2,5 @@
 if typeof(writefile) ~= "function" then 
     print("dtc " .. 0) 
   else
-  print("not dtc)
+  print("not dtc")
 end

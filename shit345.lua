@@ -8,4 +8,4 @@ if math.abs(dotU) < 1e-9 and math.abs(dotV) < 1e-9 and math.abs(expectedZ - 1) <
     print("pass")
 else
     print("detected")
-end`
+end
