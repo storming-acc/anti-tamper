@@ -1,0 +1,675 @@
+local runtimeChecked = false
+
+local function checkRuntime()
+    local function reject()
+        error("runtime error-1501", 0)
+    end
+
+    if runtimeChecked then
+        reject()
+    end
+    runtimeChecked = true
+
+    local builtins = {
+        math.floor, type, getmetatable, rawequal, error, tonumber,
+        tostring, pcall, xpcall, rawget, select,
+    }
+    local info = debug and debug.info
+    local getInfo = debug and debug.getinfo
+
+    for index = 1, #builtins do
+        local candidate = builtins[index]
+        if type(candidate) ~= "function" then
+            reject()
+        end
+        if info then
+            local ok, source = pcall(info, candidate, "s")
+            if not ok or source ~= "[C]" then
+                reject()
+            end
+        elseif getInfo then
+            local ok, details = pcall(getInfo, candidate, "S")
+            if not ok or type(details) ~= "table" or details.what ~= "C" then
+                reject()
+            end
+        end
+    end
+
+    local key, value = {}, {}
+    local lookup = setmetatable({ [key] = value }, {
+        __index = function()
+            return key
+        end,
+    })
+    if type(key) ~= "table" or type(false) ~= "boolean" or type(0) ~= "number"
+        or not rawequal(key, key) or rawequal(key, value)
+        or rawget(lookup, key) ~= value or rawget(lookup, 1) ~= nil
+        or lookup[1] ~= key or type(getmetatable(lookup)) ~= "table"
+        or tonumber(" -23 ") ~= -23 or tonumber("not-a-number") ~= nil
+        or math.floor(-1.25) ~= -2 or select("#", nil, false, nil) ~= 3 then
+        reject()
+    end
+
+    local ok, result, trailing = pcall(function()
+        return key, nil
+    end)
+    if not ok or not rawequal(result, key) or trailing ~= nil then
+        reject()
+    end
+    ok, result = pcall(function()
+        error(key, 0)
+    end)
+    if ok or not rawequal(result, key) then
+        reject()
+    end
+
+    local freeze, isFrozen = table.freeze, table.isfrozen
+    if freeze ~= nil or isFrozen ~= nil then
+        if type(freeze) ~= "function" or type(isFrozen) ~= "function" then
+            reject()
+        end
+        local frozen = { 1 }
+        if freeze(frozen) ~= frozen or not isFrozen(frozen) then
+            reject()
+        end
+        ok = pcall(function()
+            frozen[1] = 2
+        end)
+        if ok or frozen[1] ~= 1 then
+            reject()
+        end
+    end
+end
+
+local function rejectProbe()
+    error("runtime error-1502", 0)
+end
+
+local function beginRobloxChecks()
+    if type(typeof) ~= "function" or typeof(game) ~= "Instance" or not game:IsA("DataModel") then
+        rejectProbe()
+    end
+    local runService = game:GetService("RunService")
+    if not runService:IsA("RunService") or runService:IsClient() == runService:IsServer() then
+        rejectProbe()
+    end
+    local info = debug and debug.info
+    if type(info) ~= "function" then
+        rejectProbe()
+    end
+
+    local scores = {}
+    local function nativeScore(candidate)
+        if type(candidate) ~= "function" then
+            rejectProbe()
+        end
+        if scores[candidate] then
+            return scores[candidate]
+        end
+        local ok, source, line, identity = pcall(info, candidate, "slf")
+        if not ok or source ~= "[C]" or line ~= -1 or identity ~= candidate then
+            rejectProbe()
+        end
+        scores[candidate] = #source - line
+        return scores[candidate]
+    end
+
+    nativeScore(info)
+    local function luaFunction()
+        return true
+    end
+    local ok, source, identity = pcall(info, luaFunction, "sf")
+    if not ok or source == "[C]" or identity ~= luaFunction then
+        rejectProbe()
+    end
+    return nativeScore
+end
+
+local function measure(probe)
+    local ok, result = pcall(probe)
+    if not ok or type(result) ~= "number" or result % 1 ~= 0 then
+        rejectProbe()
+    end
+    return result
+end
+
+local function countFolderTags()
+    local folder = Instance.new("Folder")
+    local ok, count = pcall(function()
+        return #game:GetService("CollectionService"):GetTags(folder)
+    end)
+    folder:Destroy()
+    if not ok then
+        error(count, 0)
+    end
+    return count
+end
+
+local function fingerprint1()
+    local nativeScore = beginRobloxChecks()
+    local left, right = 39525, 34990
+    local sample
+
+    sample = measure(function()
+        local score = nativeScore(Vector2.new) + nativeScore(Vector2.new().Dot)
+        return (Vector2.new(7, 9):Dot(Vector2.new(5, 4))) + score * 45
+    end)
+    left = (left * 18 + sample * sample + sample * 62 + 48846) % 65521
+    right = (right * 29 + sample + left * 3 + 1) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(Color3.new)
+        local value = Color3.new(3 / 4, 1 / 4, 1 / 4)
+        return ((value.R + value.G + value.B) * 4) + score * 26
+    end)
+    right = (right * 168 + sample * 17 + 65303) % 65519
+    left = ((left + right) * 200 + sample * 49 + 2) % 65521
+
+    sample = measure(function()
+        local score = nativeScore(UDim2.new)
+        local value = UDim2.new(7, 9, 5, 4)
+        return (value.X.Offset + value.Y.Scale) + score * 64
+    end)
+    left = (left * 230 + sample * 109 + right + 61526) % 65521
+    right = (right * 144 + left + sample * 21 + 3) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(buffer.fromstring) + nativeScore(buffer.readu16)
+        return (buffer.readu16(buffer.fromstring(string.char(7, 9)), 0)) + score * 66
+    end)
+    left = (left * 157 + sample * sample + sample * 35 + 32965) % 65521
+    right = (right * 58 + sample + left * 3 + 4) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(NumberRange.new)
+        local value = NumberRange.new(7, 16)
+        return (value.Max - value.Min) + score * 85
+    end)
+    left = (left * 17 + sample * sample + sample * 12 + 18406) % 65521
+    right = (right * 202 + sample + left * 3 + 5) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(Instance.new) + nativeScore(game:GetService("CollectionService").GetTags)
+        return (countFolderTags()) + score * 19
+    end)
+    right = (right * 211 + sample * 108 + 38840) % 65519
+    left = ((left + right) * 103 + sample * 37 + 6) % 65521
+    return (left + right * 17) % 65520 + 1
+end
+
+local function fingerprint2()
+    local nativeScore = beginRobloxChecks()
+    local left, right = 26029, 46564
+    local sample
+
+    sample = measure(function()
+        local score = nativeScore(NumberRange.new)
+        local value = NumberRange.new(7, 13)
+        return (value.Max - value.Min) + score * 69
+    end)
+    left = (left * 173 + sample * 116 + right + 2293) % 65521
+    right = (right * 205 + left + sample * 33 + 1) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(CFrame.new)
+        return ((CFrame.new(7, 6, 6) * CFrame.new(4, 1, 9)).Position.X) + score * 20
+    end)
+    right = (right * 183 + sample * 113 + 39833) % 65519
+    left = ((left + right) * 134 + sample * 116 + 2) % 65521
+
+    sample = measure(function()
+        local score = nativeScore(Vector3int16.new)
+        return (Vector3int16.new(7, 6, 6).Z) + score * 96
+    end)
+    left = (left * 219 + sample * sample + sample * 38 + 61960) % 65521
+    right = (right * 154 + sample + left * 3 + 3) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(Random.new)
+        return (Random.new(6985):NextInteger(6, 6)) + score * 81
+    end)
+    left = (left * 62 + sample * sample + sample * 77 + 19004) % 65521
+    right = (right * 149 + sample + left * 3 + 4) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(Vector3.new) + nativeScore(Vector3.new().Dot)
+        local value = Vector3.new(7, 6, 6)
+        return (value:Dot(value)) + score * 64
+    end)
+    left = (left * 196 + sample * sample + sample * 31 + 27230) % 65521
+    right = (right * 66 + sample + left * 3 + 5) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(CFrame.new) + nativeScore(CFrame.new().Inverse)
+        return (CFrame.new(7, 6, 6):Inverse().Position.X) + score * 44
+    end)
+    right = (right * 52 + sample * 82 + 7647) % 65519
+    left = ((left + right) * 77 + sample * 117 + 6) % 65521
+
+    sample = measure(function()
+        local score = nativeScore(Instance.new) + nativeScore(game:GetService("CollectionService").GetTags)
+        return (countFolderTags()) + score * 25
+    end)
+    left = (left * 105 + sample * 26 + right + 55503) % 65521
+    right = (right * 85 + left + sample * 32 + 7) % 65519
+    return (left + right * 17) % 65520 + 1
+end
+
+local function fingerprint3()
+    local nativeScore = beginRobloxChecks()
+    local left, right = 44558, 9092
+    local sample
+
+    sample = measure(function()
+        local score = nativeScore(Color3.new)
+        local value = Color3.new(1 / 4, 1 / 4, 3 / 4)
+        return ((value.R + value.G + value.B) * 4) + score * 35
+    end)
+    right = (right * 36 + sample * 120 + 47568) % 65519
+    left = ((left + right) * 38 + sample * 48 + 1) % 65521
+
+    sample = measure(function()
+        local score = nativeScore(Vector3.new) + nativeScore(Vector3.new().Cross)
+        return (Vector3.new(9, 5, 3):Cross(Vector3.new(7, 8, 9)).Z) + score * 83
+    end)
+    left = (left * 193 + sample * 59 + right + 36942) % 65521
+    right = (right * 231 + left + sample * 52 + 2) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(Random.new)
+        return (Random.new(8978):NextInteger(3, 3)) + score * 91
+    end)
+    right = (right * 71 + sample * 37 + 37801) % 65519
+    left = ((left + right) * 98 + sample * 84 + 3) % 65521
+
+    sample = measure(function()
+        local score = nativeScore(Vector3int16.new)
+        return (Vector3int16.new(9, 5, 3).Z) + score * 65
+    end)
+    right = (right * 234 + sample * 42 + 60876) % 65519
+    left = ((left + right) * 157 + sample * 71 + 4) % 65521
+
+    sample = measure(function()
+        local score = nativeScore(UDim.new)
+        local value = UDim.new(1 / 4, 5)
+        return (value.Scale * 4 + value.Offset) + score * 36
+    end)
+    left = (left * 36 + sample * sample + sample * 33 + 12758) % 65521
+    right = (right * 223 + sample + left * 3 + 5) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(Instance.new) + nativeScore(game:GetService("CollectionService").GetTags)
+        return (countFolderTags()) + score * 18
+    end)
+    right = (right * 128 + sample * 77 + 8667) % 65519
+    left = ((left + right) * 204 + sample * 62 + 6) % 65521
+    return (left + right * 17) % 65520 + 1
+end
+
+local function fingerprint4()
+    local nativeScore = beginRobloxChecks()
+    local left, right = 32556, 59889
+    local sample
+
+    sample = measure(function()
+        local score = nativeScore(Rect.new)
+        local value = Rect.new(8, 9, 17, 17)
+        return (value.Max.X - value.Min.X) + score * 47
+    end)
+    right = (right * 106 + sample * 81 + 19896) % 65519
+    left = ((left + right) * 119 + sample * 43 + 1) % 65521
+
+    sample = measure(function()
+        local score = nativeScore(game.GetService) + nativeScore(game.IsA)
+        return (game:GetService("ReplicatedFirst"):IsA("ReplicatedFirst") and 1 or 0) + score * 94
+    end)
+    right = (right * 116 + sample * 6 + 35126) % 65519
+    left = ((left + right) * 92 + sample * 30 + 2) % 65521
+
+    sample = measure(function()
+        local score = nativeScore(Vector3int16.new)
+        return (Vector3int16.new(8, 9, 9).Z) + score * 82
+    end)
+    left = (left * 223 + sample * sample + sample * 82 + 48530) % 65521
+    right = (right * 42 + sample + left * 3 + 3) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(PhysicalProperties.new)
+        local value = PhysicalProperties.new(8, .5, .5, 1, 1)
+        return (value.Density + value.FrictionWeight) + score * 28
+    end)
+    left = (left * 170 + sample * sample + sample * 75 + 345) % 65521
+    right = (right * 135 + sample + left * 3 + 4) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(Region3int16.new) + nativeScore(Vector3int16.new)
+        local value = Region3int16.new(Vector3int16.new(8, 9, 9), Vector3int16.new(16, 17, 17))
+        return (value.Max.X - value.Min.X) + score * 40
+    end)
+    left = (left * 173 + sample * sample + sample * 93 + 29641) % 65521
+    right = (right * 47 + sample + left * 3 + 5) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(Faces.new)
+        local value = Faces.new(Enum.NormalId.Top, Enum.NormalId.Back)
+        return ((value.Top and 1 or 0) + (value.Bottom and 2 or 0) + (value.Back and 4 or 0)) + score * 48
+    end)
+    right = (right * 171 + sample * 121 + 3665) % 65519
+    left = ((left + right) * 205 + sample * 75 + 6) % 65521
+
+    sample = measure(function()
+        local score = nativeScore(NumberSequence.new)
+        local value = NumberSequence.new(8)
+        return (value.Keypoints[1].Value + value.Keypoints[2].Time) + score * 54
+    end)
+    left = (left * 231 + sample * sample + sample * 62 + 27236) % 65521
+    right = (right * 25 + sample + left * 3 + 7) % 65519
+
+    sample = measure(function()
+        local score = nativeScore(game:GetService("HttpService").JSONDecode)
+        return (game:GetService("HttpService"):JSONDecode("[8, 9]")[2]) + score * 29
+    end)
+    left = (left * 50 + sample * 72 + right + 12505) % 65521
+    right = (right * 173 + left + sample * 55 + 8) % 65519
+    return (left + right * 17) % 65520 + 1
+end
+
+checkRuntime()
+local fingerprints = { fingerprint1(), fingerprint2(), fingerprint3(), fingerprint4() }
+
+local function gateFailure()
+    error("runtime error-1206", 0)
+end
+
+local function instructionSites(opcodes, edges)
+    local modulus = 65521
+    local seed = (57 * 173 + 114 * 317 + 81 * 419 + 28 * 619 + 72 * 911) % modulus
+    local weight = {}
+    for index = 1, 20 do
+        seed = (seed * 25173 + 13849 + index * 977) % modulus
+        weight[index] = seed + 1
+    end
+
+    local outgoing, incoming, count = {}, {}, {}
+    for site, opcode in ipairs(opcodes) do
+        local targets = edges[site] or {}
+        local hash = (site * weight[1] + opcode * weight[2] + #targets * weight[3]) % modulus
+        for slot, target in ipairs(targets) do
+            if not opcodes[target] then
+                error("runtime error-1102", 0)
+            end
+            hash = (hash * weight[4] + target * weight[5] + opcodes[target] * weight[6] + slot * weight[7]) % modulus
+        end
+        outgoing[site] = hash
+    end
+    for site, targets in pairs(edges) do
+        if not outgoing[site] then
+            error("runtime error-1102", 0)
+        end
+        for slot, target in ipairs(targets) do
+            local term = outgoing[site] * weight[8] + site * weight[9] + slot * weight[10] + #targets * weight[11]
+            incoming[target] = ((incoming[target] or 0) + term) % modulus
+            count[target] = (count[target] or 0) + 1
+        end
+    end
+
+    local combined, protected = {}, {}
+    for site, opcode in ipairs(opcodes) do
+        combined[site] = (outgoing[site] * weight[12] + (incoming[site] or 0) * weight[13]
+            + (count[site] or 0) * weight[14] + opcode * weight[15]) % modulus
+        if opcode == 57 or opcode == 114 or opcode == 81 or opcode == 72 then
+            protected[site] = (site * weight[16] + opcode * weight[17] + combined[site] * weight[18]) % modulus
+        end
+    end
+
+    local sums, squares, visits = {}, {}, {}
+    for site, targets in pairs(edges) do
+        for slot, target in ipairs(targets) do
+            if protected[target] then
+                local term = (combined[site] * weight[19] + outgoing[site] * weight[20]
+                    + slot * weight[7] + #targets * weight[11]) % modulus
+                sums[target] = ((sums[target] or 0) + term) % modulus
+                squares[target] = ((squares[target] or 0) + term * term) % modulus
+                visits[target] = (visits[target] or 0) + 1
+            end
+        end
+    end
+    for site, base in pairs(protected) do
+        local sum = sums[site] or 0
+        protected[site] = (base + sum * weight[3] + (squares[site] or 0) * weight[6]
+            + (visits[site] or 0) * weight[10] + sum * sum) % modulus
+    end
+    return protected
+end
+
+local function resolvePrototype(site, siteHash, operands, prototypes)
+    local salt = operands[2]
+    if not salt then
+        gateFailure()
+    end
+    local seed = (site * 173 + (siteHash or 0) * 43 + salt) % 65521
+    local key = {}
+    for lane = 1, 4 do
+        seed = (seed * 376 + lane * 130 + salt) % 65521
+        key[lane] = seed
+    end
+    local prototype = prototypes[operands[1] - key[1] * 65521 - key[2]]
+    if not prototype or not prototype._i1 then
+        gateFailure()
+    end
+    for lane = 1, 4 do
+        key[lane] = (key[lane] + operands[lane + 2]) % 65521
+    end
+    return prototype, key
+end
+
+local function readGate(prototype, key, deserialize)
+    local gate = prototype._i1
+    if type(gate) ~= "table" or type(gate[1]) ~= "string" then
+        gateFailure()
+    end
+    local ok, metadata = pcall(function()
+        local bytes, state = {}, {}
+        for lane = 1, 4 do
+            state[lane] = (key[lane] + gate[3] * (164 + lane)) % 65521
+        end
+        for index = 1, #gate[1] do
+            local lane = index % 4 + 1
+            local word = (state[lane] + state[lane % 4 + 1] * 11) % 65521
+            word = (word * 211 + 103 + index * 8) % 65521
+            state[lane] = word
+            local mask = (word + math.floor(word / 16) * 8 + 103) % 256
+            local value = (string.byte(gate[1], index) - mask) * 19 % 256
+            bytes[index] = string.char(math.floor(value / 16) + value % 16 * 16)
+        end
+        return deserialize(table.concat(bytes))
+    end)
+    if not ok or type(metadata) ~= "table" or #metadata ~= 4
+        or type(metadata[1]) ~= "table" or type(metadata[2]) ~= "table"
+        or type(metadata[3]) ~= "table" or (metadata[4] ~= 0 and metadata[4] ~= 1) then
+        gateFailure()
+    end
+    return metadata
+end
+
+local function openPrototype(prototype, key, frame, owner, site, bindings)
+    if not owner or frame.x[4] ~= owner then
+        gateFailure()
+    end
+    local previous = bindings.keys[prototype]
+    if previous then
+        for lane = 1, 4 do
+            if key[lane] ~= previous[lane] then
+                gateFailure()
+            end
+        end
+        return
+    end
+    local metadata = readGate(prototype, key, bindings.deserialize)
+    for _, slot in ipairs(metadata[1]) do
+        if type(slot) ~= "number" or slot < 1 or slot % 1 ~= 0 or type(frame.a[slot]) ~= "table" then
+            gateFailure()
+        end
+    end
+    prototype.G, prototype.c, prototype.F = metadata[2], metadata[3], metadata[4]
+    if prototype._i5 then
+        local extension = bindings.fetch(prototype, key, frame, owner, site, metadata[1])
+        if type(extension) ~= "table" or extension.i or extension._i1 or extension._i3 then
+            gateFailure()
+        end
+        for name, value in pairs(extension) do
+            prototype[name] = value
+        end
+        bindings.compile(prototype)
+        prototype._i5, prototype._i6 = nil, nil
+        bindings.ticketResolved()
+    end
+    prototype.i = metadata[1]
+    bindings.keys[prototype] = { key[1], key[2], key[3], key[4] }
+    bindings.releaseIfFinished()
+end
+
+local function ticketGuard(closureContexts, registeredClosures, stackContexts)
+    local records = setmetatable({}, { __mode = "k" })
+    local mainThread = {}
+    local function issue(callback, prototype, key, frame, owner, site, argument, slots)
+        if type(frame) ~= "table" or type(frame.x) ~= "table" or not owner
+            or frame.x[4] ~= owner or not frame.Q or type(frame.a) ~= "table" then
+            gateFailure()
+        end
+        local cells = {}
+        for _, slot in ipairs(slots) do
+            local cell = frame.a[slot]
+            if type(cell) ~= "table" then
+                gateFailure()
+            end
+            cells[slot] = cell
+        end
+        local token = {}
+        local record = {
+            frame = frame, context = frame.x, owner = owner, prototype = prototype,
+            gate = prototype._i1, ticket = prototype._i5, key = key, site = site,
+            thread = coroutine.running() or mainThread, captures = frame.a, cells = cells,
+        }
+        records[token] = record
+        local ok, result = pcall(callback, record.ticket, key, argument, token)
+        records[token] = nil
+        if not ok then
+            error(result, 0)
+        end
+        if not record.used then
+            gateFailure()
+        end
+        return result
+    end
+    local function consume(token, ticket, key)
+        local record = type(token) == "table" and records[token]
+        if not record or record.used or record.ticket ~= ticket or record.key ~= key
+            or record.thread ~= (coroutine.running() or mainThread) then
+            gateFailure()
+        end
+        local frame, context, prototype = record.frame, record.context, record.prototype
+        if frame.x ~= context or not frame.Q or context[4] ~= record.owner or frame.a ~= record.captures
+            or closureContexts[context.B] ~= context or not registeredClosures[context.B]
+            or prototype._i5 ~= ticket or prototype._i1 ~= record.gate then
+            gateFailure()
+        end
+        for slot, cell in pairs(record.cells) do
+            if frame.a[slot] ~= cell then
+                gateFailure()
+            end
+        end
+        local info, getInfo = debug and debug.info, debug and debug.getinfo
+        if info or getInfo then
+            local found = false
+            for depth = 2, 1000 do
+                local fn
+                if info then
+                    fn = info(depth, "f")
+                else
+                    local details = getInfo(depth, "f")
+                    fn = details and details.func
+                end
+                if not fn then break end
+                if stackContexts[fn] == context then
+                    found = true
+                    break
+                end
+            end
+            if not found then gateFailure() end
+        end
+        record.used = true
+        return prototype._i1[3]
+    end
+    return issue, consume
+end
+
+local function validateConstantDescriptor(fields, site)
+    if #fields ~= 5 or fields[5] ~= 0
+        or fields[4] ~= (fields[3] + fields[2] * 17 + fields[1] * 31 + site) % 16381 then
+        error("runtime error-1301", 0)
+    end
+    return fields[1], fields[2], fields[3]
+end
+
+local innerProbes = {
+    vectorIntZ = function()
+        return Vector3int16.new(9, 2, 7).Z
+    end,
+    unixEpochYear = function()
+        return DateTime.fromUnixTimestamp(0):ToUniversalTime().Year
+    end,
+    colorSequenceRed = function()
+        local sequence = ColorSequence.new(Color3.new(0.5, 0, 0))
+        return sequence.Keypoints[1].Value.R * 4
+    end,
+    numberSequenceEndpoints = function()
+        local sequence = NumberSequence.new(9)
+        return sequence.Keypoints[1].Value + sequence.Keypoints[2].Time
+    end,
+    linearTweenMidpoint = function()
+        local tween = game:GetService("TweenService")
+        return tween:GetValue(0.5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut) * 2
+    end,
+    dimensionComponents = function()
+        local value = UDim2.new(3, 6, 5, 6)
+        return value.X.Offset + value.Y.Scale
+    end,
+    replicatedStorageClass = function()
+        return game:GetService("ReplicatedStorage"):IsA("ReplicatedStorage") and 1 or 0
+    end,
+    jsonArrayElement = function()
+        return game:GetService("HttpService"):JSONDecode("[4,9]")[2]
+    end,
+    plasticMaterialValue = function()
+        return Enum.Material.Plastic.Value
+    end,
+    replicatedFirstClass = function()
+        return game:GetService("ReplicatedFirst"):IsA("ReplicatedFirst") and 1 or 0
+    end,
+    waypointPositionAndLabel = function()
+        local waypoint = PathWaypoint.new(Vector3.new(4, 9, 6), Enum.PathWaypointAction.Walk, "q")
+        return waypoint.Position.Y + #waypoint.Label
+    end,
+    dimensionFromOffset = function()
+        return UDim2.fromOffset(3, 6).Y.Offset
+    end,
+    rayComponents = function()
+        local ray = Ray.new(Vector3.new(4, 9, 6), Vector3.new(3, 9, 3))
+        return ray.Origin.Y + ray.Direction.Z
+    end,
+    composedFrameX = function()
+        return (CFrame.new(4, 9, 6) * CFrame.new(3, 9, 3)).Position.X
+    end,
+}
+
+return {
+    innerProbes = innerProbes,
+    fingerprints = fingerprints,
+    instructionSites = instructionSites,
+    resolvePrototype = resolvePrototype,
+    readGate = readGate,
+    openPrototype = openPrototype,
+    ticketGuard = ticketGuard,
+    validateConstantDescriptor = validateConstantDescriptor,
+}

@@ -88,6 +88,41 @@ than silently deleted.
 `obfuscator_signature_scan.py` and `hi.lua` remain minified/compressed by
 nature; they are generator output, not hand-maintained code.
 
+## 3a. Second import round
+
+A later drop added 43 files. Nineteen were re-downloads of files already here and
+were removed; the remaining 24 are genuinely new and kept.
+
+### Re-downloads removed (19)
+
+Byte-identical to an existing file: `25ms_antitamper-2(1).lua`,
+`Mercury 4.4 AT.lua` (= `anti tamper.txt`), `Wyn_anti_tamper.txt`,
+`antilua_antitamper-v14.0(1).lua`, `centurion_antitamper-26.2(1).lua`,
+`flowvm_antitamper-v14.0(1).lua`, `goofyscator_antitamper-v14(1).lua`,
+`lhex_antitamper(1).lua`, `luaq_anti_tamper.txt`, `mercury_antitamper-v4.3.lua.txt`,
+`polsec_antitamper(1).lua`, `snowveil_antitamper-v4(1).lua`,
+`soteria_anti_tamper.lua_1.txt`, `soteria_anti_tamper.lua_1_1.txt`,
+`voltfuscator_antitamper-8.1(1).lua`, `wrdantitamper(1).lua`,
+`wynfuscate_antitamper-v5(1).lua`, `HoneyLUA_v1.103_antitamper.lua`,
+`luraph14.7antitamper.txt`.
+
+Note the trailing `(1)` convention: the downloader appends it rather than
+overwriting, so these pile up as apparent new files.
+
+### New files fixed
+
+- `antitamper.lua_3_1_2.txt` — the first line was a deobfuscator banner
+  ("This file is was deobfuscated by Montaser") sitting outside a comment. It
+  now has `-- ` prefixed and parses.
+
+### New files that cannot parse, and why
+
+| File | Reason |
+| --- | --- |
+| `message5.txt` | Uses `goto`/`::label::` (16 occurrences), which **do not exist in Luau** — verified with a three-line test script. Its eight sibling `messageN.txt` files contain no `goto` and all parse, so this one was deobfuscated against the wrong target. |
+| `luavex_DTC.txt` | Mixes Luau bitwise operators (`&`, `<<`, `>>`, `|`) with the Lua 5.1 `~` operator inside a single expression on line 22 — no single parser accepts the file. |
+| `mercury_antitamper.lua.txt` | A deobfuscated fragment: `entry(...)` calls `main(...)` where `main` is a parameter, which Luau rejects as using `...` outside a vararg function. The script is cut off mid-file. |
+
 ## 4. The merged suite
 
 `dtc_merged.lua` is the single consolidated script. See `dtc_merged.md` for the

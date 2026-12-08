@@ -5,7 +5,7 @@ to catch an executor or an obfuscator lying about the environment — alongside
 deobfuscated anti-tamper dumps from a number of commercial obfuscators.
 
 Start with **[`dtc_merged.lua`](dtc_merged.lua)**: one consolidated suite of
-**215 checks in 21 groups**, assembled and deduplicated from the probes in this
+**227 checks in 22 groups**, assembled and deduplicated from the probes in this
 repository.
 
 ```lua

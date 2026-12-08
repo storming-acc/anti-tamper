@@ -3,7 +3,7 @@
 A single merged DTC (Detect The Cheat) environment suite built from this repo's
 individual DTC probes **and** the readable anti-tamper dumps.
 
-- **Script:** [`dtc_merged.lua`](dtc_merged.lua) - 215 checks, 21 groups
+- **Script:** [`dtc_merged.lua`](dtc_merged.lua) - 227 checks, 22 groups
 - **Output:** prints `pass` when nothing failed, `dtc` when at least one check failed
 - **Set `VERBOSE = true`** at the top of the file to print every individual check
 - **No dependencies:** pure Luau/Lua, no `require`, no network, no file I/O
@@ -27,8 +27,8 @@ dumps contain that can be restated as a host-independent predicate.
 
 ## What went in
 
-- **215 checks** in **21 groups**, in one file: `dtc_merged.lua`
-- **119 distinct source files** are cited, each verified to exist on disk.
+- **227 checks** in **22 groups**, in one file: `dtc_merged.lua`
+- **123 distinct source files** are cited, each verified to exist on disk.
 - Provenance is machine-readable: every `reg(...)` ends with a real list of the files it came from.
 - Checks whose host lacks the needed API return `SKIP` and say which global was missing, never a false `dtc`.
 
@@ -47,6 +47,7 @@ dumps contain that can be restated as a host-independent predicate.
 | `dump-av` | 6 | `shit374.lua`, `shit383.lua`: environment separation, native sources, rawget error shape, host classes |
 | `gui` | 6 | GuiObject/UDim2/Path2D behaviour, CoreGui access, particle cloning |
 | `buffer` | 5 | integer bounds, float round-trip, string views, bit access, copy/fill |
+| `guard` | 12 | primitive replacement, `debug.gethook` state, terminus rolling-hash law and salt decode, `UDim` offset composition, compiled line numbers, environment `__index`, hex literal folding, executor query, `TextService.GetTextSize`, material override round-trip |
 | `cclosure` | 5 | function tostring shape, closure arity naming, metatable accessor agreement, weak-table closures, service allowlist |
 | `async` | 4 | the four conditional probes that need a scheduler |
 | `compiler` | 4 | loadstring/setfenv boundaries, locked metatables, closure introspection |
@@ -55,7 +56,7 @@ dumps contain that can be restated as a host-independent predicate.
 | `instance-path` | 3 | `GetFullName` composition with dots/spaces, workspace identity, parenting round-trip |
 | `lighting` | 3 | Lighting surface and clone canaries |
 | `dump-profile` | 2 | Wraith profile header; Mercury tween easing samples |
-| **total** | **215** | |
+| **total** | **227** | |
 
 ### The dumps that are now merged
 
@@ -137,7 +138,7 @@ Built against Luau **0.749** (official release source, compiled locally):
 
 ```
 $ /tmp/parsecheck dtc_merged.lua
-OK dtc_merged.lua (159748 bytes)
+OK dtc_merged.lua (169002 bytes)
 $ /tmp/luarun dtc_merged.lua   # harness runs end-to-end; prints pass/dtc
 ```
 
@@ -150,10 +151,10 @@ failed and `dtc` when at least one check failed.
 On a bare Luau VM (no Roblox platform at all) the run reports **0 failures**:
 
 ```
-Total:   215
-Passed:  58
+Total:   227
+Passed:  64
 Failed:  0
-Skipped: 157
+Skipped: 163
 Host:    bare VM -- no Roblox platform
 Absent:  Instance, Enum, game, workspace, Vector2, Vector3, CFrame, UDim2 (+20 more)
 pass

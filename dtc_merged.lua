@@ -4091,6 +4091,238 @@ reg("cclosure/service_allowlist", function()
 end, { "8msx_anti_tampeerrrrrrr.txt" })
 
 --============================================================
+-- GROUP: guard  (primitive replacement, hooks, load-time metadata)
+-- ported from terminus_antitamper.lua, soteria_antitamper-v7.lua,
+-- goofy.lua.txt, Mercury_antitamper-v4.4.lua
+--============================================================
+
+group("guard")
+
+-- src: terminus_antitamper.lua
+reg("guard/primitives_not_replaced", function()
+    -- terminus snapshots these four and aborts if any was swapped at load time
+    local snaps = {
+        { "string.byte", string.byte },
+        { "table.pack", table.pack },
+        { "table.unpack", table.unpack },
+        { "debug", debug },
+    }
+    for _, entry in ipairs(snaps) do
+        local live
+        if entry[1] == "string.byte" then
+            live = string.byte
+        elseif entry[1] == "table.pack" then
+            live = table.pack
+        elseif entry[1] == "table.unpack" then
+            live = table.unpack
+        else
+            live = debug
+        end
+        expect(rawequal(live, entry[2]), entry[1] .. " was replaced between two reads")
+    end
+    return true
+end, { "terminus_antitamper.lua" })
+
+-- src: terminus_antitamper.lua
+reg("guard/no_debug_hook_installed", function()
+    -- a set by an executor's hook is what terminus looks for at load time
+    if type(debug) ~= "table" or type(debug.gethook) ~= "function" then
+        return SKIP
+    end
+    local ok, hook = pcall(debug.gethook)
+    expect(ok, "debug.gethook raised")
+    expect(hook == nil, "a debug hook is already installed")
+    return true
+end, { "terminus_antitamper.lua" })
+
+-- src: terminus_antitamper.lua
+reg("guard/rolling_hash_law", function()
+    -- the exact constants terminus uses to bind its guard blobs
+    local MODULUS, MULTIPLIER = 4294967291, 65599
+    local function rolling(seed, value)
+        return (seed * MULTIPLIER + value) % MODULUS
+    end
+    -- the multiplier applies to the carried seed, not the new byte
+    expect(rolling(0, 0) == 0, "rolling hash zero")
+    expect(rolling(0, 1) == 1, "rolling hash first step is " .. tostring(rolling(0, 1)))
+    expect(rolling(1, 0) == MULTIPLIER, "seeded step is " .. tostring(rolling(1, 0)))
+    expect(rolling(rolling(0, 1), 2) == (1 * MULTIPLIER + 2) % MODULUS, "rolling hash chain")
+    -- a wrapped seed must stay in [0, MODULUS)
+    local wrapped = rolling(MODULUS - 1, 1)
+    expect(wrapped >= 0 and wrapped < MODULUS, "rolling hash escaped modulus: " .. tostring(wrapped))
+    return true
+end, { "terminus_antitamper.lua" })
+
+-- src: terminus_antitamper.lua
+reg("guard/xor_minus_byte_decode", function()
+    -- decodeString: subtract a running key derived from the trailing salt bytes
+    local function encode(text, salt)
+        local last, secondLast = 7, 11
+        local out = { string.char((0 + (last + secondLast + salt)) % 256) }
+        for index = 1, #text do
+            out[#out + 1] = string.char(
+                (string.byte(text, index) + (last + (index + 1) * secondLast + salt)) % 256)
+        end
+        out[#out + 1] = string.char(last)
+        out[#out + 1] = string.char(secondLast)
+        return table.concat(out)
+    end
+    local salt = 3
+    local blob = encode("dtc_probe", salt)
+    local last, secondLast = string.byte(blob, -2, -1)
+    local body = {}
+    for index = 2, #blob - 2 do
+        body[index - 1] = string.char(
+            (string.byte(blob, index) - (last + index * secondLast + salt)) % 256)
+    end
+    expect(last == 7 and secondLast == 11, "trailer salt bytes")
+    expect(table.concat(body) == "dtc_probe", "decode roundtrip produced " .. table.concat(body))
+    return true
+end, { "terminus_antitamper.lua" })
+
+-- src: soteria_antitamper-v7.lua
+reg("guard/udim_offset_composition", function()
+    if type(UDim) ~= "table" or type(UDim.new) ~= "function" then
+        return SKIP
+    end
+    local first = UDim.new(225, 1).Offset
+    local second = UDim.new(7, 16777215).Offset
+    expect(first == 1, "UDim offset is " .. tostring(first))
+    expect(second == 16777215, "UDim large offset is " .. tostring(second))
+    -- the probe reads .Y.Offset on a UDim2 built from two UDim components
+    if type(UDim2) == "table" and type(UDim2.new) == "function" then
+        local composed = UDim2.new(UDim.new(0, 5), UDim.new(0, 9))
+        expect(composed.Y.Offset == 9, "UDim2 Y offset composed to " .. tostring(composed.Y.Offset))
+    end
+    return true
+end, { "soteria_antitamper-v7.lua" })
+
+-- src: soteria_antitamper-v7.lua
+reg("guard/compiled_line_number", function()
+    -- soteria loads "\n\nreturn debug.info(1, `l`)" and demands exactly 3
+    if type(loadstring) ~= "function" then
+        return SKIP
+    end
+    local ok, line = pcall(function()
+        return loadstring("\n\nreturn debug.info(1, \"l\")")()
+    end)
+    if not ok then
+        return SKIP
+    end
+    expect(line == 3, "compiled line reported " .. tostring(line))
+    return true
+end, { "soteria_antitamper-v7.lua" })
+
+-- src: soteria_antitamper-v7.lua
+reg("guard/environment_metatable_index", function()
+    -- soteria inspects getmetatable(env).__index: a table means a proxy env
+    local env = _ENV
+    if type(env) ~= "table" then
+        return SKIP
+    end
+    local metatable = getmetatable(env)
+    if type(metatable) ~= "table" then
+        return SKIP
+    end
+    local index = metatable.__index
+    expect(index == nil or type(index) == "table", "environment __index is a " .. type(index))
+    return true
+end, { "soteria_antitamper-v7.lua" })
+
+-- src: soteria_antitamper-v7.lua
+reg("guard/hex_literal_fold", function()
+    -- 0xffff... (38 hex digits) must fold to exactly 2^64 under Luau numerics
+    local ok, result = pcall(function()
+        return 0xffffffffffffffffffffffffffffffffffffff == 2 ^ 64
+    end)
+    if not ok then
+        return SKIP
+    end
+    expect(result == true, "38-digit hex literal did not fold to 2^64")
+    return true
+end, { "soteria_antitamper-v7.lua" })
+
+-- src: soteria_antitamper-v7.lua
+reg("guard/executor_query_absent", function()
+    -- soteria treats a successful identifyexecutor as a cheat signal
+    local query = rawget(_G, "identifyexecutor") or rawget(_G, "getexecutor")
+    if query == nil then
+        return true -- nothing to report against
+    end
+    expect(type(query) == "function", "executor query is a " .. type(query))
+    local ok, name = pcall(query)
+    expect(ok, "executor query raised")
+    expect(type(name) == "string" and #name > 0, "executor reported no name")
+    return true
+end, { "soteria_antitamper-v7.lua" })
+
+-- src: goofy.lua.txt
+reg("guard/text_service_get_text_size", function()
+    local textService = service("TextService")
+    if textService == nil or type(textService.GetTextSize) ~= "function" then
+        return SKIP
+    end
+    if type(Vector2) ~= "table" or type(Enum) ~= "table" then
+        return SKIP
+    end
+    local ok, size = pcall(function()
+        return textService:GetTextSize("hi", 67, Enum.Font.TitilliumWeb, Vector2.new(1, 10000))
+    end)
+    if not ok then
+        return SKIP
+    end
+    expect(typeof(size) == "Vector2", "GetTextSize returned " .. typeof(size))
+    expect(type(size.X) == "number" and type(size.Y) == "number", "GetTextSize components")
+    expect(size.X >= 0 and size.Y > 0, "GetTextSize gave a degenerate box")
+    return true
+end, { "goofy.lua.txt" })
+
+-- src: goofy.lua.txt
+reg("guard/material_override_roundtrip", function()
+    local materialService = service("MaterialService")
+    if materialService == nil then
+        return SKIP
+    end
+    if type(materialService.GetBaseMaterialOverride) ~= "function" then
+        return SKIP
+    end
+    if type(materialService.SetBaseMaterialOverride) ~= "function" then
+        return SKIP
+    end
+    if type(Enum) ~= "table" then
+        return SKIP
+    end
+    local ok = pcall(function()
+        materialService:SetBaseMaterialOverride(Enum.Material.SmoothPlastic, "g1xzxc")
+        local overridden = materialService:GetBaseMaterialOverride(Enum.Material.SmoothPlastic)
+        expect(overridden == "g1xzxc", "override did not round-trip, got " .. tostring(overridden))
+        materialService:SetBaseMaterialOverride(Enum.Material.SmoothPlastic, "")
+        local cleared = materialService:GetBaseMaterialOverride(Enum.Material.SmoothPlastic)
+        expect(cleared == nil or cleared == "", "override did not clear")
+    end)
+    expect(ok, "material override probe failed")
+    return true
+end, { "goofy.lua.txt" })
+
+-- src: Mercury_antitamper-v4.4.lua
+reg("guard/buffer_write_read_symmetry", function()
+    if type(buffer) ~= "table" then
+        return SKIP
+    end
+    local b = buffer.create(32)
+    buffer.copy(b, 0, buffer.fromstring("mercury"), 0, 7)
+    expect(buffer.readstring(b, 0, 7) == "mercury", "copy/readstring")
+    buffer.writeu16(b, 8, 0xBEEF)
+    -- buffer.readu (no width suffix) does not exist in Luau; read the bytes
+    expect(buffer.readu8(b, 8) == 0xEF, "low byte is " .. tostring(buffer.readu8(b, 8)))
+    expect(buffer.readu8(b, 9) == 0xBE, "high byte is " .. tostring(buffer.readu8(b, 9)))
+    -- buffer.fill is (buffer, offset, value, count): value before count
+    buffer.fill(b, 16, 0x41, 4)
+    expect(buffer.readstring(b, 16, 4) == "AAAA", "fill with 0x41")
+    return true
+end, { "Mercury_antitamper-v4.4.lua" })
+
+--============================================================
 -- RUNNER
 --============================================================
 

@@ -1,0 +1,316 @@
+-- deobfuscated by 2hbj
+-- time taken: 14h 39s
+-- tools used: AI renamer
+-- method: static deobfuscation + devirtualization
+-- obfuscator: Mercury v4.2 | getmercury.it
+local sub = string.sub
+local bxor = bit32.bxor
+local bor = bit32.bor
+local rawequal = rawequal
+local isfrozen = table.isfrozen
+local getmetatable = getmetatable
+local rawget = rawget
+local type = type
+local freeze = table.freeze
+local concat = table.concat
+local create = table.create
+
+local y, r, s, v, m, eo, la, o, j, q, k
+local t, i, ou, jq, sq, dg, es, qk, ig, zm, zy, uc, mu, ac, cc, as, dq, hu, ye, cm, bu, gv, dx, jt, gj, dm, dc, of, qr, bc, wg, ix, z, n, d, qg, vu, fb, im, ko, ft, gx, wx, om, va, ki, da, me, xg, iy, ls, cg, zs, ai, ps, h, a, b, w, g, x, ef, ii, nu, ay, et, oo, er, e, u
+
+local function check(c, k, r)
+	local blob = r[0x52]
+	local tu = c[0x60]
+	t = create(eo)
+	r[0x34] = c[0x98]
+	local buf, writeu8, readstring = buffer.create(1), buffer.writeu8, buffer.readstring
+	for l = eo - 1, 0, -1 do
+		writeu8(buf, 0, l)
+		t[((bxor((l * 0xd3) + 0x58, 0x3a) % 0x100) + 1)] = readstring(buf, 0, 1)
+	end
+	y, m = tu(k, r[0x42](sub(blob, 0xf075, 0xf076), 0x33b78))
+	if not isfrozen(c) then
+		freeze(c)
+	end
+	r[4] = isfrozen
+	if (not isfrozen(c)) or (getmetatable(c) ~= nil) then
+		return false
+	end
+	i = 0x20
+	ou = {}
+	r[12] = tu
+	z, n, d = nil, 0x167c300, 0x6b780ea
+	r[15] = rawequal
+	r[0x47] = c[0x8f]
+	qg = c[0x45]
+	r[9] = c[0x5e]
+	vu = getmetatable(qg)
+	jq, o = {}, {}
+	r[0x16] = c[0x1e]
+	jq[2] = bor
+	sq = sub(blob, 0x2d53, 0x2d5a)
+	jq[1] = c[14]
+	r[14] = create
+	j = sub(blob, 0x4b3, 0x4d9)
+	jq[4] = c[12]
+	sq = sq .. sub(blob, 0xf1b6, 0xf1e0)
+	r[0x10] = tu
+	jq[0x12] = c[0x1a]
+	j = j .. sub(blob, 0x5670, 0x5687)
+	jq[0x17] = c[0x5d]
+	r[6] = tu
+	j = j .. sub(blob, 0x2b8c, 0x2b92)
+	jq[0x15] = c[0x9b]
+	j = j .. sub(blob, 0x25d8e, 0x25d98)
+	r[3] = c[4]
+	jq[0x14] = c[0x88]
+	j = j .. sub(blob, 0x38de, 0x3982)
+	jq[0x13] = c[0x29]
+	r[8] = rawequal
+	j = j .. sub(blob, 0xf04a, 0xf06d)
+	jq[0x1b] = c[0x2a]
+	j = j .. sub(blob, 0x19f31, 0x19f4d)
+	jq[0x1c] = create
+	r[11] = c[0x1c]
+	j = j .. sub(blob, 0xdd89, 0xdd8f)
+	jq[0x19] = c[0x1e]
+	j = j .. sub(blob, 0xddfe, 0xde5e)
+	r[13] = c[0x76]
+	jq[3] = c[0x8c]
+	j = j .. sub(blob, 0xf07e, 0xf0e2)
+	jq[0x1f] = c[0x6b]
+	r[0x4b] = c[0x17]
+	dg, es, qk = #sq, {}, {}
+	jq[0x20] = c[0x84]
+	for l = dg, 1, -1 do
+		es[sub(sq, l, l)] = l - 1
+	end
+	r[0x11] = isfrozen
+	jq[14] = c[0x4a]
+	for l = 1, #j do
+		local mm = ((es[sub(j, l, l)] - (l * 0x10)) - 0x18) % dg
+		qk[l] = sub(sq, mm + 1, mm + 1)
+	end
+	jq[11] = c[0x58]
+	r[0x6a] = c[13]
+	ig = concat(qk)
+	jq[7] = c[0x50]
+	sq, j, es, qk = nil, nil, nil, nil
+	r[0x12] = rawequal
+	jq[6] = c[0x39]
+	o[0x1c] = 1
+	o[7] = 1
+	r[0x13] = sub
+	o[4] = 1
+	o[11] = 1
+	o[0x12] = 1
+	r[0x49] = c[0x5c]
+	o[0x14] = 1
+	o[6] = 1
+	o[0x13] = 1
+	r[15] = bor
+	o[0x17] = 1
+	o[0x15] = 1
+	o[0x1f] = 1
+	r[5] = bxor
+	o[0x1b] = 1
+	o[0x19] = 1
+	o[0x20] = 1
+	r[0x17] = c[0x3d]
+	o[9] = 2
+	o[14] = 1
+	o[2] = 1
+	r[0x47] = c[0x8f]
+	o[1] = 1
+	o[3] = 1
+	if not isfrozen(r) then
+		freeze(r)
+	end
+	zm, zy, uc, mu = sub(ig, #ig, #ig), 1, 2, 0x200
+	as = {}
+	for l = 1, #ig do
+		if sub(ig, l, l) == zm then
+			as[(#as) + 1] = sub(ig, zy, l - 1)
+			zy = l + 1
+		end
+	end
+	ig, zm, zy = nil, nil, nil
+	ac = i + i
+	cc = {}
+	for l = 1, ac do
+		cc[l] = as[l]
+	end
+	freeze(cc)
+	dq, hu = as[ac + 1], as[ac + 2]
+	ye, cm, bu = as[ac + 5], as[ac + 6], as[ac + 7]
+	gv = qg and qg[as[ac + 3]]
+	dx = ((gv and (type(gv) == hu)) and rawget(gv, as[ac + 4])) or nil
+	if (not dx) or (type(dx) ~= bu) then
+		n = n + uc
+	end
+	jt = as[ac + 8]
+	gj = rawequal(vu, jt)
+	dm, dc = as[ac + 9], as[ac + 10]
+	of, qr = (qg and qg[dm]) or nil, (qg and qg[dc]) or nil
+	as = nil
+	bc, wg = qg, nil
+	if (vu ~= nil) and (not gj) then
+		local mv = vu
+		for u = 1, 2 do
+			if type(mv) ~= hu then
+				break
+			end
+			local l = rawget(mv, dq)
+			if (l == nil) or (type(l) ~= hu) then
+				bc = nil
+				break
+			end
+			if u == 1 then
+				wg = l
+			end
+			bc = l
+			mv = getmetatable(bc)
+		end
+		if (bc == nil) or (type(bc) ~= hu) then
+			d = d + mu
+		end
+	end
+	if ((not gj) and ((bc == nil) or ((not rawequal(getmetatable(bc), nil)) and (not rawequal(getmetatable(bc), jt))))) then
+		n = n + uc
+	end
+	ix = function(yy)
+		local xx = yy + yy
+		local jj, ccx = cc[xx - 1], cc[xx]
+		local uu = (((#jj) == 0) and qg) or (qg and qg[jj])
+		return uu, (((#jj) == 0) and (((vu == nil) and rawget(qg, ccx)) or qg[ccx])) or ((((uu ~= nil) and (type(uu) == hu)) and rawget(uu, ccx)) or nil), jj, ccx
+	end
+	for u = 1, i do
+		local b, l, m, x = ix(u)
+		ou[u] = l
+		local zq = jq[u]
+		if (zq ~= nil) and (not rawequal(l, zq)) then
+			n = n + uc
+		end
+		if ((vu ~= nil) and ((wg or bc) ~= nil)) and (type(wg or bc) == hu) then
+			local l, u = (((#m) == 0) and x) or m, wg or bc
+			local b = rawget(qg, l)
+			if ((b ~= nil) and (u[l] ~= nil)) and (not rawequal(b, u[l])) then
+				d = d + mu
+			end
+		end
+		if gj and ((o[u] or 0) ~= 0) then
+			local l = (((#m) == 0) and x) or m
+			if rawget(qg, l) ~= nil then
+				n = n + uc
+			end
+		end
+		if ((((o[u] or 0) ~= 0) and ((#m) > 0)) and (b ~= nil)) and (getmetatable(b) ~= nil) then
+			d = d + mu
+		end
+		local q = o[u] or 0
+		if q == 1 then
+			if (((l == nil) or (type(l) ~= bu)) or (not dx)) or (not rawequal(dx(l, ye), cm)) then
+				n = n + uc
+			end
+		elseif q == 2 then
+			if ((b == nil) or (not isfrozen(b))) or (((l ~= nil) and (type(l) == bu)) and ((not dx) or (not rawequal(dx(l, ye), cm)))) then
+				d = d + mu
+			end
+		elseif ((l ~= nil) and (type(l) == bu)) and dx then
+			if (((((#m) > 0) and (b ~= nil)) and isfrozen(b)) or ((((((#m) == 0) and (bc ~= nil)) and (type(bc) == hu)) and isfrozen(bc)) and (bc[x] ~= nil))) or ((gj and ((#m) == 0)) and (rawget(qg, x) == nil)) then
+				if not rawequal(dx(l, ye), cm) then
+					n = n + uc
+				end
+			end
+		end
+	end
+	z = {qg, vu, ou, cc}
+	freeze(z)
+	if (not rawequal(getmetatable(z), nil)) or (not isfrozen(z)) then
+		d = d + mu
+	end
+	u = function(q, t, l, h)
+		local _, kk = ix(q)
+		if not ((((((((rawequal(t, l) and ((((not dx) or ((o[q] or 0) == 0)) or (((kk ~= nil) and (type(kk) == bu)) and rawequal(dx(kk, ye), cm))) or (((o[q] or 0) == 2) and ((kk == nil) or (type(kk) ~= bu))))) and rawequal(getmetatable(z), nil)) and ((of == nil) or (rawequal(qg[dm], of) and rawequal(qg[dc], qr)))) and ((n + d) == 0x81f43ea)) and ((not isfrozen) or isfrozen(z))) and (((not h) or (not isfrozen)) or isfrozen(h))) and rawequal(kk, ou[q])) and rawequal(getmetatable(qg), vu)) then
+			return false
+		end
+		return true
+	end
+	fb = r[0x42](sub(blob, 0x109af, 0x109b1), 0xa81c0)
+	im, ko, ft, gx = r[12](k, fb)
+	wx = bor(bxor(gx, y) * 0x4c59eb, (((ko == false) and 0) or 0x55c6a75), ((r[0x12](ft, m) and 0) or 0xdf7f951), (((im == 0) and 0) or 0xb2c7c6f))
+	h = 0xdaee1e1
+	om = r[0x42](sub(blob, 0x42ad, 0x42af), 0x51a67)
+	va, ki, da, me = tu(r[0x42], om)
+	xg = ((bxor(va, y) * 0x79fe35) + bor((((me == false) and 0) or 0xd0ee141), ((r[15](ki, m) and 0) or 0x74949ad), (((da == 2) and 0) or 0x34e391b))) % s
+	a = 0xf4911cd
+	iy = r[0x42](sub(blob, 0x25d02, 0x25d04), 0xc66ae)
+	ls, cg, zs, ai = r[6](r[0x1c], iy)
+	ps = ((((zs == false) and 0) or 0x319f04d) + bor(((r[8](ai, m) and 0) or 0x503d549), bxor(ls, y) * 0x4830df, (((cg == 5) and 0) or 0x9a37807))) % s
+	b = bxor(0x12822bb, h)
+	if bor(wx, xg, ps) ~= 0 then
+		n = n + 2
+	end
+	w, g, x = bxor(0xdaee121, h), bxor(0xf49103e, a), bxor(0xc86c1cc, b)
+	do
+		local u, l, z, i = getmetatable, type, pcall, string.byte
+		local m = r[0x42](sub(blob, 0x266b4, 0x266b4), 0x7f0d0)
+		local b = l(m)
+		local n = u(m)
+		local p = c[0x45] and c[0x45][r[0x42](sub(blob, 0x2a9a, 0x2a9f), 0x886ba)]
+		local a, d = z(function() return u(p[r[0x42](sub(blob, 0xddf3, 0xddf6), 0x6ae65)]) end)
+		local s, w = z(function() return u(c[0x45][r[0x42](sub(blob, 0xf1ab, 0xf1ae), 0xc8ab7)]) end)
+		local k, t = z(function()
+			local k, d = c[0x45][r[0x42](sub(blob, 0xdd1e, 0xdd25), 0x73367)], c[0x45][r[0x42](sub(blob, 0x4cc0, 0x4cc5), 0xbd3fa)]
+			local e = k(true)
+			u(e)[r[0x42](sub(blob, 0x18440, 0x18445), 0xa3f7)] = r[0x42](sub(blob, 0x25299, 0x2529b), 0x7bb9e)
+			return d(e)
+		end)
+		local g = ((l(n) == b) and n) or r[0x42](sub(blob, 0x4ab, 0x4ab), 0x724b2)
+		local o = ((a and (l(d) == b)) and d) or r[0x42](sub(blob, 0x4ab, 0x4ab), 0x724b2)
+		local yy = ((s and (l(w) == b)) and w) or r[0x42](sub(blob, 0x4ab, 0x4ab), 0x724b2)
+		local jj = ((k and (l(t) == b)) and t) or r[0x42](sub(blob, 0x4ab, 0x4ab), 0x724b2)
+		local qq = (((((g .. m) .. o) .. m) .. yy) .. m) .. jj
+		local x = 0x8a049c1
+		for l = 1, #qq do
+			x = ((x * 0x7d77) + i(qq, l)) % v
+		end
+		ef = bxor(x, 0x997f426f)
+	end
+	e = create(0x13)
+	ii = {h, a, b, ef}
+	nu = (sub(blob, 0x4f3, 0x521) .. sub(blob, 0x4c84, 0x4c92)) .. sub(blob, 0x25394, 0x253aa)
+	ay = ((sub(blob, 0x4ca5, 0x4cb8) .. sub(blob, 0xdd2d, 0xdd77)) .. sub(blob, 0x4c60, 0x4c7c)) .. sub(blob, 0x253c6, 0x253f4)
+	et = 0x55
+	oo = create(et)
+	for l = 1, #nu do
+		oo[sub(nu, l, l)] = l - 1
+	end
+	er = 0xe75226ab
+	for l = (#ay) - 8, 1, -9 do
+		er = ((er * 0x7dad) + 0xda0c7ad) % s
+		local u = (oo[sub(ay, l, l)] * et) + oo[sub(ay, l + 1, l + 1)]
+		local b = bxor((oo[sub(ay, l + 2, l + 2)] * et) + oo[sub(ay, l + 3, l + 3)], er % 0x36)
+		local mm = 0
+		for u = 4, 8 do
+			mm = (mm * et) + oo[sub(ay, l + u, l + u)]
+		end
+		e[bxor(u, er % 0x1d)] = bxor(mm, er, ii[(b % 4) + 1])
+	end
+	return 0xd0e3
+end
+
+local function entry(c, y0, r0, setup, main)
+	y, r = y0, r0
+	la, o, v, j, s, q, k, eo = setup(c, y, r)
+	if check(c, o, y) == 0xd0e3 then
+		return main(...)
+	end
+end
+
+local function vmguard(n, d, z)
+	if not (((bxor(n or 0x167c300, d or 0x6b780ea, 0x7d043ea) == 0) and rawequal(getmetatable(z), nil)) and isfrozen(z)) then
+		return false
+	end
+	return true
+end
