@@ -25,13 +25,13 @@ Prints `pass` when nothing failed, `dtc` when at least one check failed.
 | `tests/` | the identity/game/job-id/rig test suite |
 | `bulk/` | 3 machine-generated mega-collections (excluded from the merge) |
 | `tools/` | obfuscator fingerprint scanner, and the WindUI runner |
-| [`scripts.txt`](scripts.txt) | the 439 scripts the runner executes |
+| [`scripts.txt`](scripts.txt) | manifest of the 439 scripts, used as an API-free fallback |
 
 ## Running everything: `tools/dtc_runner.lua`
 
 `dtc_merged.lua` is the merged suite. If you want to run the *individual*
 files and see which ones pass, use the runner. It is a WindUI window that
-executes every path in `scripts.txt` and writes:
+downloads and executes every probe in the repository and writes:
 
 ```
 results.txt          probes/misc/09.lua passed
@@ -39,10 +39,14 @@ results.txt          probes/misc/09.lua passed
 results_detail.txt   why each one got that verdict
 ```
 
-Put `dtc_runner.lua` and `scripts.txt` in your executor's workspace folder and
-execute the runner. An executor cannot walk a GitHub repository, so the list of
-files has to be supplied — that is what `scripts.txt` is. Regenerate it after
-adding or removing files:
+**Nothing to install.** Paste `tools/dtc_runner.lua` into your executor and run
+it. Every probe is fetched over HTTPS from this repository as the run proceeds,
+so there is no clone and no `scripts.txt` to manage. The file list comes from
+GitHub's tree API in a single request; if that API is rate-limited the runner
+downloads `scripts.txt` instead, which needs no API at all.
+
+`scripts.txt` is kept in the repository for that fallback, and for offline use
+(`SOURCE = "file"`). Regenerate it after adding or removing files:
 
 ```sh
 find probes suites tests -name '*.lua' | sort > scripts.txt
