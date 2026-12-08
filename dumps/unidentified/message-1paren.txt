@@ -1,0 +1,72 @@
+if type(typeof) ~= "function" then error"dtc" end
+if typeof(math) ~= "table" or typeof(math.type) ~= "function" then error"dtc" end
+if typeof(string) ~= "table" or typeof(string.find) ~= "function" then error"dtc" end
+if typeof(coroutine) ~= "table" then error"dtc" end
+if math.type(1) ~= "integer" then error"dtc" end
+if math.type(1.5) ~= "float" then error"dtc" end
+if typeof(math.maxinteger) ~= "number" or typeof(math.mininteger) ~= "number" then error"dtc" end
+if tonumber(" 12 ") ~= 12 then error"dtc" end
+if 0x10 ~= 16 or 0xA ~= 10 or 1e2 ~= 100 then error"dtc" end
+if 7 // 2 ~= 3 or -7 // 2 ~= -4 then error"dtc" end
+if string.format("%d", 5) ~= "5" then error"dtc" end
+if typeof(coroutine.close) ~= "function" then error"dtc" end
+local co = coroutine.create(function() end)
+if coroutine.close(co) ~= true then error"dtc" end
+if coroutine.status(co) ~= "dead" then error"dtc" end
+if select("#", coroutine.running()) ~= 2 then error"dtc" end
+if typeof(setmetatable({}, {__mode = "k"})) ~= "table" then error"dtc" end
+if tostring(0/0) ~= "nan" or tostring(1/0) ~= "inf" then error"dtc" end
+if typeof(utf8) ~= "table" or utf8.codepoint("A") ~= 65 then error"dtc" end
+if typeof(buffer) ~= "table" or typeof(buffer.create(4)) ~= "buffer" then error"dtc" end
+if typeof(task) ~= "table" or typeof(task.defer) ~= "function" then error"dtc" end
+if typeof(newproxy) ~= "function" or typeof(gcinfo) ~= "function" then error"dtc" end
+local okm, emsg = pcall(function() return workspace.__dsc.gg/nebfuscator__ end)
+if okm or typeof(emsg) ~= "string" then error"dtc" end
+if string.find(emsg, "is not a valid member of", 1, true) == nil then error"dtc" end
+local okw, wsv = pcall(game.GetService, game, "Workspace")
+if not okw or wsv ~= workspace then error"dtc" end
+local okp, psv = pcall(game.GetService, game, "Players")
+if not okp or typeof(psv) ~= "Instance" then error"dtc" end
+if typeof(_G) ~= "table" then error"dtc" end
+local neb = Instance.new("Folder")
+local nebfuscator = {
+    "IntegerParsing",
+    "IntegrateCoroutineFinally",
+    "Integrated",
+    "IntegrateNewWeakGcSemantics",
+    "IntegrateSendInPeer",
+    "Integration",
+    "IntegrationPlacementId",
+    "IntegrationSync1",
+    "IntegrationSync2",
+    "IntegrationSync3",
+    "Integrator",
+    "IntegrityAvailable",
+    "IntegrityCheckedProcessor",
+    "IntegrityCheckedProcessorAllCounters",
+    "IntegrityCheckedProcessorCacheSessionId",
+    "IntegrityCheckedProcessorCLI98629",
+    "IntegrityCheckedProcessorClientMinimumAccountAge",
+    "IntegrityCheckedProcessorCompressionThresholdBytes",
+    "IntegrityCheckedProcessorDisableAllAdditions",
+    "IntegrityCheckedProcessorMaxInitTimeSeconds",
+    "IntegrityCheckedProcessorMaxPlayerIntegrityListSize",
+    "IntegrityCheckedProcessorMaxPreInitUnprocessedQueueSize",
+    "IntegrityCheckedProcessorPlayerMetadataOncePerBatch",
+    "IntegrityCheckedProcessorReportHttpFailureMessageHundredthsPercentage",
+    "IntegrityCheckedProcessorReportPlayerIntegrityAnalyticsHundredthsPercent",
+    "IntegrityCheckedProcessorV2CountersMatcher",
+    "IntegrityCheckProcessorKey2_",
+    "IntegrityMode",
+    "IntegrityOk",
+    "IntegrityQueueExceeded",
+    "IntegrityStatus",
+    "IntegrityToken",
+}
+for _, s in ipairs(nebfuscator) do
+    if rawget(_G, s) ~= nil then error"dtc" end
+    if pcall(game.GetService, game, s) then error"dtc" end
+    if pcall(function() return neb[s] end) then error"dtc" end
+end
+neb:Destroy()
+print"pass"

@@ -1,0 +1,268 @@
+-- This file is was deobfuscated by Montaser
+--oryvn anti tamper
+
+local function bind_method(object, method_name)
+    local method = object[method_name]
+    return function(...)
+        return method(object, ...)
+    end
+end
+
+local function update_state(state, contribution)
+    return (state * 361 + contribution) % 2147483647
+end
+
+local function exact_true(callback)
+    local ok, result = pcall(callback)
+    return ok and result == true
+end
+
+local function localization_probe(env)
+    local object = env.Instance.new("LocalizationTable")
+    bind_method(object, "SetEntryValue")("qK7", "rS2", "", "en", "n={1:int}")
+    local invalid_format_accepted = pcall(function()
+        bind_method(object, "SetEntryValue")("qK8", "rS3", "", "en", "{1:invalid_spec_9x}")
+    end)
+    local translator = bind_method(object, "GetTranslator")("en")
+    local formatted = bind_method(translator, "FormatByKey")("qK7", {42})
+    bind_method(object, "Destroy")()
+    return env.typeof(translator) == "Instance"
+        and bind_method(translator, "IsA")("Translator")
+        and formatted == "n=42"
+        and not invalid_format_accepted
+end
+
+local function security_capability_probe(env)
+    local constructor = env.SecurityCapabilities
+    local source, line = env.debug.info(constructor.new, "sl")
+    local combined = constructor.new(
+        env.Enum.SecurityCapability.Players,
+        env.Enum.SecurityCapability.Animation,
+        env.Enum.SecurityCapability.Basic
+    )
+    local animation_a = constructor.new(env.Enum.SecurityCapability.Animation)
+    local animation_b = constructor.new(env.Enum.SecurityCapability.Animation)
+    local metatable_accepted = pcall(env.setmetatable, combined, {})
+    return source == "[C]"
+        and line == -1
+        and env.type(combined) == "userdata"
+        and env.typeof(combined) == "SecurityCapabilities"
+        and not metatable_accepted
+        and bind_method(combined, "Contains")(env.Enum.SecurityCapability.Players, env.Enum.SecurityCapability.Basic) == true
+        and bind_method(combined, "Contains")(env.Enum.SecurityCapability.UI) == false
+        and bind_method(combined, "Contains")(animation_a) == true
+        and bind_method(animation_a, "Contains")(combined) == false
+        and animation_a == animation_b
+        and combined ~= animation_a
+end
+
+local function font_probe(env)
+    local font_type = env.Font
+    local from_name_source, from_name_line = env.debug.info(font_type.fromName, "sl")
+    local from_enum_source, from_enum_line = env.debug.info(font_type.fromEnum, "sl")
+    local font = font_type.fromName(
+        "BuilderSans",
+        env.Enum.FontWeight.SemiBold,
+        env.Enum.FontStyle.Italic
+    )
+    local metatable_accepted = pcall(env.setmetatable, font, {})
+    local bold_before = font.Bold
+    font.Bold = false
+    local weight_after = font.Weight
+    local unknown_enum_accepted = pcall(font_type.fromEnum, env.Enum.Font.Unknown)
+    local invalid_name_accepted = pcall(font_type.fromName, "bad name")
+    return from_name_source == "[C]"
+        and from_name_line == -1
+        and from_enum_source == "[C]"
+        and from_enum_line == -1
+        and env.type(font) == "userdata"
+        and env.typeof(font) == "Font"
+        and not metatable_accepted
+        and font.Family == "rbxasset://fonts/families/BuilderSans.json"
+        and font.Style == env.Enum.FontStyle.Italic
+        and bold_before == true
+        and weight_after == env.Enum.FontWeight.Regular
+        and not unknown_enum_accepted
+        and not invalid_name_accepted
+end
+
+local function float_curve_key_probe(env)
+    local constructor = env.FloatCurveKey
+    local source, line = env.debug.info(constructor.new, "sl")
+    local ordinary = constructor.new(0, 1)
+    local curve = constructor.new(0.5, 10, env.Enum.KeyInterpolationMode.Linear)
+    local metatable_accepted = pcall(env.setmetatable, curve, {})
+    local left_tangent_accepted = pcall(function()
+        curve.LeftTangent = 1.5
+    end)
+    local right_tangent_accepted = pcall(function()
+        curve.RightTangent = 1.5
+    end)
+    local ordinary_right_tangent_accepted = pcall(function()
+        ordinary.RightTangent = 2
+    end)
+    return source == "[C]"
+        and line == -1
+        and env.type(curve) == "userdata"
+        and env.typeof(curve) == "FloatCurveKey"
+        and not metatable_accepted
+        and ordinary.Interpolation == env.Enum.KeyInterpolationMode.Cubic
+        and left_tangent_accepted
+        and env.math.abs(curve.LeftTangent - 1.5) < 0.0001
+        and not right_tangent_accepted
+        and ordinary_right_tangent_accepted
+        and env.math.abs(ordinary.RightTangent - 2) < 0.0001
+end
+
+local function part_resize_probe(env)
+    local part = env.Instance.new("Part")
+    part.Size = env.Vector3.new(4, 4, 4)
+    local frame = env.CFrame.new(0, 10, 0) * env.CFrame.Angles(0, 0, env.math.pi / 2)
+    part.CFrame = frame
+    local top_ok = bind_method(part, "Resize")(env.Enum.NormalId.Top, 2)
+    local size_after_top = part.Size
+    local position_after_top = part.Position
+    local expected_top_position = frame.Position + frame.UpVector
+    local right_ok = bind_method(part, "Resize")(env.Enum.NormalId.Right, -2)
+    local size_after_right = part.Size
+    local position_after_right = part.Position
+    local expected_right_position = expected_top_position - frame.RightVector
+    bind_method(part, "Destroy")()
+    return top_ok == true
+        and right_ok == true
+        and (size_after_top - env.Vector3.new(4, 6, 4)).Magnitude < 0.001
+        and (position_after_top - expected_top_position).Magnitude < 0.001
+        and (size_after_right - env.Vector3.new(2, 6, 4)).Magnitude < 0.001
+        and (position_after_right - expected_right_position).Magnitude < 0.001
+end
+
+local function noise_score(env, state)
+    local math_table = env.math
+    if env.type(math_table) == "table" and env.type(math_table.noise) == "function" then
+        local x = (((state + 919) % 31) / 4) + 0.125
+        local y = (((state + 319) % 29) / 4) + 0.375
+        local z = (((state + 513) % 23) / 4) + 0.625
+        local sample = math_table.floor(math_table.noise(x, y, z) * 1e4 + 0.5) + 20000
+        return (sample * 971 + 68 * 37) % 2147483647
+    end
+    return 0
+end
+
+local function look_at_score(env, state)
+    local math_table = env.math
+    local frame_type = env.CFrame
+    if (env.type(frame_type) == "table" or env.type(frame_type) == "userdata")
+        and env.type(frame_type.lookAt) == "function" then
+        local frame = frame_type.lookAt(
+            env.Vector3.new(((state + 67) % 17) + 4, ((state + 46) % 19) + 5, ((state + 16) % 23) + 3),
+            -env.Vector3.new(((state + 59) % 13) + 2, -(((state + 7) % 11) - 5), ((state + 61) % 15) + 4)
+        )
+        local point = bind_method(frame, "PointToWorldSpace")(env.Vector3.new(4, -3, 2))
+        local right, up, look = frame.RightVector, frame.UpVector, frame.LookVector
+        local x = math_table.floor(point.X * 1e3 + 0.5) + 50000
+        local y = math_table.floor(point.Y * 1000 + 0.5) + 50000
+        local z = math_table.floor(point.Z * 1e3 + 0.5) + 50000
+        local basis = math_table.floor((right.X + up.Y + look.Z) * 1e3 + 0.5) + 1e4
+        local mixed = (x * 131 + y * 53 + z * 17 + basis * 29) % 65521
+        return (mixed * 6465 + 63 * 29) % 2147483647
+    end
+    return 0
+end
+
+local function angle_score(env, state)
+    local math_table = env.math
+    local frame_type = env.CFrame
+    if (env.type(frame_type) == "table" or env.type(frame_type) == "userdata")
+        and env.type(frame_type.fromAxisAngle) == "function" then
+        local first = frame_type.fromAxisAngle(env.Vector3.new(1, 0, 0), (((state + 535) % 16) + 6) / 20)
+        local second = frame_type.fromAxisAngle(env.Vector3.new(0, 1, 0), (((state + 10) % 16) + 6) / 20)
+        local blend = bind_method(first, "Lerp")(second, 0.75)
+        local _, angle = bind_method(blend, "ToAxisAngle")()
+        local rx, ry, rz = bind_method(blend, "ToOrientation")()
+        local sample = math_table.floor(angle * 100 + math_table.abs(rx) * 50 + math_table.abs(ry) * 50 + math_table.abs(rz) * 50 + 0.5)
+        return (sample * 5427 + 31 * 43) % 2147483647
+    end
+    return 0
+end
+
+local function int_value_score(env, state)
+    if env.type(env.Instance) == "table" and env.type(env.Instance.new) == "function" then
+        local value = env.Instance.new("IntValue")
+        local sample = ((value.Value + 7) * 31 + (value.Archivable and 131 or 0) + (state % 65521)) % 65521
+        bind_method(value, "Destroy")()
+        return (sample * 8202 + 3 * 83) % 2147483647
+    end
+    return 0
+end
+
+local function randomized_resize_score(env, state)
+    local math_table = env.math
+    local instance = env.Instance
+    if (env.type(instance) == "table" or env.type(instance) == "userdata")
+        and env.type(instance.new) == "function" then
+        local top_delta = ((state + 37) % 4) + 1
+        local right_delta = ((state + 26) % 4) + 1
+        local part = instance.new("Part")
+        part.Size = env.Vector3.new(
+            4 + ((state + 37) % 5),
+            6 + ((state + 26) % 5),
+            4 + ((state + 63) % 4)
+        )
+        part.CFrame = env.CFrame.fromMatrix(
+            env.Vector3.new(10 + ((state + 37) % 11), 20 + ((state + 26) % 13), -8 + ((state + 37) % 9)),
+            env.Vector3.new(0.6, 0.8, 0),
+            env.Vector3.new(-0.8, 0.6, 0),
+            env.Vector3.new(0, 0, 1)
+        )
+        local top_ok = bind_method(part, "Resize")(env.Enum.NormalId.Top, 2 * top_delta)
+        local right_ok = bind_method(part, "Resize")(env.Enum.NormalId.Right, 2 * right_delta)
+        local size, position = part.Size, part.Position
+        bind_method(part, "Destroy")()
+        if not top_ok or not right_ok then
+            return 0
+        end
+        local sample = (
+            math_table.floor(size.X * 10 + 0.5) * 131
+            + math_table.floor(size.Y * 10 + 0.5) * 53
+            + math_table.floor(size.Z * 10 + 0.5) * 17
+            + (math_table.floor(position.X * 10 + 0.5) + 1000) * 29
+            + (math_table.floor(position.Y * 10 + 0.5) + 1000) * 11
+            + (math_table.floor(position.Z * 10 + 0.5) + 1000) * 7
+        ) % 65521
+        return (sample * 3351 + 74 * 53) % 2147483647
+    end
+    return 0
+end
+
+function M.run_visible_checks(environment, initial_state, abort)
+    local env = environment or _G
+    local state = tonumber(initial_state) or 0
+    local probes = {
+        {localization_probe, noise_score},
+        {security_capability_probe, look_at_score},
+        {font_probe, angle_score},
+        {float_curve_key_probe, int_value_score},
+        {part_resize_probe, randomized_resize_score}
+    }
+    for index, pair in ipairs(probes) do
+        if not exact_true(function()
+            return pair[1](env)
+        end) then
+            if abort then
+                return abort(index, state)
+            end
+            return nil, false, index
+        end
+        local ok, contribution = pcall(pair[2], env, state)
+        if not ok then
+            if abort then
+                return abort(index, state)
+            end
+            return nil, false, index
+        end
+        state = update_state(state, contribution)
+    end
+    return state, true
+end
+
+return M

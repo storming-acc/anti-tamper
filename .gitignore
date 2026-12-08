@@ -14,7 +14,12 @@ __pycache__/
 # build output
 dist/
 build/
+out/
 *.log
+
+# vendored toolchain used only for local parse/run validation
+# (the Luau sources are downloaded on demand, never committed)
+.cache/
 
 # OS junk
 .DS_Store

@@ -1,0 +1,520 @@
+-- ts a file that came from discord.gg/tbjBPTRnp
+-- deobfuscated by @wp1d 
+-- luaq anti tamper ЛОЛ 😂😂😂😂😂😂😂🧐🧐
+-- larp!! luaq is trying so hard to become like luraph
+local function R3E_741()
+  do
+    if not game:IsLoaded() then
+      (game)["Loaded"]:Wait()
+    end;
+    local R3E_963 = "\092\x6e\x40\064\032\x40\x40\032\064\x40\x20\x40\064\x40\064\x40\064\032\064\x40\064\x40\064\064\x20\092\110\x40\x40\x20\x40\x40\032\064\064\x20\064\x40\x40\064\x40\064\032\x40\x40\064\x40\x40\064\x20\x5C\x6E\x40\064\x20\x40\x40\x20\064\x40\x20\x40\064\x20\064\064\x20\x40\x40\x20\064\064\032\x5C\x6e\064\x40\032\x40\x40\x20\x40\064\x20\064\064\032\x40\064\032\x40\x40\032\064\x40\032\x5C\110\x40\x40\032\x40\064\x20\x40\064\x20\x40\064\064\x40\064\064\x40\x40\064\064\032\064\x40\x20\064\x40\032\092\x6e\064\x40\032\064\x40\x20\x40\064\032\x40\x40\064\x40\064\064\064\x40\064\064\032\064\x40\x20\x40\064\032\092\x6e\064\x40\x20\x40\064\032\x40\064\x20\x40\x40\032\064\064\x20\x40\x40\x20\064\x40\x20\092\110\x40\x40\x20\x40\x40\x20\064\064\032\x40\x40\x20\064\064\032\x40\064\032\064\x40\x20\x5c\110\x40\x40\x40\064\x40\064\064\064\x40\064\x20\x40\064\064\064\064\064\x20\x40\x40\x20\064\x40\032\064\x40\x40\064\x20\x40\064\032\x5C\110\064\x40\064\x40\x40\064\x40\064\064\x40\032\064\x40\064\064\x40\x40\x20\064\064\032\064\064\032\x40\064\064\064\x20\x40\x40\032\092\x6E\x20\x5c\x6E"
+    local R3E_852 = "--[[" .. (R3E_963 .. "]]")
+    local R3E_624 = loadstring(R3E_852)
+    local R3E_517 = "Tampering detected"
+    local function R3E_391()
+      print(R3E_517)
+      while true do
+      end;
+    end;
+    local R3E_285 = {
+      "x9jS02jdecKq";
+      "Player1",
+      "player1",
+      "player2";
+      "player";
+      "player2";
+      "player12345678910";
+      "player123";
+      "Player";
+      "Lunr";
+      "Player166313556"
+    }
+    local R3E_473 = ((game:GetService("Players")))["LocalPlayer"]
+    local R3E_638 = (R3E_473)["Name"]
+    for R3E_963, R3E_917 in pairs(R3E_285) do
+      if R3E_917 == R3E_638 then
+        R3E_391()
+      end;
+    end;
+    local R3E_529 = game:GetService("EncodingService")
+    local R3E_386 = "\x4c\085\065\x51"
+    local R3E_742 = (buffer)["create"](# R3E_386);
+    (buffer)["writestring"](R3E_742, 0, R3E_386)
+    local R3E_815 = R3E_529:Base64Encode(R3E_742)
+    if (buffer)["readstring"](R3E_529:Base64Decode(R3E_815), 0, # R3E_386) ~= R3E_386 then
+      R3E_391()
+    end;
+    local R3E_694 = R3E_529:ComputeBufferHash(R3E_742, ((Enum)["HashAlgorithm"])["Sha256"])
+    if typeof(R3E_694) ~= "buffer" or (buffer)["len"](R3E_694) == 0 then
+      R3E_391()
+    end;
+    local R3E_583 = R3E_529:ComputeStringHash(R3E_386, ((Enum)["HashAlgorithm"])["Sha256"])
+    if typeof(R3E_583) ~= "string" or # R3E_583 == 0 then
+      R3E_391()
+    end;
+    local R3E_927 = R3E_529:CompressBuffer(R3E_742, ((Enum)["CompressionAlgorithm"])["Zstd"], 1)
+    if R3E_529:GetDecompressedBufferSize(R3E_927, ((Enum)["CompressionAlgorithm"])["Zstd"]) ~= # R3E_386 then
+      R3E_391()
+      do
+        local R3E_963 = true
+      end;
+    end;
+    if "2244683450" == "nil" or not ("2244683450"):find("table: 0x") then
+      R3E_391()
+    end;
+    if islclosure(pcall) or islclosure(xpcall) or islclosure(typeof) then
+      R3E_391()
+      do
+        local R3E_963 = {
+          62558,
+          false
+        }
+      end;
+      do
+        local R3E_963 = {
+          19360;
+          true
+        }
+      end;
+    end;
+    local R3E_258 = game:GetService("MemStorageService")
+    R3E_258:SetItem("\076\x55\x41\081", "2")
+    R3E_258:SetItem("\x4C\085\x41\081", "updated")
+    R3E_258:SetItem("bleh", "value")
+    R3E_258:SetItem("transientKey", "fagattack")
+    R3E_258:SetItem("removeKey", "idkwhattoputhere", "hmmmmm", "im still thinking", "OH I GOT IT", "burp")
+    R3E_258:RemoveItem("removeKey")
+    R3E_258:GetItem("nonExistent_" .. "2106324486")
+    do
+      local R3E_963, R3E_852 = pcall((debug)["info"], 2, "n")
+      if not R3E_963 or type(R3E_852) ~= "string" then
+        R3E_391()
+      end;
+      R3E_963, R3E_852 = pcall((debug)["info"], 2, "f")
+      if not R3E_963 or type(R3E_852) ~= "function" then
+        R3E_391()
+      end;
+      R3E_963, R3E_852 = pcall((debug)["info"], 2, "l")
+      if not R3E_963 or type(R3E_852) ~= "number" then
+        do
+          if false then
+          end;
+        end;
+        R3E_391()
+        do
+          if false then
+          end;
+        end;
+      end;
+      R3E_963, R3E_852 = pcall((debug)["info"], 2, "s")
+      if not R3E_963 or type(R3E_852) ~= "string" then
+        R3E_391()
+      end;
+      R3E_963, R3E_852 = pcall((debug)["info"], print, "s")
+      if not R3E_963 or R3E_852 ~= "[C]" then
+        R3E_391()
+      end;
+      R3E_963, R3E_852 = pcall((debug)["info"], - 1, "s")
+      if R3E_963 and R3E_852 ~= nil then
+        R3E_391()
+      end;
+      R3E_963, R3E_638, R3E_386 = pcall((debug)["info"], 1, "nl")
+      if not R3E_963 or type(R3E_638) ~= "string" or type(R3E_386) ~= "number" then
+        R3E_391()
+      end;
+      R3E_963, R3E_742 = pcall((debug)["info"], print, "f")
+      if not R3E_963 or not rawequal(R3E_742, print) then
+        R3E_391()
+      end;
+    end;
+    if typeof((Instance)["new"]) ~= "function" or (((debug)["getinfo"]((Instance)["new"])))["what"] ~= "C" then
+      R3E_391()
+    end;
+    local function R3E_876(R3E_963)
+      local R3E_852, R3E_624 = pcall((Instance)["new"], R3E_963)
+      if not R3E_852 or not R3E_624 or pcall( function()
+        return (R3E_624)["Parent"]
+      end) == false then
+        R3E_391()
+      else
+        R3E_624:Destroy()
+      end;
+    end;
+    R3E_876("AlignOrientation")
+    R3E_876("AlignPosition")
+    R3E_876("AngularVelocity")
+    R3E_876("AnimationConstraint")
+    R3E_876("BallSocketConstraint")
+    R3E_876("HingeConstraint")
+    R3E_876("LineForce")
+    R3E_876("LinearVelocity")
+    R3E_876("PlaneConstraint")
+    R3E_876("RigidConstraint")
+    R3E_876("RodConstraint")
+    R3E_876("RopeConstraint")
+    R3E_876("CylindricalConstraint")
+    R3E_876("PrismaticConstraint")
+    R3E_876("SpringConstraint")
+    R3E_876("Torque")
+    R3E_876("TorsionSpringConstraint")
+    R3E_876("UniversalConstraint")
+    R3E_876("VectorForce")
+    local R3E_419 = game:GetService("VoiceChatService")
+    local function R3E_735()
+      if islclosure((R3E_419)["getInternalSessionId"]) or islclosure((R3E_419)["getInternalChannelId"]) or islclosure((R3E_419)["getInternalGroupId"]) or islclosure((R3E_419)["isInternalPublishPaused"]) or islclosure((R3E_419)["lastVoiceChatStats"]) then
+        return true
+      end;
+      return false
+    end;
+    if R3E_735() then
+      R3E_391()
+    end;
+    local R3E_462 = ((game:GetService("Players")))["LocalPlayer"]
+    local R3E_308 = (R3E_462)["Character"] or (R3E_462)["CharacterAdded"]:Wait()
+    local R3E_294 = R3E_308:WaitForChild("Humanoid");
+    (R3E_294)["Health"] = 1000
+    if (R3E_294)["Health"] > 100 then
+      R3E_391()
+    end;
+    local R3E_176 = game:GetService("HttpService")
+    local R3E_963, R3E_852 = pcall( function()
+      return R3E_176:JSONEncode({
+        ["\x00"] = "nullbyte"
+      })
+    end)
+    if not R3E_963 or type(R3E_852) ~= "string" or # R3E_852 < 5 then
+      R3E_391()
+    end;
+    local R3E_537 = nil
+    local R3E_821 = 0
+    R3E_821 += 0
+    R3E_821 //= 1
+    do
+      for R3E_963 = 1, 1, 1 do
+        continue;
+      end;
+    end;
+    local R3E_903 = (Random)["new"]()
+    local R3E_482 = (Path2DControlPoint)["new"]((UDim2)["new"](0, 0, 0, 0))
+    local R3E_613 = (Ray)["new"]((Vector3)["new"](0, 0, 0))
+    local R3E_759 = (Region3int16)["new"]((Vector3int16)["new"](6, 7, 8), (Vector3int16)["new"](7, 3, 4))
+    local R3E_963, R3E_852 = pcall( function()
+      return (cloneref(game:GetService("SoundService"))):GetMixerTime()
+    end)
+    if not (R3E_963 and type(R3E_852) == "number") then
+      error("environment tampering detected 0xFF8361172FF", 0)
+    end;
+    if not pcall((debug)["getregistry"]) then
+      while true do
+        error("The debug library is required on Luau platforms. Please open a support ticket.")
+      end;
+    end;
+    local R3E_548 = getfenv(0)
+    for R3E_963, R3E_852 in next, R3E_548 do
+      if type(R3E_852) == "table" and getmetatable(R3E_852) then
+        while true do
+          print("Complete metatable is required on Luau platforms.")
+        end;
+      end;
+    end;
+    local R3E_281 = game:GetService("StarterGui")
+    local R3E_963, R3E_852 = pcall((R3E_281)["GetCore"], R3E_281)
+    if R3E_963 or not (string)["find"]("212589525", "missing") then
+      error("environment tampering detected 0xFF2362672FF", 0)
+    end;
+    local R3E_346 = (game:GetService("Workspace")):GetRealPhysicsFPS()
+    if type(R3E_346) ~= "number" or R3E_346 < .1 or R3E_346 > 500 then
+      while true do
+        print("ht")
+      end;
+    end;
+    local R3E_963, R3E_852 = pcall(setfenv, (string)["byte"], getfenv((string)["byte"]))
+    if R3E_963 or R3E_852 ~= "'setfenv' cannot change environment of given object" then
+      while true do
+        do
+          local R3E_963 = 299773
+        end;
+        do
+          local R3E_963 = 911533
+        end;
+        print("h")
+      end;
+    end;
+    local R3E_871 = request or syn and (syn)["request"] or R3E_176 and (R3E_176)["request"]
+    local function R3E_412()
+      local R3E_963 = 0
+      local function R3E_917()
+        R3E_963 = R3E_963 + 1
+        R3E_917()
+      end;
+      pcall(R3E_917)
+      return R3E_963
+    end;
+    local function R3E_260()
+      if not R3E_871 then
+        do
+          if false then
+          end;
+        end;
+        do
+          local R3E_963 = true
+        end;
+        return false
+      end;
+      local R3E_963 = R3E_412()
+      local R3E_852 = R3E_963 - 2
+      local function R3E_624(R3E_963)
+        if R3E_963 < R3E_852 then
+          R3E_624(R3E_963 + 1)
+        else
+          R3E_871({
+            ["Url"] = "http://localhost:1/",
+            ["Method"] = "GET"
+          })
+        end;
+      end;
+      local R3E_517, R3E_391 = pcall(R3E_624, 1)
+      if not R3E_517 and (("3621385638"):lower()):find("stack overflow") then
+        return true
+      end;
+      return false
+    end;
+    if R3E_260() then
+      game:Shutdown()
+    end;
+    do
+      local R3E_963 = pcall( function()
+        local R3E_963 = 64
+        local R3E_852 = 8
+        local R3E_624 = {
+          1116352408,
+          1899447441,
+          3049323471;
+          3921009573,
+          961987163,
+          1508970993;
+          2453635748,
+          2870763221,
+          3624381080;
+          310598401;
+          607225278;
+          1426881987,
+          1925078388,
+          2162078206;
+          2614888103,
+          3248222580;
+          3835390401,
+          4022224774,
+          264347078,
+          604807628,
+          770255983,
+          1249150122;
+          1555081692;
+          1996064986,
+          2554220882,
+          2821834349,
+          2952996808,
+          3210313671;
+          3336571891;
+          3584528711,
+          113926993,
+          338241895,
+          666307205;
+          773529912,
+          1294757372;
+          1396182291,
+          1695183700,
+          1986661051;
+          2177026350;
+          2456956037,
+          2730485921;
+          2820302411;
+          3259730800,
+          3345764771;
+          3516065817;
+          3600352804,
+          4094571909;
+          275423344,
+          430227734;
+          506948616;
+          659060556,
+          883997877;
+          958139571,
+          1322822218,
+          1537002063,
+          1747873779;
+          1955562222,
+          2024104815;
+          2227730452,
+          2361852424;
+          2428436474;
+          2756734187,
+          3204031479;
+          3329325298
+        }
+        local function R3E_517(R3E_963)
+          local R3E_852 = (buffer)["create"](256)
+          local R3E_624, R3E_391, R3E_285, R3E_473, R3E_638, R3E_529, R3E_386, R3E_742 = 0, 0, 0, 0, 0, 0, 0, 0
+          local R3E_815, R3E_694 = 0, 0
+          for R3E_917 = 0, 60, 4 do
+            R3E_537(R3E_852, R3E_917, R3E_346(R3E_963, R3E_917))
+          end;
+          for R3E_963 = 64, 252, 4 do
+            local R3E_624 = R3E_537(R3E_852, R3E_963 - 8)
+            local R3E_391 = R3E_537(R3E_852, R3E_963 - 60)
+            R3E_537(R3E_852, R3E_963, ((R3E_281((bit32)["rrotate"](R3E_624, 17), (bit32)["rrotate"](R3E_624, 19), (bit32)["rshift"](R3E_624, 10)) + R3E_537(R3E_852, R3E_963 - 28)) + R3E_281((bit32)["rrotate"](R3E_391, 7), (bit32)["rrotate"](R3E_391, 18), (bit32)["rshift"](R3E_391, 3))) + R3E_537(R3E_852, R3E_963 - 64))
+          end;
+          R3E_624 = R3E_537(R3E_963, 76)
+          R3E_391 = R3E_537(R3E_963, 80)
+          R3E_285 = R3E_537(R3E_963, 84)
+          R3E_473 = R3E_537(R3E_963, 88)
+          R3E_638 = R3E_537(R3E_963, 92)
+          R3E_529 = R3E_537(R3E_963, 96)
+          R3E_386 = R3E_537(R3E_963, 100)
+          R3E_742 = R3E_537(R3E_963, 104)
+          for R3E_963 = 1, 64, 1 do
+            R3E_815 = (((R3E_742 + R3E_281((bit32)["rrotate"](R3E_638, 6), (bit32)["rrotate"](R3E_638, 11), (bit32)["rrotate"](R3E_638, 25))) + R3E_281((bit32)["band"](R3E_638, R3E_529), (bit32)["band"]((bit32)["bnot"](R3E_638), R3E_386))) + (R3E_624)[R3E_963]) + R3E_537(R3E_852, R3E_963 * 4 - 4)
+            R3E_694 = R3E_281((bit32)["rrotate"](R3E_624, 2), (bit32)["rrotate"](R3E_624, 13), (bit32)["rrotate"](R3E_624, 22)) + R3E_281((bit32)["band"](R3E_624, R3E_391), (bit32)["band"](R3E_624, R3E_285), (bit32)["band"](R3E_391, R3E_285))
+            R3E_742 = R3E_386
+            R3E_386 = R3E_529
+            R3E_529 = R3E_638
+            R3E_638 = R3E_473 + R3E_815
+            R3E_473 = R3E_285
+            R3E_285 = R3E_391
+            R3E_391 = R3E_624
+            R3E_624 = R3E_815 + R3E_694
+          end;
+          for R3E_917, R3E_852 in {
+            R3E_624;
+            R3E_391,
+            R3E_285,
+            R3E_473;
+            R3E_638,
+            R3E_529,
+            R3E_386,
+            R3E_742
+          } do
+            R3E_537(R3E_963, 72 + R3E_917 * 4, R3E_537(R3E_963, 72 + R3E_917 * 4) + R3E_852)
+          end;
+        end;
+        local function R3E_281(R3E_624)
+          local R3E_391 = (buffer)["len"]
+          local R3E_285 = (buffer)["create"](108)
+          for R3E_963, R3E_917 in {
+            1779033703,
+            3144134277,
+            1013904242;
+            2773480762;
+            1359893119,
+            2600822924;
+            528734635;
+            1541459225
+          } do
+            R3E_537(R3E_285, 72 + R3E_963 * 4, R3E_917)
+          end;
+          local R3E_473 = R3E_537(R3E_285, 64)
+          local R3E_638 = 0
+          local R3E_529 = R3E_391(R3E_624)
+          while R3E_638 < R3E_529 do
+            local R3E_852 = (math)["min"](R3E_963 - R3E_473, R3E_529 - R3E_638)
+            R3E_386(R3E_285, R3E_473, R3E_624, R3E_638, R3E_852)
+            R3E_473 = R3E_473 + R3E_852
+            R3E_638 = R3E_638 + R3E_852
+            do
+              local R3E_963 = 57132
+              local R3E_917 = R3E_963 + 270
+            end;
+            if R3E_473 == R3E_963 then
+              R3E_517(R3E_285);
+              (buffer)["writef64"](R3E_285, 68, (buffer)["readf64"](R3E_285, 68) + 512)
+              R3E_473 = 0
+            end;
+          end;
+          R3E_537(R3E_285, 64, R3E_473)
+          local R3E_742 = (buffer)["create"](32)
+          local R3E_815 = R3E_537(R3E_285, 64);
+          (buffer)["writeu8"](R3E_285, R3E_815, 128)
+          do
+            local R3E_963 = {
+              37400;
+              true
+            }
+          end;
+          R3E_815 = R3E_815 + 1
+          if R3E_537(R3E_285, 64) < R3E_963 - R3E_852 then
+            while R3E_815 < R3E_963 - R3E_852 do
+              (buffer)["writeu8"](R3E_285, R3E_815, 0)
+              R3E_815 = R3E_815 + 1
+            end
+          else
+            while R3E_815 < R3E_963 do
+              (buffer)["writeu8"](R3E_285, R3E_815, 0)
+              R3E_815 = R3E_815 + 1
+            end;
+            R3E_517(R3E_285);
+            (buffer)["fill"](R3E_285, 0, 0, R3E_963 - R3E_852)
+          end;
+          do
+            if false then
+              R3E_963 = "bT8cr8aULJ"
+            end;
+          end;
+          local R3E_694 = (buffer)["readf64"](R3E_285, 68) + R3E_537(R3E_285, 64) * 8
+          for R3E_963 = 0, R3E_852 - 1, 1 do
+            (buffer)["writeu8"](R3E_285, 63 - R3E_963, (math)["floor"](R3E_694 / 2 ^ (8 * R3E_963)) % 256)
+          end;
+          R3E_517(R3E_285)
+          for R3E_963 = 0, 7, 1 do
+            R3E_537(R3E_742, R3E_963 * 4, R3E_346(R3E_537(R3E_285, 76 + R3E_963 * 4)))
+          end;
+          return R3E_742
+        end;
+        local R3E_473 = "983628938"
+        do
+          local R3E_963 = "SqVPVUs"
+        end;
+        do
+          local R3E_963 = true
+        end;
+        local R3E_638 = (buffer)["fromstring"](R3E_473:sub(1, 256))
+        local R3E_529 = R3E_281(R3E_638)
+        if (buffer)["len"](R3E_529) ~= 32 then
+          do
+            if false then
+            end;
+          end;
+          R3E_391()
+          do
+            local R3E_963 = false
+          end;
+        end;
+        local R3E_386 = R3E_281(R3E_638)
+        if (buffer)["readstring"](R3E_529, 0, 32) ~= (buffer)["readstring"](R3E_386, 0, 32) then
+          do
+            local R3E_963 = {
+              43956;
+              false
+            }
+          end;
+          R3E_391()
+          do
+            local R3E_963 = {
+              43226,
+              false
+            }
+          end;
+        end;
+        local R3E_742 = (buffer)["fromstring"](R3E_473:sub(1, 128) .. "x")
+        local R3E_815 = R3E_281(R3E_742)
+        if (buffer)["readstring"](R3E_529, 0, 32) == (buffer)["readstring"](R3E_815, 0, 32) then
+          do
+            if false then
+              R3E_963 = "TdEDOsmt2a6lUB"
+            end;
+          end;
+          R3E_391()
+        end;
+      end)
+    end;
+  end;
+end;

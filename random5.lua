@@ -1,2 +1,0 @@
-
-local c=game:GetService("ContentProvider");local id="rbxassetid://9120386436";local a="__A"..tostring(os.clock());local b="__B"..tostring(os.clock());local ok=pcall(function()c:RegisterEncryptedAsset(id,a);local x=c:ListEncryptedAssets();c:RegisterEncryptedAsset(id,b);local y=c:ListEncryptedAssets();c:UnregisterEncryptedAsset(id);local z=c:ListEncryptedAssets();local n=0;for _,v in x do if v==id then n+=1 end end;for _,v in y do if v==id then n+=1 end end;for _,v in z do if v==id then return false end end;return n==2 end);print(ok and"ud"or"dtc")

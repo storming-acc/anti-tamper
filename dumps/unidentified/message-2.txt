@@ -1,0 +1,844 @@
+-- ts a file that came from discord.gg/tbjBPTRnph
+-- luamullvad anti tamper and deobfusumucicated by wp1d
+-- obfuscation settings: (paranoid preset) https://media.discordapp.net/attachments/1489263535627178094/1572941673217134772/2026-11-19_130710.png?ex=6b003396&is=6afee216&hm=3cde0c3968518b66cf9d1fc9e9f1d968e6db197e02a34b58d5ad27bd8f8da4ff&format=webp&quality=lossless
+local CAP = {}
+local _Graw = _G
+local function cap(name) return rawget(_Graw, name) end
+CAP.rawget       = rawget
+CAP.rawset       = rawset
+CAP.rawequal     = rawequal
+CAP.type         = type
+CAP.tostring     = tostring
+CAP.tonumber     = tonumber
+CAP.error        = error
+CAP.pcall        = pcall
+CAP.xpcall       = xpcall
+CAP.setmetatable = setmetatable
+CAP.getmetatable = getmetatable
+CAP.assert       = assert
+CAP.next         = next
+CAP.pairs        = pairs
+CAP.ipairs       = ipairs
+CAP.select       = select
+CAP.unpack       = unpack or table.unpack
+CAP.gmatch       = string.gmatch
+CAP.schar        = string.char
+CAP.sbyte        = string.byte
+CAP.ssub         = string.sub
+CAP.sfind        = string.find
+CAP.tconcat      = table.concat
+CAP.tinsert      = table.insert
+CAP.floor        = math.floor
+CAP.min          = math.min
+CAP.max          = math.max
+CAP.time         = cap("os") and os.time
+CAP.clock        = cap("os") and os.clock
+CAP.co_create    = cap("coroutine") and coroutine.create
+CAP.co_resume    = cap("coroutine") and coroutine.resume
+CAP.co_status    = cap("coroutine") and coroutine.status
+CAP.task         = cap("task")
+CAP.typeof       = cap("typeof")
+CAP.debug        = cap("debug")
+CAP.loadstring   = loadstring
+CAP.load         = cap("load")
+CAP.setfenv      = cap("setfenv")
+CAP.getfenv      = cap("getfenv")
+CAP.game         = rawget(_Graw, "game")
+CAP.newcclosurelocal = rawget(_Graw, "newcclosurelocal")
+
+local BIT = cap("bit") or cap("bit32")
+local function bxor(a, b)
+    if BIT then return BIT.bxor(a % 4294967296, b % 4294967296) end
+    local r, m = 0, 1
+    for _ = 0, 7 do
+        local ha, hb = a % 2, b % 2
+        if ha ~= hb then r = r + m end
+        a = CAP.floor(a / 2)
+        b = CAP.floor(b / 2)
+        m = m * 2
+    end
+    return r
+end
+
+local CFG = {
+    ON_DETECT      = "withhold",
+    SOFT_THRESHOLD = 8,
+    DUCAVA_LIMIT   = 3,
+    YUHE_LIMIT     = 4,
+    PENALTY_TELO   = 8,
+    PENALTY_RUDAZI = 2,
+    SCORE_CAP      = 100,
+    LOG_RING       = 64,
+    BURN_S11_ITERS = 206337676,
+    BURN_VM_ITERS  = 658611448,
+    REEVAL_AT      = { 0.35, 1.25, 3.0 },
+    SELF_CHECK     = true,
+    VERBOSE        = false,
+}
+
+local function cfg_merge(u)
+    if CAP.type(u) ~= "table" then return end
+    for k, v in CAP.pairs(u) do
+        if CFG[k] ~= nil then CFG[k] = v end
+    end
+end
+
+local S = {
+    s = 0,
+    tr = 0,
+    f = {},
+    c = false,
+    th = 8,
+    n = 0, t0 = 0, m0 = 0, i0 = 0,
+    stage = 0,
+}
+local HI    = 0
+local SOFTN = 0
+local UNIQ  = {}
+local REG   = {}
+local LOG   = {}
+local BUS_LOST = false
+
+local function now_pair()
+    local d, cl = 0, 0
+    local ok1, t = CAP.pcall(CAP.time)
+    local ok2, c2 = CAP.pcall(CAP.clock)
+    if ok1 and CAP.type(t) == "number" then d = t end
+    if ok2 and CAP.type(c2) == "number" then cl = c2 end
+    return d, cl
+end
+
+local yuhe302 = 0
+local function hit(name, conf, sa, ta, flag)
+    local ts, cl = now_pair()
+    local r = REG[name]
+    if r == nil then
+        r = {
+            name = name, conf = conf, stage = S.stage, count = 0,
+            first_seen = ts, first_clk = cl,
+            last_seen = ts, last_clk = cl, status = "hit",
+        }
+        REG[name] = r
+    end
+    r.count = r.count + 1
+    r.last_seen = ts
+    r.last_clk = cl
+    r.stage = S.stage or r.stage
+    if conf == 2 then
+        HI = HI + 1
+        yuhe302 = yuhe302 + CFG.PENALTY_TELO
+    elseif conf == 1 then
+        yuhe302 = yuhe302 + CFG.PENALTY_RUDAZI
+        if UNIQ[name] == nil then
+            UNIQ[name] = true
+            SOFTN = SOFTN + 1
+        end
+    end
+    if conf >= 1 then
+        if sa then S.s = CAP.min(CFG.SCORE_CAP, (S.s or 0) + sa) end
+        if ta then S.tr = CAP.min(CFG.SCORE_CAP, (S.tr or 0) + ta) end
+    end
+    if flag and CAP.type(S.f) == "table" then S.f[flag] = true end
+    if CFG.VERBOSE then CAP.pcall(print, "AD:hit " .. CAP.tostring(name)) end
+    return true
+end
+
+local function unsupported(name, flag)
+    local ts, cl = now_pair()
+    local r = REG[name]
+    if r == nil then
+        r = {
+            name = name, conf = 0, stage = S.stage, count = 0,
+            first_seen = ts, first_clk = cl,
+            last_seen = ts, last_clk = cl, status = "unsupported",
+        }
+        REG[name] = r
+    else
+        r.status = "unsupported"
+        r.last_seen = ts
+        r.last_clk = cl
+    end
+    if flag and CAP.type(S.f) == "table" then S.f[flag] = true end
+    return true
+end
+
+local function log_stage(code)
+    if #LOG < CFG.LOG_RING then LOG[#LOG + 1] = { s = S.stage, r = code } end
+    return true
+end
+
+local function penalty_score()
+    local p = 0
+    if HI > 0 then p = p + 8 end
+    if SOFTN >= 2 then p = p + 4 * SOFTN end
+    return p
+end
+
+local function decide()
+    local kc = false
+    if HI > 0 then kc = true end
+    if SOFTN >= 2 and 4 * SOFTN >= CFG.SOFT_THRESHOLD then kc = true end
+    if kc then S.c = true end
+    return kc
+end
+
+local function djb2pair(s, from, to)
+    local a, b = 5381 % 65536, 52711 % 65536
+    for i = from, to do
+        local byte = CAP.sbyte(s, i)
+        a = (a + byte) % 65536
+        b = (b + a * 61 + byte * 31) % 65536
+    end
+    return a, b
+end
+
+local function fnvpair(s, from, to)
+    local a, b = 40389, 33052
+    for i = from, to do
+        local byte = CAP.sbyte(s, i) or 0
+        a = bxor(a % 256, byte) + a - a % 256
+        local am = (a * 16777619) % 4294967296
+        local bm = (b * 16777619) % 4294967296
+        local e = (am + bm * 65536) % 4294967296
+        a = e % 65536
+        b = CAP.floor(e / 65536)
+    end
+    return a, b
+end
+
+local function gogrbi(s)
+    local h = 2166136261
+    for i = 1, #s do
+        local byte = CAP.sbyte(s, i)
+        local x, r, m = h, 0, 1
+        for _ = 0, 7 do
+            if x % 2 ~= byte % 2 then r = r + m end
+            x = CAP.floor(x / 2)
+            byte = CAP.floor(byte / 2)
+            m = m * 2
+        end
+        h = (r * 16777619) % 4294967296
+    end
+    return h
+end
+
+local function derive_key(bytes, salt)
+    local k = {}
+    for i = 1, #bytes do
+        k[i] = (bytes[i] + (gogrbi(salt .. i) % 256)) % 256
+    end
+    return k
+end
+
+local B64ALPHA = "mPa/wUIEZMHgsOT0WecN1JorXYtdzxyhqL3uG+QAFl6i9SbB7jpvC2VnkRD4Kf85"
+
+local function decode_blob(h, k)
+    local d = {}
+    if CAP.type(h) ~= "string" or (#h % 4) ~= 0 or #h < 4 then return nil end
+    local m = {}
+    for i = 1, 64 do m[CAP.ssub(B64ALPHA, i, i)] = i - 1 end
+    for i = 1, #h, 4 do
+        local c1, c2 = CAP.ssub(h, i, i), CAP.ssub(h, i + 1, i + 1)
+        local c3, c4 = CAP.ssub(h, i + 2, i + 2), CAP.ssub(h, i + 3, i + 3)
+        local a, b = m[c1], m[c2]
+        if a == nil or b == nil then return nil end
+        local cc, dd = 0, 0
+        if c3 ~= "=" then cc = m[c3]; if cc == nil then return nil end end
+        if c4 ~= "=" then dd = m[c4]; if dd == nil then return nil end end
+        local v = a * 262144 + b * 4096 + cc * 64 + dd
+        d[#d + 1] = CAP.floor(v / 65536) % 256
+        if c3 ~= "=" then d[#d + 1] = CAP.floor(v / 256) % 256 end
+        if c4 ~= "=" then d[#d + 1] = v % 256 end
+    end
+    if CAP.type(k) ~= "table" or #k == 0 then return nil end
+    local s = 0
+    for i = 1, #k do s = (s * 257 + k[i] + 1) % 4294967296 end
+    if s == 0 then s = 1640531527 end
+    local o = {}
+    for i = 1, #d do
+        s = (s * 1664525 + 1013904223 + i * 29) % 4294967296
+        o[i] = CAP.schar((d[i] - CAP.floor(s / 65536) % 256) % 256)
+    end
+    return CAP.tconcat(o)
+end
+
+local function load_blob(blob, key)
+    local status = 91
+    local fn = nil
+    local src = decode_blob(blob, key)
+    if CAP.type(src) ~= "string" or #src == 0 then status = 210 end
+    local loader = CAP.loadstring
+    if CAP.type(loader) ~= "function" then loader = CAP.load end
+    if status == 91 and CAP.type(loader) ~= "function" then status = 52 end
+    if status == 91 then
+        local f2 = loader(src)
+        if CAP.type(f2) ~= "function" then status = 52 else fn = f2 end
+    end
+    if status == 91 and fn ~= nil then
+        local ok = CAP.pcall(fn)
+        if not ok then status = 212 end
+    end
+    log_stage(status)
+    return status, fn, src
+end
+
+local IDATA = "\5\73\138\88\229\9\255\140\162\144\209\151\210\137\3\101\127\155\38\62\36\160\41\25\48\235\242\216\193\177\89\39\11\187\209\35\238\158\36\195\187\249\157\52\1\152\43\177\250\250\202\82\174\212\151\243\252\126\175\16\37\211\196\135\84\219\18\9\65\52\32\250\57\0\18\80\191\182\147\91\229\59\15\86\30\185\193\164\114\240\90\188\225\12\170\54\121\178\49\50\226\2\163\84\15\35\238\215\180\26\58\28\25\202\47\220\146\74\183\209\41\1\98\176\4\36\142\169\62\145\88\215\225\141\248\84\106\148\180\213\175\21\208\20\250\245\14\186\132\164\189\142\213\197\222\100\110\180\46\180\247\182\65\209\115\75\71\102\217\155\192\8\208\130\101\93\6\9\54\38\86\239\179\155\109\112\216\150\25\251\43\136\179\81\40\89\251\187\187\244\65\129\42\13\253\241\81\103\6\251\121\120\48\85\113\201\242\31\197\171\151\91\179\30\32\251\60\136\33\63\14\51\238\181\115\93\146\142\21\102\148\109\80\250\67\241\160\100\0\199\4\76\190\200\136\68"
+local EXP = { djb2_a = 37862, djb2_b = 43498, fnv_a = 55270, fnv_b = 41468 }
+
+local function verify_self()
+    if not CFG.SELF_CHECK or #IDATA == 0 then return true end
+    local a, b = djb2pair(IDATA, 1, #IDATA)
+    if a ~= EXP.djb2_a or b ~= EXP.djb2_b then
+        hit("SELF_BLOB_DJB2", 2, 0, nil, "f_self")
+        return false
+    end
+    local fa, fb = fnvpair(IDATA, 1, #IDATA)
+    if fa ~= EXP.fnv_a or fb ~= EXP.fnv_b then
+        hit("SELF_BLOB_FNV", 2, 0, nil, "f_self")
+        return false
+    end
+    return true
+end
+
+local function rollcheck(data, expected_pairs, nchunks)
+    local seed = (gogrbi(CAP.tostring(#data)) * 61613 + 56419) % 16777216
+    local acc, bad, n = 0, 0, 0
+    local size = CAP.max(1, CAP.floor(#data / nchunks))
+    local pos = 1
+    while pos <= #data and n < nchunks do
+        local to = CAP.min(#data, pos + size - 1)
+        local a, b = djb2pair(data, pos, to)
+        n = n + 1
+        local ea = expected_pairs[(n - 1) * 2 + 1]
+        local eb = expected_pairs[(n - 1) * 2 + 2]
+        if ea and eb and (a ~= ea or b ~= eb) then bad = bad + 1 end
+        acc = (acc * 251 + a * 65536 + b + n * 97 + seed % 1) % 16777216
+        pos = to + 1
+    end
+    return acc, bad
+end
+
+local function bd_(f)
+    if CAP.typeof == "function" and CAP.debug
+       and CAP.type(CAP.debug.info) == "function" then
+        local oki, a, b, c, d, e, g = CAP.pcall(CAP.debug.info, f, "slnaf")
+        if oki and CAP.type(a) == "string" then
+            return { src = a, line = b, what = d, numparams = e, func = g }
+        end
+        return nil
+    end
+    if CAP.debug then
+        local ok, v = CAP.pcall(CAP.debug.getinfo, f, "Slf")
+        if ok and CAP.type(v) == "table" then
+            return { src = v.source, line = v.currentline, func = v.func }
+        end
+    end
+    return nil
+end
+
+local PROBES = {
+    { fn = "pcall",            ids = { "n9naqzk", "z5v0f", "qpkoh", "dk85fpo", "vnf6h" }, sig_id = "t4har",  nparams = 1, vararg = true },
+    { fn = "rawget",           ids = { "9hnnx4p", "gyu8lnm", "w1qww", "tlyhy", "zir1pg" }, sig_id = "4tk1ctm", nparams = 2, vararg = false },
+    { fn = "rawset",           ids = { "zmd5an", "lwgggf", "zvholq", "jxilu2", "8of0w" },  sig_id = "95tj3",  nparams = 3, vararg = false },
+    { fn = "rawequal",         ids = { "wjpgqb", "av0eav8", "3w1eudu", "468tnp", "etvc5y" }, sig_id = "6k4s5v9", nparams = 2, vararg = false },
+    { fn = "setmetatable",     ids = { "5d433v", "xhrg2l", "sljq3g", "eufsgc", "1wnn79" },  sig_id = "9v4uaa", nparams = 2, vararg = false },
+    { fn = "type",             ids = { "nhhxjpz", "3ev33b", "ueobkfa", "g6kv8", "r2bg3" },  sig_id = "00frmi", nparams = 1, vararg = false },
+    { fn = "tostring",         ids = { "535dswt", "3n4ehpb", "4pnq4s", "gdopg", "kjdfyj" }, sig_id = "0ybkxt4", nparams = 1, vararg = false },
+    { fn = "coroutine.create", ids = { "dzjto", "xvwja", "q26xew", "6icwj" } },
+    { fn = "string.char",      ids = { "rzcvd", "p04nji9", "kgeksa", "qr0ajjt" } },
+    { fn = "assert",           ids = { "thh1bsr", "kvfq25", "5d597o1", "3xpsran" } },
+    { fn = "coroutine.status", ids = { "qu4k3", "swrd1", "jqpos", "vfo4af" } },
+    { fn = "xpcall",           ids = { "0zd1wf", "syd40", "v6pryj", "i5637" } },
+    { fn = "table.insert",     ids = { "irozzo", "bkgso", "h5h9omc", "fcupw3" } },
+    { fn = "string.sub",       ids = { "ap3bw2n", "3fkzv", "30i10", "8r4mvs0" } },
+    { fn = "table.concat",     ids = { "ce5wp3r", "x4ca6kf", "jt2ut", "mbo7t" } },
+    { fn = "tonumber",         ids = { "ywo6x", "7s5qmf5", "7p45tcr", "j2i5eez" } },
+}
+
+local function get_target(fnpath)
+    local cur = _Graw
+    for part in CAP.gmatch(fnpath, "[^.]+") do
+        if CAP.type(cur) ~= "table" then return nil end
+        cur = cur[part]
+    end
+    return cur
+end
+
+local BASELINE_PCALL, BASELINE_RAWGET, EMPTY_SRC
+local function probe_baseline()
+    BASELINE_PCALL  = bd_(CAP.pcall)
+    BASELINE_RAWGET = bd_(CAP.rawget)
+    local ok, v = CAP.pcall(bd_, function() end)
+    if ok and v ~= nil then EMPTY_SRC = v.src end
+    if BASELINE_PCALL and BASELINE_PCALL.line ~= nil and BASELINE_PCALL.line ~= -1 then
+        hit("ah2sol5", 2, 0, nil, "f_bd")
+    end
+    if BASELINE_RAWGET and BASELINE_RAWGET.line ~= nil and BASELINE_RAWGET.line ~= -1 then
+        hit("ypgkapv", 2, 0, nil, "f_bd")
+    end
+    if BASELINE_PCALL == nil and BASELINE_RAWGET == nil then
+        unsupported("gf8r4u", "f_bd")
+    end
+end
+
+local function probe_all()
+    local bsx = false
+    if BASELINE_PCALL ~= nil and BASELINE_RAWGET ~= nil
+       and BASELINE_PCALL.src == BASELINE_RAWGET.src then bsx = true end
+    local setfenv = CAP.setfenv
+    for _, pr in CAP.ipairs(PROBES) do
+        local target = get_target(pr.fn)
+        if CAP.type(target) ~= "function" then
+            unsupported("PRIMITIVE_MISSING_" .. pr.fn, "f_bd")
+        else
+            local info = bd_(target)
+            if CAP.type(setfenv) == "function" then
+                local okf = CAP.pcall(setfenv, target, {})
+                if okf then hit(pr.ids[1], 2, 0, nil, "f_bd") end
+            end
+            if info ~= nil then
+                if bsx and info.src ~= BASELINE_PCALL.src then
+                    hit(pr.ids[2], 2, 0, nil, "f_bd")
+                end
+                if bsx and EMPTY_SRC and info.src == EMPTY_SRC then
+                    hit(pr.ids[3], 2, 0, nil, "f_bd")
+                end
+                if info.line ~= nil and info.line ~= -1 then
+                    hit(pr.ids[4], 2, 0, nil, "f_bd")
+                end
+                if CAP.typeof == "function" and pr.ids[5] ~= nil
+                   and info.func ~= nil and info.func ~= target then
+                    hit(pr.ids[5], 2, 0, nil, "f_bd")
+                end
+                if CAP.typeof == "function" and pr.sig_id ~= nil
+                   and CAP.type(info.numparams) == "number"
+                   and CAP.type(info.what) == "boolean" then
+                    if info.numparams ~= pr.nparams or info.what ~= pr.vararg then
+                        hit(pr.sig_id, 1, 0, nil, "f_bd")
+                    end
+                end
+            else
+                unsupported("INFO_NIL_" .. pr.fn, "f_bd")
+            end
+        end
+    end
+    if CAP.type(setfenv) == "function" then
+        if CAP.pcall(setfenv, -613441, {}) then hit("4l3t5p", 2, 0, nil, "f_bd") end
+    end
+    if CAP.type(CAP.getfenv) == "function" then
+        if CAP.pcall(CAP.getfenv, -447917) then hit("cgozw", 2, 0, nil, "f_bd") end
+    end
+end
+
+local function error_canaries()
+    local ok1, r1 = CAP.pcall(function()
+        local _, msg = CAP.pcall(CAP.error, { m = 1 })
+        if _ or CAP.type(msg) ~= "table" or msg.m ~= 1 then return false end
+        return true
+    end)
+    if ok1 and r1 == false then hit("w162vmm", 2, 0, nil, "f_err") end
+
+    local ok2, r2 = CAP.pcall(function()
+        local wat, holiga = CAP.pcall(function() CAP.error(nil) end)
+        if wat or holiga ~= nil then return false end
+        return true
+    end)
+    if ok2 and r2 == false then hit("64qiw", 2, 0, nil, "f_err") end
+
+    local ok3, r3 = CAP.pcall(function()
+        local ziped, msg = CAP.pcall(function() CAP.error("E") end)
+        if ziped or CAP.type(msg) ~= "string" then return false end
+        return CAP.sfind(msg, ":", 1, true) ~= nil
+    end)
+    if ok3 and r3 == false then hit("7yo95", 2, 0, nil, "f_err") end
+
+    local ok4, r4 = CAP.pcall(function()
+        local _, s = CAP.pcall(CAP.tostring, _Graw)
+        if CAP.type(s) ~= "string" then return false end
+        return CAP.ssub(s, 1, 7) == "table: "
+    end)
+    if ok4 and r4 == false then hit("fklso", 2, 0, nil, "f_err") end
+
+    local ok5, r5 = CAP.pcall(function()
+        local _, msg = CAP.pcall(function() CAP.error("303365", 0) end)
+        if _ or msg ~= "303365" then return false end
+        return true
+    end)
+    if ok5 and r5 == false then hit("8j341", 2, 0, nil, "f_err") end
+
+    local ok6, r6 = CAP.pcall(function()
+        local okx, msg = CAP.xpcall(function() CAP.error("330727", 0) end,
+            function(m) return "H:" .. CAP.tostring(m) end)
+        if okx or msg ~= "H:330727" then return false end
+        return true
+    end)
+    if ok6 and r6 == false then hit("v7fg4g", 2, 0, nil, "f_err") end
+end
+
+local function env_canaries()
+    local ingame = false
+    local okg, vg = CAP.pcall(function()
+        if CAP.type(CAP.game) ~= "userdata" and CAP.type(CAP.game) ~= "table" then return false end
+        if CAP.typeof ~= "function" then return false end
+        if CAP.typeof(CAP.game) ~= "Instance" then return false end
+        return true
+    end)
+    if okg and vg == true then ingame = true end
+    if not ingame then return end
+
+    local function telo(id)     hit("ENV_" .. id, 2, 0, nil, "f_env") end
+    local function rudazi13(id) hit("ENV_" .. id, 1, 0, nil, "f_env") end
+
+    if CAP.pcall(function() return cap("require")("@lune/fs") end) then telo("hhkph1") end
+    if CAP.type(_VERSION) == "string" and _VERSION ~= "Luau" then telo("u80ee7") end
+    local okS, isStudio = CAP.pcall(function()
+        return CAP.game:GetService("RunService"):IsStudio()
+    end)
+    if okS and isStudio == true then telo("29qz1gc") end
+    local okU, uok = CAP.pcall(function()
+        local v = UDim2.new(0.5, 10, 0.3, 5)
+        return v.X.Scale == 0.5 and v.X.Offset == 10 and v.Y.Scale == 0.3 and v.Y.Offset == 5
+    end)
+    if okU and uok == false then telo("8pr3z5a") end
+    local okC, cok = CAP.pcall(function()
+        local a = Color3.fromRGB(255, 0, 0)
+        local b = Color3.new(0.5, 0.5, 0.5)
+        return a.R == 1 and a.G == 0 and a.B == 0 and b.R == 0.5 and b.G == 0.5 and b.B == 0.5
+    end)
+    if okC and cok == false then telo("xl5cy") end
+    local okE, eok = CAP.pcall(function()
+        local e = Enum.SortOrder.LayoutOrder
+        return e ~= nil and e.Value ~= nil and CAP.tostring(e):sub(1, 15) == "Enum.SortOrder."
+    end)
+    if okE and eok == false then telo("qwynn7m") end
+    local okF, fok = CAP.pcall(function()
+        local cf = CFrame.new(1, 2, 3)
+        local p = cf.Position
+        return p.X == 1 and p.Y == 2 and p.Z == 3 and cf:Inverse() ~= nil
+    end)
+    if okF and fok == false then telo("scno3") end
+    local okI, iok = CAP.pcall(function()
+        local part = Instance.new("Part")
+        local sig = part:GetPropertyChangedSignal("Name")
+        local res = sig ~= nil and sig.IsA ~= nil and sig:IsA("RBXScriptSignal")
+        part:Destroy()
+        return res
+    end)
+    if okI and iok == false then telo("q2t9fi4") end
+    local okP, pok = CAP.pcall(function()
+        local a = Instance.new("Part"); a.Name = "wowi"
+        local b = Instance.new("Part"); b.Parent = a
+        local ok2 = a:FindFirstChild("Part") == b
+        local c = a:Clone()
+        local ok3 = c ~= nil and c.Name == "wowi"
+        if c ~= nil then c:Destroy() end
+        a:Destroy()
+        return ok2 and ok3
+    end)
+    if okP and pok == false then telo("zf9ugq9") end
+    local okV, vok = CAP.pcall(function()
+        local s = CAP.game:GetService("VoiceChatService")
+        return CAP.type(s.joinVoice) == "function" and CAP.type(s.rejoinVoice) == "function"
+    end)
+    if okV and vok == false then rudazi13("i1iox") end
+    local okSS, ssok = CAP.pcall(function()
+        local s = CAP.game:GetService("SoundService")
+        return CAP.type(s.GetAudioInstances) == "function" and CAP.type(s.GetInputDevices) == "function"
+    end)
+    if okSS and ssok == false then rudazi13("2i0hi") end
+    if CAP.type(cap("Drawing")) == "table" and CAP.type(cap("setrenderproperty")) == "function"
+       and CAP.type(cap("getrenderproperty")) == "function" then
+        local okD, dok = CAP.pcall(function()
+            local d = Drawing.new("Square")
+            setrenderproperty(d, "Size", Vector2.new(40, 25))
+            setrenderproperty(d, "Visible", true)
+            local sz = getrenderproperty(d, "Size")
+            local vis = getrenderproperty(d, "Visible")
+            local live = CAP.type(cap("isrenderobj")) == "function"
+                and isrenderobj(d) and d.__OBJECT_EXISTS == true
+            d:Destroy()
+            return sz ~= nil and vis == true and live == true and d.__OBJECT_EXISTS == false
+        end)
+        if okD and dok == false then rudazi13("k3cq75x") end
+    end
+    if yuhe302 >= CFG.YUHE_LIMIT * 8 then
+        hit("YUHE_GATE", 2, 0, nil, "f_env")
+    end
+end
+
+local trap_mt_reads = 0
+local trap_dummy = setmetatable({}, {
+    __index = function(_, key) trap_mt_reads = trap_mt_reads + 1; return key end,
+})
+
+local function env_trap()
+    local before = trap_mt_reads
+    local _ = trap_dummy.q
+    local after = trap_mt_reads
+    return (after - before) ~= 1
+end
+
+local ENV_CAPTURE = nil
+local function capture_env()
+    if CAP.getfenv then
+        local ok, e = CAP.pcall(CAP.getfenv, 1)
+        if ok and CAP.type(e) == "table" then ENV_CAPTURE = e return end
+    end
+    ENV_CAPTURE = _Graw
+end
+
+local function hook_sweep()
+    local mask = 0
+    local ok, res = CAP.pcall(function()
+        local m = 0
+        if CAP.debug ~= nil then m = m + 1 end
+        if cap("hookfunction") ~= nil then m = m + 2 end
+        if CAP.getfenv ~= nil and ENV_CAPTURE ~= nil
+           and CAP.getfenv(hook_sweep) ~= ENV_CAPTURE then m = m + 8 end
+        if CAP.debug ~= nil and CAP.debug.gethook ~= nil
+           and CAP.debug.gethook() ~= nil then m = m + 4 end
+        return m
+    end)
+    if ok and CAP.type(res) == "number" then mask = res end
+    return mask
+end
+
+local BURN1 = "\227\253\064\145\045\058\082\105\176\174\120\232\222\121\093\096"
+local BURN2 = "\174\084\111\093\135\204\199\100\051\177\065\050\046\126\218\041"
+local g_puj = 0
+
+local function burn(iterations, blob, mode)
+    local h = 0
+    for i = 0, iterations do
+        if mode == 1 then
+            h = (h * (i % 11 + 1) + i * 158) % 4294967296
+            g_puj = i % 256 + 1
+            h = h + (CAP.sbyte(blob, g_puj) or 0)
+            h = (h + h) % 4294967296
+        else
+            h = (h * (i % 175 + 1) + i * 138) % 4294967296
+            g_puj = i % 256 + 1
+            h = h + (CAP.sbyte(blob, g_puj) or 0)
+            h = (h + h) % 4294967296
+        end
+    end
+    return h
+end
+
+local ducava = 0
+local function ducava_add(n)
+    ducava = ducava + n
+    if CFG.VERBOSE then CAP.pcall(print, "AD:ducava+=" .. CAP.tostring(n)) end
+end
+
+local function audit()
+    if S.c or BUS_LOST then return false end
+
+    CAP.pcall(probe_all)
+    CAP.pcall(error_canaries)
+    CAP.pcall(env_canaries)
+
+    local okv, selfok = CAP.pcall(verify_self)
+    if okv == true and selfok == false then
+        ducava_add(9)
+    end
+
+    local mask = hook_sweep()
+    if mask >= 4 then ducava_add(1) end
+    if mask >= 8 then ducava_add(1) end
+
+    local okt, tainted = CAP.pcall(env_trap)
+    if okt == true and tainted == true then
+        ducava_add(1)
+        hit("ENV_MUTATION_TRAP", 1, 0, nil, "f_trap")
+    end
+
+    if yuhe302 >= CFG.YUHE_LIMIT * CFG.PENALTY_TELO then
+        ducava_add(3)
+    end
+
+    CAP.pcall(decide)
+    if S.c then ducava_add(CFG.DUCAVA_LIMIT) end
+    return (not S.c) and ducava < CFG.DUCAVA_LIMIT
+end
+
+local function schedule_reeval()
+    local function reeval()
+        CAP.pcall(decide)
+        if S.c then return end
+        CAP.pcall(audit)
+    end
+    local tk = CAP.task
+    if CAP.type(tk) == "table" and CAP.type(tk.spawn) == "function" then
+        for _, dt in CAP.ipairs(CFG.REEVAL_AT) do
+            tk.spawn(function()
+                if CAP.type(tk.wait) == "function" then tk.wait(dt) end
+                reeval()
+            end)
+        end
+    else
+        reeval()
+    end
+end
+
+local REPORT_META = nil
+
+local function run(payload, ...)
+    S.stage = S.stage + 1
+    CAP.pcall(probe_baseline)
+    CAP.pcall(verify_self)
+
+    if CAP.type(S.f) ~= "table" then
+        BUS_LOST = true
+        hit("BUS_IDENTITY_LOST", 2, 0, nil, "f_bus")
+    end
+
+    CAP.pcall(audit)
+
+    local okd, dv = CAP.pcall(decide)
+    local compromised = (okd and dv == true) or (not okd) or BUS_LOST
+        or ducava >= CFG.DUCAVA_LIMIT
+
+    if compromised then
+        log_stage(0)
+        if CFG.ON_DETECT ~= "silent" then
+            if CFG.ON_DETECT == "return" then
+                hit("PAYLOAD_WITHHELD", 2, 0, nil, "f_withheld")
+                return nil, "PAYLOAD_WITHHELD"
+            end
+            CAP.pcall(burn, CFG.BURN_S11_ITERS, BURN1, 1)
+        end
+        hit("PAYLOAD_WITHHELD", 2, 0, nil, "f_withheld")
+        return nil, "PAYLOAD_WITHHELD"
+    end
+
+    local fn = payload
+    if CAP.type(CAP.newcclosurelocal) == "function" then
+        local okw, wrapped = CAP.pcall(CAP.newcclosurelocal, payload)
+        if okw and CAP.type(wrapped) == "function" then fn = wrapped end
+    end
+
+    local pok, perr = CAP.pcall(fn, ...)
+    if not pok then
+        REPORT_META = perr
+        if CFG.VERBOSE then CAP.pcall(print, "AD:payload error " .. CAP.tostring(perr)) end
+    end
+
+    if ducava >= CFG.DUCAVA_LIMIT or S.c then
+        CAP.pcall(burn, CFG.BURN_VM_ITERS, BURN2, 2)
+        hit("PAYLOAD_WITHHELD_RUNTIME", 2, 0, nil, "f_withheld")
+        return nil, "PAYLOAD_WITHHELD_RUNTIME"
+    end
+
+    schedule_reeval()
+    return true, perr
+end
+
+local AntiDump = {}
+
+function AntiDump.run(payload, ...) return run(payload, ...) end
+
+function AntiDump.audit()
+    local ok, res = CAP.pcall(audit)
+    if ok then return res end
+    return false, "AUDIT_ERROR"
+end
+
+function AntiDump.heartbeat()
+    CAP.pcall(audit)
+    if ducava >= CFG.DUCAVA_LIMIT or S.c then
+        CAP.pcall(burn, CFG.BURN_VM_ITERS, BURN2, 2)
+        return false, "WITHHELD"
+    end
+    return true
+end
+
+function AntiDump.reeval()
+    CAP.pcall(decide)
+    return not S.c
+end
+
+function AntiDump.isCompromised()
+    CAP.pcall(decide)
+    return S.c or BUS_LOST
+end
+
+function AntiDump.isDead() return ducava >= CFG.DUCAVA_LIMIT end
+
+function AntiDump.status()
+    return {
+        compromised = S.c, bus_lost = BUS_LOST,
+        hard_hits = HI, soft_hits = SOFTN,
+        score = S.s, trust = S.tr,
+        ducava = ducava, yuhe302 = yuhe302,
+        penalty = penalty_score(), stage = S.stage,
+    }
+end
+
+function AntiDump.report()
+    local out = {}
+    for k, v in CAP.pairs(REG) do out[k] = v end
+    return out
+end
+
+function AntiDump.log()
+    local out = {}
+    for i = 1, #LOG do out[i] = LOG[i] end
+    return out
+end
+
+function AntiDump.flags() return S.f end
+function AntiDump.lastError() return REPORT_META end
+function AntiDump.configure(u) cfg_merge(u) end
+
+function AntiDump.load_blob(blob, keytable)
+    local k = derive_key(keytable or {}, "")
+    local status, fn, src = load_blob(blob, k)
+    for i = 1, #k do k[i] = 0 end
+    return status, fn, src
+end
+
+function AntiDump.protect_data(data, nchunks)
+    local np = nchunks or 8
+    local expected = {}
+    local size = CAP.max(1, CAP.floor(#data / np))
+    local pos = 1
+    while pos <= #data do
+        local to = CAP.min(#data, pos + size - 1)
+        local a, b = djb2pair(data, pos, to)
+        expected[#expected + 1] = a
+        expected[#expected + 1] = b
+        pos = to + 1
+    end
+    return function()
+        local _, bad = rollcheck(data, expected, np)
+        if bad > 0 then
+            ducava_add(CAP.min(bad, 3) + 1)
+            hit("PROTECT_DATA_FAIL", 2, 0, nil, "f_self")
+            return false, bad
+        end
+        return true, 0
+    end
+end
+
+capture_env()
+CAP.pcall(probe_baseline)
+CAP.pcall(verify_self)
+CAP.pcall(probe_all)
+CAP.pcall(error_canaries)
+CAP.pcall(env_canaries)
+CAP.pcall(decide)
+
+local MT_LOCKED = false
+CAP.pcall(function()
+    local mt = CAP.getmetatable(S) or {}
+    CAP.rawset(mt, "__metatable", "RG")
+    CAP.rawset(mt, "__newindex", function() end)
+    CAP.setmetatable(S, mt)
+    MT_LOCKED = true
+end)
+if not MT_LOCKED then
+    unsupported("lock failed", "f_bus")
+end
+
+return AntiDump
