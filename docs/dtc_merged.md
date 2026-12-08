@@ -3,7 +3,7 @@
 A single merged DTC (Detect The Cheat) environment suite built from this repo's
 individual DTC probes **and** the readable anti-tamper dumps.
 
-- **Script:** [`dtc_merged.lua`](dtc_merged.lua) - 227 checks, 22 groups
+- **Script:** [`dtc_merged.lua`](../dtc_merged.lua) - 227 checks, 22 groups
 - **Output:** prints `pass` when nothing failed, `dtc` when at least one check failed
 - **Set `VERBOSE = true`** at the top of the file to print every individual check
 - **No dependencies:** pure Luau/Lua, no `require`, no network, no file I/O

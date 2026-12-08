@@ -248,7 +248,7 @@ reg("runtime/native_identity", function()
     expect(stopped == 99 and sum == 10 and calls == 2, "foreachi early return")
     expect(table.getn({ 10, 20, 30 }) == 3 and table.getn({}) == 0, "table.getn")
     return true
-end, { "hi.lua", "random3.lua", "100percent im cooked dtc.txt" })
+end, { "dumps/unidentified/hi.lua", "probes/bit32/bitwise/01.lua", "dumps/unidentified/100percent.txt" })
 
 -- src: hi.lua, voidbenchmark.lua
 reg("runtime/bit32_semantics", function()
@@ -259,7 +259,7 @@ reg("runtime/bit32_semantics", function()
     expect(bit32.lshift(1, 4) == 16 and bit32.rshift(16, 4) == 1, "shifts")
     expect(bit32.bnot(0) == 0xFFFFFFFF, "bnot")
     return true
-end, { "hi.lua", "voidbenchmark.lua" })
+end, { "dumps/unidentified/hi.lua", "suites/voidbenchmark.lua" })
 
 -- src: voidbenchmark.lua, shit379.lua
 reg("runtime/corelib_semantics", function()
@@ -300,7 +300,7 @@ reg("runtime/corelib_semantics", function()
     expect(Enum.Material.Plastic.Name == "Plastic", "Plastic name")
     expect(Enum.Material.Plastic.EnumType == Enum.Material, "Plastic EnumType")
     return true
-end, { "voidbenchmark.lua", "shit379.lua", "shit160.lua" })
+end, { "suites/voidbenchmark.lua", "probes/datatypes/vector3/14.lua", "probes/stdlib/global-presence-1/06.lua" })
 
 -- src: hi.lua
 reg("runtime/math_special_values", function()
@@ -318,7 +318,7 @@ reg("runtime/math_special_values", function()
     expect(math.isfinite(inf) == false, "isfinite(huge)")
     expect(math.isfinite(nan) == false, "isfinite(nan)")
     return true
-end, { "hi.lua" })
+end, { "dumps/unidentified/hi.lua" })
 
 -- src: voidbenchmark.lua, shit363.lua
 reg("runtime/table_freeze_clone", function()
@@ -344,7 +344,7 @@ reg("runtime/table_freeze_clone", function()
         expect(src[2] == 20 and copy[2] == 99 and copy.k == "v", "clone isolation")
     end
     return true
-end, { "voidbenchmark.lua", "shit363.lua" })
+end, { "suites/voidbenchmark.lua", "probes/envlocking/metatable/06.lua" })
 
 -- src: shit361.lua
 reg("runtime/utf8_semantics", function()
@@ -361,7 +361,7 @@ reg("runtime/utf8_semantics", function()
     local badLen, badPos = utf8.len("ok\xFFbad")
     expect(badLen == nil and badPos == 3, "invalid byte position")
     return true
-end, { "shit361.lua" })
+end, { "probes/strings/utf8/01.lua" })
 
 -- src: shit362.lua
 reg("runtime/string_pack_unpack", function()
@@ -377,7 +377,7 @@ reg("runtime/string_pack_unpack", function()
     expect(near(v3, 1.5, 1e-6) and near(v4, -3.25, 1e-6), "unpack floats")
     expect(nxt == 19, "unpack cursor")
     return true
-end, { "shit362.lua" })
+end, { "probes/strings/pack-unpack/01.lua" })
 
 -- src: shit243.lua
 reg("runtime/newproxy_semantics", function()
@@ -389,7 +389,7 @@ reg("runtime/newproxy_semantics", function()
     local proxied = newproxy(true)
     expect(type(getmetatable(proxied)) == "table", "newproxy(true) metatable")
     return true
-end, { "shit243.lua" })
+end, { "probes/stdlib/global-presence-4/17.lua" })
 
 -- src: shit245.lua
 reg("runtime/collectgarbage_stats", function()
@@ -403,7 +403,7 @@ reg("runtime/collectgarbage_stats", function()
         expect(type(g) == "number" and g > 0, "gcinfo")
     end
     return true
-end, { "shit245.lua" })
+end, { "probes/stdlib/global-presence-4/19.lua" })
 
 -- src: voidbenchmark.lua
 reg("runtime/string_metatable", function()
@@ -411,7 +411,7 @@ reg("runtime/string_metatable", function()
     expect(ok and type(mt) == "table", "string metatable")
     expect(mt.__index == string, "string __index")
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: voidbenchmark.lua
 reg("runtime/pcall_error_returns", function()
@@ -431,7 +431,7 @@ reg("runtime/pcall_error_returns", function()
     end)
     expect(xok == false and xmsg == "handled:LFAT", "xpcall handler")
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: hi.lua, voidbenchmark.lua
 reg("runtime/coroutine_semantics", function()
@@ -453,7 +453,7 @@ reg("runtime/coroutine_semantics", function()
     end)
     expect(wrapped() == "w", "coroutine.wrap")
     return true
-end, { "hi.lua", "voidbenchmark.lua" })
+end, { "dumps/unidentified/hi.lua", "suites/voidbenchmark.lua" })
 
 --============================================================
 -- GROUP: compiler  (loadstring / closure introspection)
@@ -479,7 +479,7 @@ reg("compiler/loadstring_environment", function()
         expect(scoped() == "TSagp", "setfenv chunk environment")
     end
     return true
-end, { "voidbenchmark.lua", "shit392.lua" })
+end, { "suites/voidbenchmark.lua", "probes/stdlib/global-presence-5/24.lua" })
 
 -- src: voidbenchmark.lua, shit385.lua
 reg("compiler/function_env_boundary", function()
@@ -496,7 +496,7 @@ reg("compiler/function_env_boundary", function()
     setfenv(luaFn, private)
     expect(rawequal(getfenv(luaFn), private), "setfenv lua function")
     return true
-end, { "voidbenchmark.lua", "shit385.lua" })
+end, { "suites/voidbenchmark.lua", "probes/stdlib/global-presence-5/21.lua" })
 
 -- src: shit381.lua
 reg("compiler/locked_metatable", function()
@@ -514,7 +514,7 @@ reg("compiler/locked_metatable", function()
     end), "__index bypass")
     expect(rawget(obj, "missing") == nil, "rawget saw __index value")
     return true
-end, { "shit381.lua" })
+end, { "probes/envlocking/metatable/07.lua" })
 
 -- src: voidbenchmark.lua, shit385.lua, shit321.lua
 reg("compiler/closure_introspection", function()
@@ -528,7 +528,7 @@ reg("compiler/closure_introspection", function()
     expect(debug.info(Instance.new, "s") == "[C]", "debug.info source")
     expect(debug.info(function() end, "s") ~= "[C]", "lua source reported as C")
     return true
-end, { "voidbenchmark.lua", "shit385.lua", "shit321.lua" })
+end, { "suites/voidbenchmark.lua", "probes/stdlib/global-presence-5/21.lua", "probes/debug/getinfo-contract/01.lua" })
 --============================================================
 -- GROUP: datatypes (value type semantics and float edge cases)
 --============================================================
@@ -553,7 +553,7 @@ reg("datatypes/vector3_semantics", function()
         expect(alias.Magnitude == 5, "vector.create magnitude")
     end
     return true
-end, { "voidbenchmark.lua", "shit322.lua" })
+end, { "suites/voidbenchmark.lua", "probes/stdlib/global-presence-5/11.lua" })
 
 -- src: hi.lua, shit322.lua
 reg("datatypes/vector3_float_edges", function()
@@ -574,7 +574,7 @@ reg("datatypes/vector3_float_edges", function()
         expect(1 / q.Z == -math.huge, "negative zero lost")
     end
     return true
-end, { "hi.lua", "shit322.lua" })
+end, { "dumps/unidentified/hi.lua", "probes/stdlib/global-presence-5/11.lua" })
 
 -- src: t013.lua
 reg("datatypes/vector3_subnormal", function()
@@ -585,7 +585,7 @@ reg("datatypes/vector3_subnormal", function()
     expect(typeof(result) == "Vector3", "subnormal typeof")
     expect(result.X == 0 and result.Y == 0 and result.Z == 0, "subnormal flushed")
     return true
-end, { "t013.lua" })
+end, { "probes/datatypes/vector3/19.lua" })
 
 -- src: t014.lua
 reg("datatypes/vector2_float32_precision", function()
@@ -596,14 +596,14 @@ reg("datatypes/vector2_float32_precision", function()
     expect(ok, "Vector2 divide errored")
     expect(x == 0.111111119389534 and y == 0.047619052231311798, "float32 rounding")
     return true
-end, { "t014.lua" })
+end, { "probes/datatypes/vector2/03.lua" })
 
 -- src: shit315.lua
 reg("datatypes/vector2_dot", function()
     local v = Vector2.new(3, 4)
     expect(v:Dot(Vector2.new(5, 6)) == 39, "Vector2 Dot")
     return true
-end, { "shit315.lua" })
+end, { "probes/datatypes/vector2/02.lua" })
 
 -- src: shit316.lua, shit317.lua, shit318.lua
 reg("datatypes/vector3_cross_identities", function()
@@ -614,7 +614,7 @@ reg("datatypes/vector3_cross_identities", function()
     local p = Vector3.new(1, 2, 3):Cross(Vector3.new(4, 5, 6))
     expect(math.abs(p:Dot(u)) < 1e-6 and math.abs(p:Dot(w)) < 1e-6, "orthogonality")
     return true
-end, { "shit316.lua", "shit317.lua", "shit318.lua" })
+end, { "probes/datatypes/vector3/03.lua", "probes/datatypes/vector3/04.lua", "probes/datatypes/vector3/05.lua" })
 
 -- src: shit170.lua
 reg("datatypes/vector3_coercion", function()
@@ -622,7 +622,7 @@ reg("datatypes/vector3_coercion", function()
     expect(tostring(v) == "0, 2, 3", "string component coercion")
     expect(v.X == 0, "coerced component")
     return true
-end, { "shit170.lua" })
+end, { "probes/stdlib/global-presence-1/16.lua" })
 
 -- src: shit173.lua
 reg("datatypes/vector3_tostring", function()
@@ -631,7 +631,7 @@ reg("datatypes/vector3_tostring", function()
     expect(tostring(Vector3.xAxis) == "1, 0, 0", "xAxis")
     expect(tostring(Vector3.new(1e20, 0, 0)) == "100000002004087730000, 0, 0", "float32 large")
     return true
-end, { "shit173.lua" })
+end, { "probes/stdlib/global-presence-1/19.lua" })
 
 -- src: voidbenchmark.lua, shit376.lua
 reg("datatypes/cframe_semantics", function()
@@ -651,7 +651,7 @@ reg("datatypes/cframe_semantics", function()
     local g = CFrame.Angles(.7, 1.3, -.4)
     expect(near(g.RightVector:Dot(g.UpVector), 0) and near(g.UpVector:Dot(g.LookVector), 0), "orthonormal basis")
     return true
-end, { "voidbenchmark.lua", "shit376.lua" })
+end, { "suites/voidbenchmark.lua", "probes/datatypes/vector3/13.lua" })
 
 -- src: shit174.lua
 reg("datatypes/cframe_tostring", function()
@@ -659,7 +659,7 @@ reg("datatypes/cframe_tostring", function()
     expect(tostring(CFrame.identity) == "0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1", "CFrame.identity")
     expect(typeof(CFrame.new()) == "CFrame", "typeof")
     return true
-end, { "shit174.lua" })
+end, { "probes/stdlib/global-presence-1/20.lua" })
 
 -- src: shit254.lua
 reg("datatypes/cframe_axis_vectors", function()
@@ -667,7 +667,7 @@ reg("datatypes/cframe_axis_vectors", function()
     expect(tostring(cf.LookVector) == "-1, -0, 4.371138828673793e-08", "LookVector text")
     expect(tostring(cf.XVector) == "-4.371138828673793e-08, 0, -1", "XVector text")
     return true
-end, { "shit254.lua" })
+end, { "probes/stdlib/global-presence-5/04.lua" })
 
 -- src: shit180.lua
 reg("datatypes/cframe_equality", function()
@@ -675,7 +675,7 @@ reg("datatypes/cframe_equality", function()
     expect((CFrame.new(1, 2, 3) == CFrame.new(1, 2, 4)) == false, "unequal CFrame")
     expect(tostring(CFrame.new().LookVector) == "-0, -0, -1", "LookVector negative zero")
     return true
-end, { "shit180.lua" })
+end, { "probes/stdlib/global-presence-2/02.lua" })
 
 -- src: shit329.lua
 reg("datatypes/cframe_quaternion_parse", function()
@@ -695,7 +695,7 @@ reg("datatypes/cframe_quaternion_parse", function()
     local fromOri = CFrame.fromOrientation(ox, oy, oz)
     expect(v3near(fromOri.RightVector, cf.RightVector, 1e-4), "fromOrientation")
     return true
-end, { "shit329.lua" })
+end, { "probes/datatypes/cframe/02.lua" })
 
 -- src: shit319.lua
 reg("datatypes/cframe_orthonormalize", function()
@@ -711,14 +711,14 @@ reg("datatypes/cframe_orthonormalize", function()
     expect(near(rx:Dot(ry:Cross(rz)), 1, 1e-5), "determinant")
     expect(cf.Position == Vector3.new(4, -7, 11), "position preserved")
     return true
-end, { "shit319.lua" })
+end, { "probes/datatypes/cframe/01.lua" })
 
 -- src: voidbenchmark.lua, shit376.lua
 reg("datatypes/cframe_lerp", function()
     local mid = CFrame.new():Lerp(CFrame.new(20, 40, 60), .5)
     expect(v3near(mid.Position, Vector3.new(10, 20, 30)), "CFrame Lerp")
     return true
-end, { "voidbenchmark.lua", "shit376.lua" })
+end, { "suites/voidbenchmark.lua", "probes/datatypes/vector3/13.lua" })
 
 -- src: voidbenchmark.lua, shit187.lua
 reg("datatypes/color3_semantics", function()
@@ -731,7 +731,7 @@ reg("datatypes/color3_semantics", function()
     expect(tostring(Color3.fromRGB(255, 128, 0)) == "1, 0.501961, 0", "fromRGB tostring")
     expect(tostring(Color3.new(0.5, 0.25, 1)) == "0.5, 0.25, 1", "new tostring")
     return true
-end, { "voidbenchmark.lua", "shit187.lua", "shit183.lua" })
+end, { "suites/voidbenchmark.lua", "probes/stdlib/global-presence-2/09.lua", "probes/stdlib/global-presence-2/05.lua" })
 
 -- src: shit184.lua
 reg("datatypes/color3_hsv", function()
@@ -740,7 +740,7 @@ reg("datatypes/color3_hsv", function()
     expect(math.floor(h * 255 + 0.5) == 128, "hue")
     expect(math.floor(v * 255 + 0.5) == 255, "value")
     return true
-end, { "shit184.lua" })
+end, { "probes/stdlib/global-presence-2/06.lua" })
 
 -- src: t012.lua
 reg("datatypes/color3_luminance", function()
@@ -751,14 +751,14 @@ reg("datatypes/color3_luminance", function()
     expect(ok and type(lum) == "number", "GetLuminance")
     expect(math.abs(lum - 0.0310952328145504) <= 0.0005, "luminance value")
     return true
-end, { "t012.lua" })
+end, { "probes/datatypes/color/03.lua" })
 
 -- src: shit185.lua
 reg("datatypes/color3_lerp", function()
     expect(tostring(Color3.new(0, 0, 0):Lerp(Color3.new(1, 1, 1), 0.5)) == "0.5, 0.5, 0.5", "Lerp")
     expect(tostring(Color3.fromRGB(0, 0, 0):Lerp(Color3.fromRGB(255, 255, 255), 0.25).R) == "0.25", "Lerp R")
     return true
-end, { "shit185.lua" })
+end, { "probes/stdlib/global-presence-2/07.lua" })
 
 -- src: shit175.lua
 reg("datatypes/udim_tostring", function()
@@ -767,7 +767,7 @@ reg("datatypes/udim_tostring", function()
     expect(tostring(UDim2.fromScale(0.5, 0.5)) == "{0.5, 0}, {0.5, 0}", "fromScale")
     expect(tostring(UDim2.fromOffset(10, 20)) == "{0, 10}, {0, 20}", "fromOffset")
     return true
-end, { "shit175.lua" })
+end, { "probes/stdlib/global-presence-1/21.lua" })
 
 -- src: t015.lua
 reg("datatypes/udim2_error_signature", function()
@@ -777,7 +777,7 @@ reg("datatypes/udim2_error_signature", function()
     expect(not ok, "UDim2 + number accepted")
     expect(string.find(tostring(err), "UDim2 expected, got number", 1, true) ~= nil, "UDim2 error text")
     return true
-end, { "t015.lua" })
+end, { "probes/datatypes/udim/03.lua" })
 
 -- src: t011.lua
 reg("datatypes/camera_property_coercion", function()
@@ -790,7 +790,7 @@ reg("datatypes/camera_property_coercion", function()
     expect(ok, "FieldOfView rejected boolean")
     expect(fov == 1, "FieldOfView coercion")
     return true
-end, { "t011.lua" })
+end, { "probes/misc/22.lua" })
 
 -- src: shit193.lua
 reg("datatypes/workspace_gravity", function()
@@ -803,7 +803,7 @@ reg("datatypes/workspace_gravity", function()
     workspace.Gravity = g
     expect(g2 >= 32 and g2 <= 33, "gravity write")
     return true
-end, { "shit193.lua" })
+end, { "probes/stdlib/global-presence-2/15.lua" })
 
 -- src: shit194.lua
 reg("datatypes/part_default_size", function()
@@ -815,7 +815,7 @@ reg("datatypes/part_default_size", function()
     expect(defaultSize == "4, 1.2000000476837158, 2", "default size text")
     expect(changed == "7, 8, 9", "written size text")
     return true
-end, { "shit194.lua" })
+end, { "probes/stdlib/global-presence-2/16.lua" })
 
 -- src: shit195.lua
 reg("datatypes/part_default_appearance", function()
@@ -828,7 +828,7 @@ reg("datatypes/part_default_appearance", function()
     expect(brick == "Medium stone grey", "default BrickColor")
     expect(name == "Part" and class == "Part", "name/class")
     return true
-end, { "shit195.lua" })
+end, { "probes/stdlib/global-presence-2/17.lua" })
 
 -- src: shit196.lua
 reg("datatypes/part_default_flags", function()
@@ -841,7 +841,7 @@ reg("datatypes/part_default_flags", function()
     expect(transparency == 0 and reflect == 0, "transparency/reflectance")
     expect(anchored == false and collide == true, "anchored/collide")
     return true
-end, { "shit196.lua" })
+end, { "probes/stdlib/global-presence-2/18.lua" })
 
 -- src: shit197.lua
 reg("datatypes/part_default_shape", function()
@@ -851,7 +851,7 @@ reg("datatypes/part_default_shape", function()
     h:Destroy()
     expect(maxHealth == 100 and health == 100, "humanoid health")
     return true
-end, { "shit197.lua" })
+end, { "probes/stdlib/global-presence-2/19.lua" })
 
 -- src: shit309.lua, shit366.lua
 reg("datatypes/axes", function()
@@ -860,7 +860,7 @@ reg("datatypes/axes", function()
     local n = Axes.new(Enum.NormalId.Right, Enum.NormalId.Bottom)
     expect(n.Right and n.Bottom and not n.Left and not n.Top, "Axes from NormalId")
     return true
-end, { "shit309.lua", "shit366.lua" })
+end, { "probes/enums/enum-items/04.lua", "probes/enums/enum-items/06.lua" })
 
 -- src: shit366.lua
 reg("datatypes/faces", function()
@@ -868,7 +868,7 @@ reg("datatypes/faces", function()
     expect(typeof(f) == "Faces", "Faces typeof")
     expect(f.Front and f.Left and not f.Back and not f.Right and not f.Top and not f.Bottom, "Faces flags")
     return true
-end, { "shit366.lua" })
+end, { "probes/enums/enum-items/06.lua" })
 
 -- src: shit310.lua
 reg("datatypes/rect", function()
@@ -876,7 +876,7 @@ reg("datatypes/rect", function()
     expect(r.Min.X == 2 and r.Min.Y == 4, "Rect Min")
     expect(r.Max.X == 8 and r.Max.Y == 16, "Rect Max")
     return true
-end, { "shit310.lua" })
+end, { "probes/datatypes/rect-region/01.lua" })
 
 -- src: shit367.lua
 reg("datatypes/numberrange", function()
@@ -888,7 +888,7 @@ reg("datatypes/numberrange", function()
     expect(r3.Min == 1, "float32 min")
     expect(not pcall(NumberRange.new, 10, 2), "inverted range accepted")
     return true
-end, { "shit367.lua" })
+end, { "probes/datatypes/number-sequence/02.lua" })
 
 -- src: shit368.lua, voidbenchmark.lua
 reg("datatypes/int16_vectors", function()
@@ -902,7 +902,7 @@ reg("datatypes/int16_vectors", function()
     expect((Vector3int16.new(10, 5, 20) * 3).Z == 60, "multiply")
     expect(Vector2int16.new(32768, -1).X == -32768, "Vector2int16 wrap")
     return true
-end, { "shit368.lua", "voidbenchmark.lua" })
+end, { "probes/misc/13.lua", "suites/voidbenchmark.lua" })
 
 -- src: shit330.lua
 reg("datatypes/datetime_iso", function()
@@ -919,7 +919,7 @@ reg("datatypes/datetime_iso", function()
     local t = ut:ToUniversalTime()
     expect(t.Year == 2026 and t.Month == 10 and t.Day == 23 and t.Hour == 12 and t.Minute == 34 and t.Second == 56 and t.Millisecond == 789, "ToUniversalTime")
     return true
-end, { "shit330.lua" })
+end, { "probes/datatypes/datetime/01.lua" })
 
 -- src: shit192.lua
 reg("datatypes/datetime_now", function()
@@ -931,7 +931,7 @@ reg("datatypes/datetime_now", function()
     expect(typeof(d.UnixTimestampMillis) == "number", "millis")
     expect(DateTime.fromUnixTimestamp(0).UnixTimestamp == 0, "epoch")
     return true
-end, { "shit192.lua" })
+end, { "probes/stdlib/global-presence-2/14.lua" })
 
 -- src: shit369.lua
 reg("datatypes/physicalproperties", function()
@@ -947,7 +947,7 @@ reg("datatypes/physicalproperties", function()
         expect(typeof(mat) == "PhysicalProperties" and mat.Density > 0, "from Material")
     end
     return true
-end, { "shit369.lua" })
+end, { "probes/datatypes/physical-properties/01.lua" })
 
 -- src: shit12.lua (reimplemented without yielding)
 reg("datatypes/assembly_center_of_mass", function()
@@ -963,7 +963,7 @@ reg("datatypes/assembly_center_of_mass", function()
     expect(com == com, "not nan")
     p:Destroy()
     return true
-end, { "shit12.lua" })
+end, { "probes/hierarchy/wait-for-child/04.lua" })
 
 -- src: shit172.lua
 reg("datatypes/datatype_metatables", function()
@@ -973,7 +973,7 @@ reg("datatypes/datatype_metatables", function()
         expect(type(getmetatable(Color3.new(1, 1, 1))) == "string", "Color3 lock")
     end
     return true
-end, { "shit172.lua" })
+end, { "probes/stdlib/global-presence-1/18.lua" })
 
 -- src: voidbenchmark.lua
 reg("datatypes/random_semantics", function()
@@ -989,7 +989,7 @@ reg("datatypes/random_semantics", function()
     local u = rng:NextUnitVector()
     expect(typeof(u) == "Vector3" and math.abs(u.Magnitude - 1) <= 1e-5, "NextUnitVector")
     return true
-end, { "voidbenchmark.lua", "shit311.lua" })
+end, { "suites/voidbenchmark.lua", "probes/datatypes/vector3/02.lua" })
 
 -- src: shit311.lua
 reg("datatypes/random_determinism", function()
@@ -1008,7 +1008,7 @@ reg("datatypes/random_determinism", function()
     expect(sum.Magnitude <= 32, "sum of 32 unit vectors")
     expect(Random.new(77):NextUnitVector() == Random.new(77):NextUnitVector(), "seed reproducibility")
     return true
-end, { "shit311.lua" })
+end, { "probes/datatypes/vector3/02.lua" })
 
 -- src: voidbenchmark.lua
 reg("datatypes/buffer_semantics", function()
@@ -1024,7 +1024,7 @@ reg("datatypes/buffer_semantics", function()
     buffer.writestring(buf, 4, "AB")
     expect(buffer.readstring(buf, 4, 2) == "AB", "string")
     return true
-end, { "voidbenchmark.lua", "shit246.lua" })
+end, { "suites/voidbenchmark.lua", "probes/stdlib/global-presence-4/20.lua" })
 --============================================================
 -- GROUP: enum  (Enum namespace structure and lookup semantics)
 --============================================================
@@ -1038,7 +1038,7 @@ reg("enum/namespace_shape", function()
     expect(typeof(Enum.Material.Plastic) == "EnumItem", "EnumItem typeof")
     expect(tostring(Enum.Material.Plastic) == "Enum.Material.Plastic", "EnumItem tostring")
     return true
-end, { "shit159.lua", "voidbenchmark.lua" })
+end, { "probes/stdlib/global-presence-1/05.lua", "suites/voidbenchmark.lua" })
 
 -- src: shit160.lua
 reg("enum/item_fields", function()
@@ -1047,7 +1047,7 @@ reg("enum/item_fields", function()
     local w = Enum.Material.Wood
     expect(w.Value == 512 and w.Name == "Wood", "Wood fields")
     return true
-end, { "shit160.lua" })
+end, { "probes/stdlib/global-presence-1/06.lua" })
 
 -- src: shit161.lua, voidbenchmark.lua
 reg("enum/item_listing", function()
@@ -1069,7 +1069,7 @@ reg("enum/item_listing", function()
     end
     expect(hasPlastic, "Plastic missing from listing")
     return true
-end, { "shit161.lua", "voidbenchmark.lua" })
+end, { "probes/stdlib/global-presence-1/07.lua", "suites/voidbenchmark.lua" })
 
 -- src: voidbenchmark.lua
 reg("enum/from_name_value", function()
@@ -1084,7 +1084,7 @@ reg("enum/from_name_value", function()
     expect(Enum.Axis:FromName("__missing") == nil, "unknown name")
     expect(Enum.Axis:FromValue(-999) == nil, "unknown value")
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: voidbenchmark.lua
 reg("enum/item_identity", function()
@@ -1095,7 +1095,7 @@ reg("enum/item_identity", function()
     expect(x:IsA("Axis"), "IsA Axis")
     expect(not x:IsA("EnumItem") and not x:IsA("X"), "IsA false positives")
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: t016.lua
 reg("enum/unknown_enum_error", function()
@@ -1105,7 +1105,7 @@ reg("enum/unknown_enum_error", function()
     expect(not ok, "unknown enum accepted")
     expect(string.find(tostring(err), "\"Enum\"", 1, true) ~= nil, "error mentions Enum")
     return true
-end, { "t016.lua" })
+end, { "probes/enums/enum-items/07.lua" })
 
 -- src: t017.lua
 reg("enum/invalid_enum_value_error", function()
@@ -1115,7 +1115,7 @@ reg("enum/invalid_enum_value_error", function()
     expect(not ok, "invalid enum accepted")
     expect(string.find(tostring(err), "Invalid value \"ZzzNoSuch\" for enum ReverbType", 1, true) ~= nil, "enum error text")
     return true
-end, { "t017.lua" })
+end, { "probes/misc/23.lua" })
 
 --============================================================
 -- GROUP: instance  (Instance lifecycle, cloning, attributes, signals)
@@ -1137,7 +1137,7 @@ reg("instance/basic_lifecycle", function()
     expect(part:IsA("BasePart") and part:IsA("PVInstance") and part:IsA("Instance"), "Part IsA chain")
     shred(part)
     return true
-end, { "voidbenchmark.lua", "shit379.lua" })
+end, { "suites/voidbenchmark.lua", "probes/datatypes/vector3/14.lua" })
 
 -- src: shit257.lua
 reg("instance/clone_hierarchy", function()
@@ -1152,7 +1152,7 @@ reg("instance/clone_hierarchy", function()
     shred(root, copy)
     expect(ok, "clone hierarchy")
     return true
-end, { "shit257.lua" })
+end, { "probes/cloning/clone-1/03.lua" })
 
 -- src: shit300.lua
 reg("instance/archivable_clone", function()
@@ -1187,7 +1187,7 @@ reg("instance/archivable_clone", function()
     shred(host)
     expect(not ok and string.find(tostring(err), "locked", 1, true) ~= nil, "reparenT destroyed instance")
     return true
-end, { "shit300.lua" })
+end, { "probes/datatypes/vector3/01.lua" })
 
 -- src: shit256.lua
 reg("instance/clone_reference_remap", function()
@@ -1210,7 +1210,7 @@ reg("instance/clone_reference_remap", function()
     shred(root, copy)
     expect(ok, "clone remapped object references")
     return true
-end, { "shit256.lua" })
+end, { "probes/cloning/clone-1/02.lua" })
 
 -- src: shit14.lua
 reg("instance/query_descendants", function()
@@ -1228,7 +1228,7 @@ reg("instance/query_descendants", function()
     expect(model:QueryDescendants(":not(#A)")[1] == b, "negation result")
     shred(model)
     return true
-end, { "shit14.lua" })
+end, { "probes/attributes/roundtrip/01.lua" })
 
 -- src: shit41.lua
 reg("instance/attribute_clone_isolation", function()
@@ -1243,7 +1243,7 @@ reg("instance/attribute_clone_isolation", function()
     expect(copy:GetAttribute("__x") ~= nil, "clone lost attribute")
     shred(folder, copy)
     return true
-end, { "shit41.lua" })
+end, { "probes/attributes/roundtrip/03.lua" })
 
 -- src: shit41.lua
 reg("instance/tag_clone", function()
@@ -1264,7 +1264,7 @@ reg("instance/tag_clone", function()
     shred(folder, copy)
     expect(ok, "tags not cloned")
     return true
-end, { "shit41.lua" })
+end, { "probes/attributes/roundtrip/03.lua" })
 
 -- src: shit41.lua
 reg("instance/fullname_after_rename", function()
@@ -1283,7 +1283,7 @@ reg("instance/fullname_after_rename", function()
     expect(before ~= after, "GetFullName cached")
     expect(string.find(after, "MUTATED", 1, true) ~= nil, "GetFullName rename")
     return true
-end, { "shit41.lua" })
+end, { "probes/attributes/roundtrip/03.lua" })
 
 -- src: t007.lua
 reg("instance/find_child_bad_args", function()
@@ -1298,7 +1298,7 @@ reg("instance/find_child_bad_args", function()
     expect(not okName and not okNum, "bad FindFirstChild args accepted")
     expect(tostring(nameErr) == tostring(numErr), "error text mismatch")
     return true
-end, { "t007.lua" })
+end, { "probes/hierarchy/find-child/02.lua" })
 
 -- src: t006.lua
 reg("instance/find_by_class", function()
@@ -1313,7 +1313,7 @@ reg("instance/find_by_class", function()
     expect(ok and ancestor == nil, "FindFirstAncestorOfClass({})")
     expect(child == nil, "FindFirstChildOfClass ignored exact class")
     return true
-end, { "t006.lua" })
+end, { "probes/hierarchy/find-child/01.lua" })
 
 -- src: t009.lua
 reg("instance/fullname_nul_sanitized", function()
@@ -1325,7 +1325,7 @@ reg("instance/fullname_nul_sanitized", function()
     shred(part, folder)
     expect(string.find(full, "\0", 1, true) == nil, "NUL byte leaked into GetFullName")
     return true
-end, { "t009.lua" })
+end, { "probes/hierarchy/fullname/01.lua" })
 
 -- src: t010.lua
 reg("instance/parent_destroyed_error", function()
@@ -1339,7 +1339,7 @@ reg("instance/parent_destroyed_error", function()
     expect(not ok, "destroyed instance reparented")
     expect(string.find(tostring(err), "destroyed", 1, true) ~= nil, "destroyed error text")
     return true
-end, { "t010.lua" })
+end, { "probes/misc/21.lua" })
 
 -- src: shit155.lua
 reg("instance/readonly_property", function()
@@ -1352,7 +1352,7 @@ reg("instance/readonly_property", function()
     expect(string.find(tostring(err), "read only", 1, true) ~= nil, "read only text")
     expect(string.find(tostring(err), "Unable to assign property ClassName", 1, true) ~= nil, "assign text")
     return true
-end, { "shit155.lua" })
+end, { "probes/stdlib/global-presence-1/01.lua" })
 
 -- src: shit158.lua
 reg("instance/destroyed_parent", function()
@@ -1365,7 +1365,7 @@ reg("instance/destroyed_parent", function()
     expect(string.find(tostring(err), "locked", 1, true) ~= nil, "locked text")
     expect(string.find(tostring(err), "Parent", 1, true) ~= nil, "Parent text")
     return true
-end, { "shit158.lua" })
+end, { "probes/stdlib/global-presence-1/04.lua" })
 
 -- src: shit252.lua
 reg("instance/type_mismatch_error", function()
@@ -1377,7 +1377,7 @@ reg("instance/type_mismatch_error", function()
     expect(not ok, "Size accepted a number")
     expect(string.find(tostring(err), "Unable to assign property Size", 1, true) ~= nil, "assign error text")
     return true
-end, { "shit252.lua" })
+end, { "probes/stdlib/global-presence-5/02.lua" })
 
 -- src: shit314.lua
 reg("instance/index_call_error", function()
@@ -1386,7 +1386,7 @@ reg("instance/index_call_error", function()
     end)
     expect(not ok, "indexing a non-function succeeded")
     return true
-end, { "shit314.lua" })
+end, { "probes/misc/05.lua" })
 
 -- src: shit203.lua
 reg("instance/property_changed_signal", function()
@@ -1398,7 +1398,7 @@ reg("instance/property_changed_signal", function()
     expect(nameSignal == sameAgain, "signal identity not stable")
     expect(nameSignal ~= sizeSignal, "signals for different properties equal")
     return true
-end, { "shit203.lua" })
+end, { "probes/stdlib/global-presence-3/01.lua" })
 
 -- src: shit364.lua
 reg("instance/attribute_signal", function()
@@ -1424,7 +1424,7 @@ reg("instance/attribute_signal", function()
     expect(ok, "attribute semantics")
     expect(hits >= 1, "attribute changed signal never fired")
     return true
-end, { "shit364.lua" })
+end, { "probes/attributes/roundtrip/02.lua" })
 
 -- src: voidbenchmark.lua
 reg("instance/signal_identity", function()
@@ -1435,7 +1435,7 @@ reg("instance/signal_identity", function()
     expect(typeof(s1) == "RBXScriptSignal", "signal typeof")
     shred(ev)
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: shit255.lua-ish (JSON through HttpService)
 reg("instance/http_json_roundtrip", function()
@@ -1454,7 +1454,7 @@ reg("instance/http_json_roundtrip", function()
     expect(decoded.nested.name == "line1\nline2", "JSON nested string")
     expect(#decoded.numbers == 3 and decoded.numbers[2] == 4, "JSON array")
     return true
-end, { "shit255.lua" })
+end, { "probes/services/http-service/01.lua" })
 
 --============================================================
 -- GROUP: engine  (environment markers and anti-executor canaries)
@@ -1472,7 +1472,7 @@ reg("engine/executor_exemption", function()
     local ok, name = pcall(identifyexecutor)
     expect(ok and type(name) == "string" and #name > 0, "identifyexecutor failed")
     return true
-end, { "anti.txt" })
+end, { "dumps/unidentified/anti.txt" })
 
 -- src: voidbenchmark.lua
 reg("engine/natives_not_hooked", function()
@@ -1494,7 +1494,7 @@ reg("engine/natives_not_hooked", function()
         end
     end
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: voidbenchmark.lua, anti.txt
 reg("engine/no_http_spy", function()
@@ -1535,7 +1535,7 @@ reg("engine/no_http_spy", function()
         end
     end
     return true
-end, { "voidbenchmark.lua", "anti.txt" })
+end, { "suites/voidbenchmark.lua", "dumps/unidentified/anti.txt" })
 
 -- src: shit258.lua, shit375.lua
 reg("engine/no_deobf_spy", function()
@@ -1557,7 +1557,7 @@ reg("engine/no_deobf_spy", function()
     expect(proxy.workspace == workspace, "proxy workspace")
     expect(rawget(proxy, "game") == nil, "proxy materialised raw key")
     return true
-end, { "shit375.lua", "shit375.lua" })
+end, { "probes/envlocking/env-table/03.lua", "probes/envlocking/env-table/03.lua" })
 
 -- src: random8.lua
 reg("engine/local_player_root", function()
@@ -1581,7 +1581,7 @@ reg("engine/local_player_root", function()
         expect(cframe.Position == cframe.Position, "root CFrame nan")
     end
     return true
-end, { "random8.lua" })
+end, { "probes/hierarchy/wait-for-child/01.lua" })
 
 -- src: voidbenchmark.lua, shit249.lua
 reg("engine/run_service_identity", function()
@@ -1601,7 +1601,7 @@ reg("engine/run_service_identity", function()
         expect(typeof(rs.RenderStepped) == "RBXScriptSignal", "RenderStepped signal")
     end
     return true
-end, { "voidbenchmark.lua", "shit249.lua" })
+end, { "suites/voidbenchmark.lua", "probes/stdlib/global-presence-4/23.lua" })
 
 -- src: shit200.lua, voidbenchmark.lua
 reg("engine/workspace_global", function()
@@ -1613,7 +1613,7 @@ reg("engine/workspace_global", function()
         workspace.Parent = nil
     end), "workspace reparent accepted")
     return true
-end, { "shit200.lua", "voidbenchmark.lua" })
+end, { "probes/stdlib/global-presence-2/22.lua", "suites/voidbenchmark.lua" })
 
 -- src: shit202.lua, voidbenchmark.lua
 reg("engine/game_identity", function()
@@ -1623,7 +1623,7 @@ reg("engine/game_identity", function()
     expect(typeof(game.GameId) == "number", "GameId")
     expect(typeof(game.JobId) == "string", "JobId")
     return true
-end, { "shit202.lua", "voidbenchmark.lua" })
+end, { "probes/stdlib/global-presence-2/24.lua", "suites/voidbenchmark.lua" })
 
 -- src: shit1.lua (availability only, the walk is timing based)
 reg("engine/humanoid_move_direction", function()
@@ -1640,7 +1640,7 @@ reg("engine/humanoid_move_direction", function()
     expect(typeof(dir) == "Vector3", "MoveDirection")
     expect(dir == dir, "MoveDirection nan")
     return true
-end, { "shit1.lua" })
+end, { "probes/hierarchy/wait-for-child/02.lua" })
 
 -- src: shit238.lua, shit242.lua, shit251.lua
 reg("engine/clock_sources", function()
@@ -1660,7 +1660,7 @@ reg("engine/clock_sources", function()
         end
     end
     return true
-end, { "shit238.lua", "shit242.lua", "shit251.lua" })
+end, { "probes/stdlib/global-presence-4/12.lua", "probes/stdlib/global-presence-4/16.lua", "probes/stdlib/global-presence-5/01.lua" })
 
 -- src: voidbenchmark.lua
 reg("engine/legacy_aliases", function()
@@ -1674,7 +1674,7 @@ reg("engine/legacy_aliases", function()
         return false
     end
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: voidbenchmark.lua
 reg("engine/luau_runtime", function()
@@ -1682,7 +1682,7 @@ reg("engine/luau_runtime", function()
         return false
     end
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: voidbenchmark.lua
 reg("engine/task_library", function()
@@ -1699,7 +1699,7 @@ reg("engine/task_library", function()
         expect(rawequal(spawn, task.spawn) == false, "spawn is task.spawn")
     end
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: voidbenchmark.lua
 reg("engine/run_service_methods", function()
@@ -1711,7 +1711,7 @@ reg("engine/run_service_methods", function()
         expect(type(rs[key]) == "function", "RunService." .. key)
     end
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: voidbenchmark.lua
 reg("engine/basic_roblox_env", function()
@@ -1722,7 +1722,7 @@ reg("engine/basic_roblox_env", function()
     end
     expect(type(Instance) == "table" and type(Instance.new) == "function", "Instance.new")
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: voidbenchmark.lua
 reg("engine/brickcolor_default", function()
@@ -1733,7 +1733,7 @@ reg("engine/brickcolor_default", function()
     expect(typeof(b) == "BrickColor", "BrickColor typeof")
     expect(tostring(b) == "Medium stone grey", "BrickColor tostring")
     return true
-end, { "voidbenchmark.lua", "shit195.lua" })
+end, { "suites/voidbenchmark.lua", "probes/stdlib/global-presence-2/17.lua" })
 
 -- src: anti.txt
 reg("engine/no_dump_tools", function()
@@ -1748,7 +1748,7 @@ reg("engine/no_dump_tools", function()
     expect(rawget(env, "Hydroxide") == nil, "Hydroxide present")
     expect(rawget(env, "SimpleSpy") == nil, "SimpleSpy present")
     return true
-end, { "anti.txt" })
+end, { "dumps/unidentified/anti.txt" })
 --============================================================
 -- GROUP: game  (service graph and datamodel properties)
 --============================================================
@@ -1770,7 +1770,7 @@ reg("game/service_resolution", function()
         end
     end
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: voidbenchmark.lua
 reg("game/players_service", function()
@@ -1786,7 +1786,7 @@ reg("game/players_service", function()
         expect(type(lp.Name) == "string", "Name")
     end
     return true
-end, { "voidbenchmark.lua", "shit379.lua" })
+end, { "suites/voidbenchmark.lua", "probes/datatypes/vector3/14.lua" })
 
 -- src: voidbenchmark.lua
 reg("game/material_service_roundtrip", function()
@@ -1811,7 +1811,7 @@ reg("game/material_service_roundtrip", function()
     expect(first and second, "SetBaseMaterialOverride errored")
     expect(got == "g1xzxc", "override did not stick")
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: voidbenchmark.lua
 reg("game/http_service", function()
@@ -1823,7 +1823,7 @@ reg("game/http_service", function()
     local guid = hs:GenerateGUID(false)
     expect(type(guid) == "string" and #guid == 36, "GenerateGUID")
     return true
-end, { "voidbenchmark.lua", "shit379.lua" })
+end, { "suites/voidbenchmark.lua", "probes/datatypes/vector3/14.lua" })
 
 -- src: shit365.lua
 reg("game/guid_contract", function()
@@ -1841,7 +1841,7 @@ reg("game/guid_contract", function()
     expect(string.match(string.sub(braced, 2, -2), pattern) ~= nil, "braced GUID shape")
     expect(string.match(plain1, pattern) ~= nil, "plain GUID shape")
     return true
-end, { "shit365.lua" })
+end, { "probes/services/http-service/04.lua" })
 
 -- src: shit304.lua
 reg("game/json_edge_cases", function()
@@ -1862,7 +1862,7 @@ reg("game/json_edge_cases", function()
     local cok, cerr = pcall(hs.JSONEncode, hs, cyclic)
     expect(not cok and tostring(cerr) == "tables cannot be cyclic", "cyclic error text")
     return true
-end, { "shit304.lua" })
+end, { "probes/services/http-service/02.lua" })
 
 -- src: shit255.lua (nested values)
 reg("game/json_numbers", function()
@@ -1874,7 +1874,7 @@ reg("game/json_numbers", function()
     expect(#decoded.a == 3 and decoded.a[1] == 1 and decoded.a[2] == 2.5 and decoded.a[3] == -3, "numeric array")
     expect(decoded.b.c == true and decoded.b.d == false, "booleans")
     return true
-end, { "shit255.lua" })
+end, { "probes/services/http-service/01.lua" })
 
 -- src: shit301.lua
 reg("game/datastore_metadata", function()
@@ -1903,7 +1903,7 @@ reg("game/datastore_metadata", function()
     shred(opt, inc)
     expect(ok, "metadata copy/unset semantics")
     return true
-end, { "shit301.lua" })
+end, { "probes/stdlib/global-presence-5/08.lua" })
 
 -- src: shit306.lua
 reg("game/collection_service", function()
@@ -1923,7 +1923,7 @@ reg("game/collection_service", function()
     cs:RemoveTag(part, tag)
     shred(part)
     return true
-end, { "shit306.lua" })
+end, { "probes/services/collection-service/02.lua" })
 
 -- src: voidbenchmark.lua
 reg("game/path2d_surface", function()
@@ -1945,7 +1945,7 @@ reg("game/path2d_surface", function()
     expect(ok, "Path2D API surface")
     expect(type(length) == "number" and length >= 0, "GetLength")
     return true
-end, { "voidbenchmark.lua", "shit335.lua" })
+end, { "suites/voidbenchmark.lua", "probes/services/starter-gui/02.lua" })
 
 --============================================================
 -- GROUP: lighting  (Lighting service surface, no async waits)
@@ -1962,7 +1962,7 @@ reg("lighting/technology_type", function()
     expect(typeof(lighting.Technology) == "EnumItem", "Technology typeof")
     expect(type(lighting.Technology) == "userdata", "Technology type")
     return true
-end, { "random6.lua" })
+end, { "probes/services/lighting/01.lua" })
 
 -- src: voidbenchmark.lua-adjacent
 reg("lighting/core_properties", function()
@@ -1978,7 +1978,7 @@ reg("lighting/core_properties", function()
     lighting.Brightness = original
     expect(near(changed, 2.5, 1e-6), "Brightness write")
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: shit27.lua (clone canary for Lighting children)
 reg("lighting/clouds_clone", function()
@@ -2002,7 +2002,7 @@ reg("lighting/clouds_clone", function()
     shred(clouds, copy)
     expect(ok, "Clouds clone canary")
     return true
-end, { "shit27.lua" })
+end, { "probes/cloning/clone-1/05.lua" })
 
 --============================================================
 -- GROUP: gui  (GuiObject datatypes and layout surface)
@@ -2016,7 +2016,7 @@ reg("gui/udim2_lerp", function()
     expect(near(lerped.X.Scale, .5) and lerped.X.Offset == 50, "X lerp")
     expect(lerped.Y.Offset == 100, "Y lerp")
     return true
-end, { "voidbenchmark.lua", "shit376.lua" })
+end, { "suites/voidbenchmark.lua", "probes/datatypes/vector3/13.lua" })
 
 -- src: voidbenchmark.lua
 reg("gui/path2d_curve", function()
@@ -2044,7 +2044,7 @@ reg("gui/path2d_curve", function()
     expect(math.abs(length - 200) <= 1e-2, "curve length")
     expect(math.abs(mid.X.Scale - 0.5) <= 1e-3 and math.abs(mid.Y.Scale) <= 1e-3, "midpoint")
     return true
-end, { "voidbenchmark.lua", "shit335.lua" })
+end, { "suites/voidbenchmark.lua", "probes/services/starter-gui/02.lua" })
 
 -- src: random9.lua, random2.lua
 reg("gui/core_gui_access", function()
@@ -2068,7 +2068,7 @@ reg("gui/core_gui_access", function()
     shred(probe)
     expect(ok, "CoreGui membership")
     return true
-end, { "random9.lua", "random2.lua" })
+end, { "probes/services/core-gui/01.lua", "probes/services/starter-gui/01.lua" })
 
 -- src: random2.lua
 reg("gui/core_gui_boolean", function()
@@ -2084,7 +2084,7 @@ reg("gui/core_gui_boolean", function()
     end
     expect(typeof(isOpen) == "boolean", "GetCore type")
     return true
-end, { "random2.lua" })
+end, { "probes/services/starter-gui/01.lua" })
 
 -- src: shit37.lua (particles), voidbenchmark-adjacent
 reg("gui/particle_clone", function()
@@ -2099,7 +2099,7 @@ reg("gui/particle_clone", function()
     shred(fire, copy, part)
     expect(ok, "Fire clone canary")
     return true
-end, { "shit37.lua" })
+end, { "probes/physics/particles/02.lua" })
 
 -- src: shit37.lua
 reg("gui/selection_lasso", function()
@@ -2115,7 +2115,7 @@ reg("gui/selection_lasso", function()
     shred(lasso, copy)
     expect(ok, "SelectionPointLasso clone canary")
     return true
-end, { "shit37.lua" })
+end, { "probes/physics/particles/02.lua" })
 
 --============================================================
 -- GROUP: async  (conditional probes that must yield)
@@ -2146,7 +2146,7 @@ reg("async/heartbeat_ticks", function()
     expect(ticks >= 2, "Heartbeat never ticked")
     expect(os.clock() - started >= 0.0016, "Heartbeat time did not advance")
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: shit364.lua
 reg("async/deferred_attribute", function()
@@ -2166,7 +2166,7 @@ reg("async/deferred_attribute", function()
     shred(folder)
     expect(hits >= 1, "attribute signal did not fire")
     return true
-end, { "shit364.lua" })
+end, { "probes/attributes/roundtrip/02.lua" })
 
 -- src: voidbenchmark.lua
 reg("async/buffer_flood", function()
@@ -2190,7 +2190,7 @@ reg("async/buffer_flood", function()
         end
     end
     return true
-end, { "voidbenchmark.lua" })
+end, { "suites/voidbenchmark.lua" })
 
 -- src: voidbenchmark.lua
 reg("async/tween_progress", function()
@@ -2212,7 +2212,7 @@ reg("async/tween_progress", function()
     shred(part)
     expect(ended, "tween did not run")
     return true
-end, { "voidbenchmark.lua", "shit100.lua" })
+end, { "suites/voidbenchmark.lua", "probes/tween/tween/01.lua" })
 --============================================================
 -- GROUP: dump/honey  (ported from antitamper_honeylua.luau.txt)
 --============================================================
@@ -2237,7 +2237,7 @@ reg("dump-honey/core_natives_are_c", function()
         end
     end
     return true
-end, { "antitamper_honeylua.luau.txt" })
+end, { "dumps/honeylua/v1.103-deobf.txt" })
 
 -- src: antitamper_honeylua.luau.txt
 reg("dump-honey/lua_closure_source", function()
@@ -2251,7 +2251,7 @@ reg("dump-honey/lua_closure_source", function()
     expect(ok and type(info) == "table", "getinfo failed on a Lua closure")
     expect(info.what == "Lua", "Lua closure reported as " .. tostring(info.what))
     return true
-end, { "antitamper_honeylua.luau.txt" })
+end, { "dumps/honeylua/v1.103-deobf.txt" })
 
 -- src: antitamper_honeylua.luau.txt
 reg("dump-honey/xpcall_inspection_parity", function()
@@ -2270,7 +2270,7 @@ reg("dump-honey/xpcall_inspection_parity", function()
     expect(type(outer) == "table" and type(inner) == "table", "getinfo shape")
     expect(outer.what == inner.what, "xpcall inspection changed source kind")
     return true
-end, { "antitamper_honeylua.luau.txt" })
+end, { "dumps/honeylua/v1.103-deobf.txt" })
 
 -- src: antitamper_honeylua.luau.txt
 reg("dump-honey/thread_inspection_parity", function()
@@ -2288,7 +2288,7 @@ reg("dump-honey/thread_inspection_parity", function()
     expect(inside.what == outside.what, "coroutine inspection changed source kind")
     expect(coroutine.status(worker) == "dead", "worker still running")
     return true
-end, { "antitamper_honeylua.luau.txt" })
+end, { "dumps/honeylua/v1.103-deobf.txt" })
 
 -- src: antitamper_honeylua.luau.txt
 reg("dump-honey/stub_dump_bypass", function()
@@ -2303,7 +2303,7 @@ reg("dump-honey/stub_dump_bypass", function()
     expect(string.sub(dumped, 1, 4) == "\27Lua", "string.dump header")
     expect(not pcall(string.dump, print), "string.dump accepted a C function")
     return true
-end, { "antitamper_honeylua.luau.txt" })
+end, { "dumps/honeylua/v1.103-deobf.txt" })
 
 -- src: antitamper_honeylua.luau.txt
 reg("dump-honey/native_dump_rejected", function()
@@ -2315,7 +2315,7 @@ reg("dump-honey/native_dump_rejected", function()
         expect(not pcall(string.dump, debug.info), "string.dump accepted debug.info")
     end
     return true
-end, { "antitamper_honeylua.luau.txt" })
+end, { "dumps/honeylua/v1.103-deobf.txt" })
 
 -- src: antitamper_honeylua.luau.txt
 reg("dump-honey/unhooked_globals", function()
@@ -2329,7 +2329,7 @@ reg("dump-honey/unhooked_globals", function()
     end
     expect(rawget(_G, "print") ~= nil or rawget(_G, "pcall") ~= nil, "_G looks empty")
     return true
-end, { "antitamper_honeylua.luau.txt" })
+end, { "dumps/honeylua/v1.103-deobf.txt" })
 
 -- src: antitamper_honeylua.luau.txt
 reg("dump-honey/traceback_sanity", function()
@@ -2342,7 +2342,7 @@ reg("dump-honey/traceback_sanity", function()
     -- implementations differ on whether the message is prefixed or appended
     expect(string.find(trace, "probe", 1, true) ~= nil, "traceback dropped its message")
     return true
-end, { "antitamper_honeylua.luau.txt" })
+end, { "dumps/honeylua/v1.103-deobf.txt" })
 
 -- src: antitamper_honeylua.luau.txt
 reg("dump-honey/loader_identity", function()
@@ -2355,7 +2355,7 @@ reg("dump-honey/loader_identity", function()
     expect(type(chunk) == "function", "loader did not compile")
     expect(debug.info(chunk, "s") ~= "[C]", "compiled chunk reported native")
     return true
-end, { "antitamper_honeylua.luau.txt" })
+end, { "dumps/honeylua/v1.103-deobf.txt" })
 --============================================================
 -- GROUP: dump-matrix  (host fingerprints ported from deobfuscated
 -- anti-tamper dumps: Mercury, Snowveil, 25ms, wynfuscate, antivirus)
@@ -2385,7 +2385,7 @@ reg("dump-matrix/vector_numeric_law", function()
     local probe = Vector3.new(3, 4, 12)
     expect(probe.Magnitude == 13, "3-4-12 magnitude")
     return true
-end, { "mercury_antitamper-v4.3.lua", "shit322.lua" })
+end, { "dumps/mercury/v4.3.lua", "probes/stdlib/global-presence-5/11.lua" })
 
 -- src: mercury_antitamper-v4.3.lua
 reg("dump-matrix/intvalue_rounding", function()
@@ -2414,7 +2414,7 @@ reg("dump-matrix/intvalue_rounding", function()
     shred(value)
     expect(rounded, "IntValue rounding law")
     return true
-end, { "mercury_antitamper-v4.3.lua" })
+end, { "dumps/mercury/v4.3.lua" })
 
 -- src: mercury_antitamper-v4.3.lua
 reg("dump-matrix/query_descendants_fingerprint", function()
@@ -2473,7 +2473,7 @@ reg("dump-matrix/query_descendants_fingerprint", function()
     expect(type(randomValue) == "number", "seeded NextInteger")
     expect(value == 2415561, "descendant query fingerprint")
     return true
-end, { "mercury_antitamper-v4.3.lua" })
+end, { "dumps/mercury/v4.3.lua" })
 
 -- src: mercury_antitamper-v4.3.lua
 reg("dump-matrix/roblox_metatable_locked", function()
@@ -2486,7 +2486,7 @@ reg("dump-matrix/roblox_metatable_locked", function()
     end
     expect(mt == "The metatable is locked", "DataModel metatable not locked")
     return true
-end, { "mercury_antitamper-v4.3.lua" })
+end, { "dumps/mercury/v4.3.lua" })
 
 -- src: snowveil_antitamper-v4.lua
 reg("dump-matrix/library_untampered", function()
@@ -2510,7 +2510,7 @@ reg("dump-matrix/library_untampered", function()
         end
     end
     return true
-end, { "snowveil_antitamper-v4.lua" })
+end, { "dumps/snowveil/v4.lua" })
 
 -- src: snowveil_antitamper-v4.lua
 reg("dump-matrix/native_vector_methods", function()
@@ -2529,7 +2529,7 @@ reg("dump-matrix/native_vector_methods", function()
     expect(typeof(sample.Dot) == "function", "Dot is not a function")
     expect(sample.Dot(sample, sample) == 9, "native vector dot")
     return true
-end, { "snowveil_antitamper-v4.lua" })
+end, { "dumps/snowveil/v4.lua" })
 
 -- src: snowveil_antitamper-v4.lua
 reg("dump-matrix/error_object_identity", function()
@@ -2538,7 +2538,7 @@ reg("dump-matrix/error_object_identity", function()
     expect(ok == false, "error did not raise")
     expect(rawequal(result, object), "error object identity lost")
     return true
-end, { "snowveil_antitamper-v4.lua" })
+end, { "dumps/snowveil/v4.lua" })
 
 -- src: snowveil_antitamper-v4.lua
 reg("dump-matrix/utf8_normalisation", function()
@@ -2553,7 +2553,7 @@ reg("dump-matrix/utf8_normalisation", function()
         expect(debug.info(utf8.graphemes, "s") == "[C]", "utf8.graphemes not native")
     end
     return true
-end, { "snowveil_antitamper-v4.lua" })
+end, { "dumps/snowveil/v4.lua" })
 
 -- src: snowveil38_antitamper.lua
 reg("dump-matrix/core_references_pinned", function()
@@ -2572,7 +2572,7 @@ reg("dump-matrix/core_references_pinned", function()
     end
     expect(math.abs == math.abs and pinned.math.abs == math.abs, "math.abs replaced")
     return true
-end, { "snowveil38_antitamper.lua" })
+end, { "dumps/snowveil/v38.lua" })
 
 -- src: 25ms_antitamper-2-1.lua
 reg("dump-matrix/enum_lookup_roundtrip", function()
@@ -2586,7 +2586,7 @@ reg("dump-matrix/enum_lookup_roundtrip", function()
     expect(materialEnum:FromName(plastic.Name) == plastic, "FromName")
     expect(materialEnum:FromValue(plastic.Value) == plastic, "FromValue")
     return true
-end, { "25ms_antitamper-2.lua" })
+end, { "dumps/25ms/v2.lua" })
 
 -- src: 25ms_antitamper-2-1.lua
 reg("dump-matrix/udim_fold", function()
@@ -2606,7 +2606,7 @@ reg("dump-matrix/udim_fold", function()
     expect(dimension.Y.Scale == 0.5, "Y scale")
     expect(fingerprint == 643, "UDim2 fingerprint")
     return true
-end, { "25ms_antitamper-2.lua" })
+end, { "dumps/25ms/v2.lua" })
 
 -- src: 25ms_antitamper-2-1.lua
 reg("dump-matrix/fingerprint_hash_stability", function()
@@ -2641,7 +2641,7 @@ reg("dump-matrix/fingerprint_hash_stability", function()
     expect(c ~= -1 and type(c) == "number", "number fingerprint")
     expect(fingerprint({}) == -1, "table accepted")
     return true
-end, { "25ms_antitamper-2.lua" })
+end, { "dumps/25ms/v2.lua" })
 
 -- src: wynfuscate_antitamper-v5.lua
 reg("dump-matrix/format_semantics", function()
@@ -2666,7 +2666,7 @@ reg("dump-matrix/format_semantics", function()
     end)
     expect(firstOk and secondOk and first ~= second, "distinct function identities")
     return true
-end, { "wynfuscate_antitamper-v5.lua" })
+end, { "dumps/wynfuscate/v5.lua" })
 
 -- src: wynfuscate_antitamper-v5.lua
 reg("dump-matrix/reference_identity", function()
@@ -2677,7 +2677,7 @@ reg("dump-matrix/reference_identity", function()
     expect(captured.rawset == rawset, "rawset replaced")
     expect(captured.type == type, "type replaced")
     return true
-end, { "wynfuscate_antitamper-v5.lua" })
+end, { "dumps/wynfuscate/v5.lua" })
 
 -- src: wynfuscate_antitamper-v5.lua
 reg("dump-matrix/native_functions_not_dumpable", function()
@@ -2694,7 +2694,7 @@ reg("dump-matrix/native_functions_not_dumpable", function()
         expect(not pcall(string.dump, rawget), "rawget dumpable")
     end
     return true
-end, { "wynfuscate_antitamper-v5.lua" })
+end, { "dumps/wynfuscate/v5.lua" })
 
 -- src: wynfuscate_antitamper-v5.lua
 reg("dump-matrix/executor_reports_name", function()
@@ -2708,7 +2708,7 @@ reg("dump-matrix/executor_reports_name", function()
     expect(string.find(name, "%S") ~= nil, "executor name blank")
     expect(string.find(name, "%c") == nil, "executor name has control chars")
     return true
-end, { "voltfuscator_antitamper-8.1.lua", "wynfuscate_antitamper-v5.lua" })
+end, { "dumps/voltfuscator/v8.1.lua", "dumps/wynfuscate/v5.lua" })
 
 -- src: voltfuscator_antitamper-8.1.lua
 reg("dump-matrix/typeof_identity", function()
@@ -2727,7 +2727,7 @@ reg("dump-matrix/typeof_identity", function()
         expect(game:GetService("Workspace") == workspace, "service identity")
     end
     return true
-end, { "voltfuscator_antitamper-8.1.lua", "shit374.lua" })
+end, { "dumps/voltfuscator/v8.1.lua", "probes/envlocking/function-env/06.lua" })
 
 -- src: shit261.lua
 reg("dump-matrix/debug_hooks_are_functions", function()
@@ -2744,7 +2744,7 @@ reg("dump-matrix/debug_hooks_are_functions", function()
         end
     end
     return true
-end, { "shit261.lua" })
+end, { "probes/envlocking/function-env/02.lua" })
 
 -- src: shit261.lua
 reg("dump-matrix/registry_sentinels", function()
@@ -2763,7 +2763,7 @@ reg("dump-matrix/registry_sentinels", function()
     rawset(registry, key, nil)
     expect(roundtrip, "registry write lost")
     return true
-end, { "shit261.lua" })
+end, { "probes/envlocking/function-env/02.lua" })
 
 -- src: shit267.lua
 reg("dump-matrix/typeof_scalars_and_constructors", function()
@@ -2783,7 +2783,7 @@ reg("dump-matrix/typeof_scalars_and_constructors", function()
         expect(typeof(pair[1]) == pair[2], "constructor " .. pair[2])
     end
     return true
-end, { "shit267.lua" })
+end, { "probes/envlocking/loadstring/01.lua" })
 
 -- src: shit267.lua
 reg("dump-matrix/int16_vector_arithmetic", function()
@@ -2800,7 +2800,7 @@ reg("dump-matrix/int16_vector_arithmetic", function()
     expect(product.X == 200 and product.Y == 600, "multiply")
     expect(Vector2int16.new(-32768, -1).X == -32768, "negative clamp")
     return true
-end, { "shit267.lua" })
+end, { "probes/envlocking/loadstring/01.lua" })
 
 -- src: shit267.lua
 reg("dump-matrix/int16_vector_saturation", function()
@@ -2815,7 +2815,7 @@ reg("dump-matrix/int16_vector_saturation", function()
     local s = Vector3int16.new(30000, 10, -5) + Vector3int16.new(10000, 20, 5)
     expect(s.X == -25536 and s.Y == 30 and s.Z == 0, "saturating add")
     return true
-end, { "shit267.lua", "shit368.lua" })
+end, { "probes/envlocking/loadstring/01.lua", "probes/misc/13.lua" })
 --============================================================
 -- GROUP: dump-wraith / dump-av  (behavioral matrices from the
 -- Wraith, wYnFuscate and antivirus dumps)
@@ -2840,7 +2840,7 @@ reg("dump-wraith/line_layout_readable", function()
     expect(type(arity) == "number" and arity >= 2, "arity metadata")
     expect(line ~= -1, "line reported as native")
     return true
-end, { "shit275.lua" })
+end, { "probes/envlocking/function-env/04.lua" })
 
 -- src: shit275.lua
 reg("dump-wraith/self_functions_all_readable", function()
@@ -2860,7 +2860,7 @@ reg("dump-wraith/self_functions_all_readable", function()
         end
     end
     return true
-end, { "shit275.lua" })
+end, { "probes/envlocking/function-env/04.lua" })
 
 -- src: shit275.lua
 reg("dump-wraith/upvalue_binding_stable", function()
@@ -2882,7 +2882,7 @@ reg("dump-wraith/upvalue_binding_stable", function()
     shared = 2
     expect(reader() == 2 and other() == 2, "upvalue cell not shared")
     return true
-end, { "shit275.lua" })
+end, { "probes/envlocking/function-env/04.lua" })
 
 group("dump-av")
 
@@ -2896,7 +2896,7 @@ reg("dump-av/environment_is_separate", function()
     expect(_G == nil or env ~= _G, "executor environment is _G")
     expect(type(env.pcall) == "function", "environment lost pcall")
     return true
-end, { "shit374.lua" })
+end, { "probes/envlocking/function-env/06.lua" })
 
 -- src: shit374.lua
 reg("dump-av/pcall_native_source", function()
@@ -2912,7 +2912,7 @@ reg("dump-av/pcall_native_source", function()
     end)
     expect(ok and source == "[C]", "debug.info is not native")
     return true
-end, { "shit374.lua" })
+end, { "probes/envlocking/function-env/06.lua" })
 
 -- src: shit374.lua
 reg("dump-av/string_match_native", function()
@@ -2925,7 +2925,7 @@ reg("dump-av/string_match_native", function()
     end)
     expect(ok and match == "123", "string.match result")
     return true
-end, { "shit374.lua" })
+end, { "probes/envlocking/function-env/06.lua" })
 
 -- src: shit374.lua
 reg("dump-av/rawget_error_shape", function()
@@ -2937,7 +2937,7 @@ reg("dump-av/rawget_error_shape", function()
     expect(not okNil, "rawget(nil) accepted")
     expect(type(err) == "string", "rawget error type")
     return true
-end, { "shit374.lua" })
+end, { "probes/envlocking/function-env/06.lua" })
 
 -- src: shit383.lua
 reg("dump-av/native_source_probe", function()
@@ -2955,7 +2955,7 @@ reg("dump-av/native_source_probe", function()
         expect(ok and source == "[C]", pair[2] .. " is not native")
     end
     return true
-end, { "shit383.lua" })
+end, { "probes/stdlib/global-presence-5/19.lua" })
 
 -- src: shit383.lua
 reg("dump-av/host_identity_constants", function()
@@ -2985,7 +2985,7 @@ reg("dump-av/host_identity_constants", function()
     expect(host.folder_class == "Folder", "Folder class")
     expect(host.players_class == "Players", "Players class")
     return true
-end, { "shit383.lua" })
+end, { "probes/stdlib/global-presence-5/19.lua" })
 
 --============================================================
 -- GROUP: dump-profile  (Wraith self-description and Mercury tween
@@ -3003,7 +3003,7 @@ reg("dump-profile/wraith_header", function()
     expect(profile.version:match("^%d+%.%d+%.%d+$") ~= nil, "profile version")
     expect(#profile.version:match("%d+%.%d+%.%d+") <= 8, "profile version length")
     return true
-end, { "shit275.lua" })
+end, { "probes/envlocking/function-env/04.lua" })
 
 -- src: mercury_antitamper-v4.3.lua
 reg("dump-profile/tween_easing_samples", function()
@@ -3032,7 +3032,7 @@ reg("dump-profile/tween_easing_samples", function()
         expect(type(folded) == "number", "back sample fold")
     end
     return true
-end, { "mercury_antitamper-v4.3.lua" })
+end, { "dumps/mercury/v4.3.lua" })
 --============================================================
 -- GROUP: core  (native signatures, error format, stack limits)
 -- ported from "anti tamper.txt", "vanta anti tamper.txt"
@@ -3074,7 +3074,7 @@ reg("core/native_signature_strict", function()
         end
     end
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt
 reg("core/error_format", function()
@@ -3105,7 +3105,7 @@ reg("core/error_format", function()
         expect(string.find(message, "invalid argument #1", 1, true) ~= nil, test[3] .. " bad argument text")
     end
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt
 reg("core/stack_overflow_limit", function()
@@ -3129,7 +3129,7 @@ reg("core/stack_overflow_limit", function()
     expect(maxDepth >= 19000, "stack overflowed too early: " .. tostring(maxDepth))
     expect(maxDepth <= 21000, "stack never overflowed: " .. tostring(maxDepth))
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt
 reg("core/tostring_identity", function()
@@ -3142,7 +3142,7 @@ reg("core/tostring_identity", function()
     expect(a == c, "same table changed its tostring")
     expect(not pcall(tostring), "tostring() with no argument succeeded")
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt, vanta anti tamper.txt
 reg("core/sandboxed_environment", function()
@@ -3161,7 +3161,7 @@ reg("core/sandboxed_environment", function()
         end
     end
     return true
-end, { "anti tamper.txt", "vanta anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt", "dumps/unidentified/vanta.txt" })
 
 -- src: vanta anti tamper.txt
 reg("core/library_frozen_no_metatable", function()
@@ -3191,7 +3191,7 @@ reg("core/library_frozen_no_metatable", function()
         end
     end
     return true
-end, { "vanta anti tamper.txt" })
+end, { "dumps/unidentified/vanta.txt" })
 
 -- src: vanta anti tamper.txt
 reg("core/bit32_lrotate_law", function()
@@ -3204,7 +3204,7 @@ reg("core/bit32_lrotate_law", function()
     check = bit32.bnot(check)
     expect(check == 614211056, "bit32 rotation chain drifted")
     return true
-end, { "vanta anti tamper.txt" })
+end, { "dumps/unidentified/vanta.txt" })
 
 -- src: vanta anti tamper.txt
 reg("core/bit32_extension_ops", function()
@@ -3218,7 +3218,7 @@ reg("core/bit32_extension_ops", function()
     expect(bit32.btest(6, 4) == true, "btest true")
     expect(bit32.btest(6, 1) == false, "btest false")
     return true
-end, { "vanta anti tamper.txt", "np.lua" })
+end, { "dumps/unidentified/vanta.txt", "probes/buffer/bitswap.lua" })
 
 -- src: br.lua, np.lua
 reg("core/math_extras", function()
@@ -3249,7 +3249,7 @@ reg("core/math_extras", function()
         expect(math.type(1.5) == "float", "math.type float")
     end
     return true
-end, { "br.lua", "np.lua", "message(1).txt" })
+end, { "probes/buffer/bounds.lua", "probes/buffer/bitswap.lua", "dumps/unidentified/message-1paren.txt" })
 
 -- src: message(1).txt
 reg("core/luau_number_semantics", function()
@@ -3265,7 +3265,7 @@ reg("core/luau_number_semantics", function()
     expect(0x10 == 16 and 0xA == 10 and 1e2 == 100, "numeric literals")
     expect(7 // 2 == 3 and -7 // 2 == -4, "floor division")
     return true
-end, { "message(1).txt", "br.lua" })
+end, { "dumps/unidentified/message-1paren.txt", "probes/buffer/bounds.lua" })
 
 --============================================================
 -- GROUP: buffer  (struct packing and bit access, no Roblox needed)
@@ -3291,7 +3291,7 @@ reg("buffer/integer_bounds", function()
     expect(buffer.readu16(b, 4) == 65535, "u16 max")
     expect(buffer.readi32(b, 8) == -2147483648, "i32 min")
     return true
-end, { "br.lua", "np.lua" })
+end, { "probes/buffer/bounds.lua", "probes/buffer/bitswap.lua" })
 
 -- src: br.lua
 reg("buffer/float_roundtrip", function()
@@ -3305,7 +3305,7 @@ reg("buffer/float_roundtrip", function()
     expect(buffer.readf32(b, 0) == 0.5, "f32 exact value")
     expect(buffer.readu32(b, 0) == 0x3F000000, "f32 bit pattern")
     return true
-end, { "br.lua", "np.lua" })
+end, { "probes/buffer/bounds.lua", "probes/buffer/bitswap.lua" })
 
 -- src: br.lua, np.lua
 reg("buffer/string_view", function()
@@ -3319,7 +3319,7 @@ reg("buffer/string_view", function()
     buffer.writeu8(b, 0, 68) -- 'D'
     expect(buffer.readstring(b, 0, 3) == "Dtc", "readstring after write")
     return true
-end, { "br.lua", "np.lua" })
+end, { "probes/buffer/bounds.lua", "probes/buffer/bitswap.lua" })
 
 -- src: np.lua
 reg("buffer/bit_access", function()
@@ -3332,7 +3332,7 @@ reg("buffer/bit_access", function()
     buffer.writebits(b, 4, 8, 0xA5)
     expect(buffer.readbits(b, 4, 8) == 0xA5, "8-bit span unaligned")
     return true
-end, { "np.lua" })
+end, { "probes/buffer/bitswap.lua" })
 
 -- src: np.lua
 reg("buffer/copy_and_fill", function()
@@ -3346,7 +3346,7 @@ reg("buffer/copy_and_fill", function()
     expect(buffer.readstring(target, 2, 4) == "abcd", "partial copy")
     expect(buffer.readu8(target, 0) == 0, "copy clobbered the target start")
     return true
-end, { "np.lua", "br.lua" })
+end, { "probes/buffer/bitswap.lua", "probes/buffer/bounds.lua" })
 
 --============================================================
 -- GROUP: instance-path  (hierarchy naming)
@@ -3390,7 +3390,7 @@ reg("instance-path/fullname_composition", function()
     end
     expect(ok, "hierarchy naming mismatch")
     return true
-end, { "na.lua" })
+end, { "probes/hierarchy/fullname.lua" })
 
 -- src: uh.lua
 reg("instance-path/workspace_identity", function()
@@ -3404,7 +3404,7 @@ reg("instance-path/workspace_identity", function()
     end)
     expect(ok, "workspace alias mismatch")
     return true
-end, { "uh.lua" })
+end, { "probes/hierarchy/workspace.lua" })
 
 -- src: uh.lua
 reg("instance-path/parenting_roundtrip", function()
@@ -3426,7 +3426,7 @@ reg("instance-path/parenting_roundtrip", function()
     expect(clone ~= parent and clone.Parent == nil and clone.ClassName == "Folder", "clone identity")
     shred(parent, child, clone)
     return true
-end, { "uh.lua" })
+end, { "probes/hierarchy/workspace.lua" })
 
 --============================================================
 -- GROUP: engine  (Roblox-specific service checks)
@@ -3454,7 +3454,7 @@ reg("engine/encoding_service_roundtrip", function()
     expect(type(encoded) == "string", "Base64Encode type")
     expect(type(decoded) == "buffer" and buffer.len(decoded) == buffer.len(payload), "Base64 roundtrip")
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt
 reg("engine/hash_algorithms", function()
@@ -3478,7 +3478,7 @@ reg("engine/hash_algorithms", function()
         end
     end
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt
 reg("engine/tween_easing_matrix", function()
@@ -3499,7 +3499,7 @@ reg("engine/tween_easing_matrix", function()
     -- linear easing is identity, which pins the interpolation itself
     expect(near(tween:GetValue(0.5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut), 0.5, 1e-9), "linear easing")
     return true
-end, { "anti tamper.txt", "mercury_antitamper-v4.3.lua" })
+end, { "dumps/unidentified/anti-tamper.txt", "dumps/mercury/v4.3.lua" })
 
 -- src: anti tamper.txt
 reg("engine/reflection_service", function()
@@ -3511,7 +3511,7 @@ reg("engine/reflection_service", function()
     expect(info ~= nil, "GetClass returned nothing")
     expect(info.Name == "Folder", "class name")
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt
 reg("engine/path2d_curve_types", function()
@@ -3539,7 +3539,7 @@ reg("engine/path2d_curve_types", function()
     expect(typeof(position) == "UDim2", "position type")
     expect(typeof(tangent) == "Vector2", "tangent type")
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt
 reg("engine/content_and_font_types", function()
@@ -3553,7 +3553,7 @@ reg("engine/content_and_font_types", function()
         expect(typeof(font) == "Font", "Font typeof")
     end
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt
 reg("engine/value_signal_changed", function()
@@ -3579,7 +3579,7 @@ reg("engine/value_signal_changed", function()
     expect(fired, "Changed never fired")
     expect(attribute == 123, "attribute roundtrip")
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt
 reg("engine/shared_table_and_utf8", function()
@@ -3593,7 +3593,7 @@ reg("engine/shared_table_and_utf8", function()
     end
     expect(type(Random.new(12345):NextInteger(1, 100)) == "number", "seeded random")
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 --============================================================
 -- GROUP: stdlib  (semantics, coroutines, traversal; portable)
@@ -3617,7 +3617,7 @@ reg("stdlib/type_foundations", function()
         expect(typeof(sample) == "vector", "typeof vector is " .. typeof(sample))
     end
     return true
-end, { "anti tamper-1.txt", "message(1).txt" })
+end, { "dumps/unidentified/anti-tamper-1.txt", "dumps/unidentified/message-1paren.txt" })
 
 -- src: anti tamper-1.txt
 reg("stdlib/pcall_arity_and_raw_error", function()
@@ -3638,7 +3638,7 @@ reg("stdlib/pcall_arity_and_raw_error", function()
     expect(not levelOk, "levelled error was swallowed")
     expect(string.find(tostring(withLevel), "probe", 1, true) ~= nil, "levelled error text lost")
     return true
-end, { "anti tamper-1.txt" })
+end, { "dumps/unidentified/anti-tamper-1.txt" })
 
 -- src: anti tamper-1.txt
 reg("stdlib/table_bulk_ops", function()
@@ -3655,7 +3655,7 @@ reg("stdlib/table_bulk_ops", function()
         expect(source[1] == 2 and source[3] == 4 and source[4] == 4, "overlapping move")
     end
     return true
-end, { "anti tamper-1.txt", "br.lua", "np.lua" })
+end, { "dumps/unidentified/anti-tamper-1.txt", "probes/buffer/bounds.lua", "probes/buffer/bitswap.lua" })
 
 -- src: anti tamper-1.txt, br.lua
 reg("stdlib/string_primitives", function()
@@ -3667,7 +3667,7 @@ reg("stdlib/string_primitives", function()
     local replaced = string.gsub("a.b.c", "%.", "/")
     expect(replaced == "a/b/c", "gsub pattern")
     return true
-end, { "anti tamper-1.txt", "br.lua" })
+end, { "dumps/unidentified/anti-tamper-1.txt", "probes/buffer/bounds.lua" })
 
 -- src: anti tamper-1.txt
 reg("stdlib/number_edge_cases", function()
@@ -3676,7 +3676,7 @@ reg("stdlib/number_edge_cases", function()
     expect(math.huge > 1e308, "huge threshold")
     expect(7 % 3 == 1 and 2 ^ 10 == 1024, "modulo/power")
     return true
-end, { "anti tamper-1.txt" })
+end, { "dumps/unidentified/anti-tamper-1.txt" })
 
 -- src: anti tamper-1.txt
 reg("stdlib/coroutine_resume_chain", function()
@@ -3695,7 +3695,7 @@ reg("stdlib/coroutine_resume_chain", function()
     local failOk, failErr = coroutine.resume(failure)
     expect(not failOk and tostring(failErr) == "in-coroutine", "coroutine error passthrough")
     return true
-end, { "anti tamper-1.txt" })
+end, { "dumps/unidentified/anti-tamper-1.txt" })
 
 -- src: anti tamper-1.txt
 reg("stdlib/ipairs_and_pairs_order", function()
@@ -3711,7 +3711,7 @@ reg("stdlib/ipairs_and_pairs_order", function()
     end
     expect(keys == 3, "pairs visited the wrong key count")
     return true
-end, { "anti tamper-1.txt" })
+end, { "dumps/unidentified/anti-tamper-1.txt" })
 
 -- src: anti tamper-1.txt
 reg("stdlib/select_and_varargs", function()
@@ -3724,7 +3724,7 @@ reg("stdlib/select_and_varargs", function()
     local tail = { select(2, "a", "b", "c") }
     expect(#tail == 2 and tail[1] == "b", "select returns the tail")
     return true
-end, { "anti tamper-1.txt" })
+end, { "dumps/unidentified/anti-tamper-1.txt" })
 
 -- src: np.lua
 reg("stdlib/pack_unpack", function()
@@ -3738,7 +3738,7 @@ reg("stdlib/pack_unpack", function()
     local unsigned = string.unpack("<I4", string.pack("<I4", 4294967295))
     expect(unsigned == 4294967295, "u32 max")
     return true
-end, { "np.lua" })
+end, { "probes/buffer/bitswap.lua" })
 
 -- src: br.lua, np.lua
 reg("stdlib/table_create_clone_freeze", function()
@@ -3759,7 +3759,7 @@ reg("stdlib/table_create_clone_freeze", function()
     end)
     expect(not wrote, "frozen table accepted a write")
     return true
-end, { "br.lua", "np.lua" })
+end, { "probes/buffer/bounds.lua", "probes/buffer/bitswap.lua" })
 
 -- src: br.lua, np.lua
 reg("stdlib/utf8_roundtrip", function()
@@ -3782,7 +3782,7 @@ reg("stdlib/utf8_roundtrip", function()
     expect(badOk, "utf8.len raised instead of returning nil")
     expect(badLen == nil, "invalid byte must not count, got " .. tostring(badLen))
     return true
-end, { "br.lua", "np.lua" })
+end, { "probes/buffer/bounds.lua", "probes/buffer/bitswap.lua" })
 
 --============================================================
 -- GROUP: datastore  (job identity and friend calls)
@@ -3814,7 +3814,7 @@ reg("datastore/friends_calling_api", function()
         end
     end
     return true
-end, { "random10.lua" })
+end, { "probes/services/friends-calling/01.lua" })
 
 -- src: reconstructed_v.lua
 reg("datastore/game_is_locked_userdata", function()
@@ -3834,7 +3834,7 @@ reg("datastore/game_is_locked_userdata", function()
         expect(locked == nil, "game exposes a metatable table")
     end
     return true
-end, { "reconstructed_v.lua" })
+end, { "dumps/unidentified/reconstructed-v.lua" })
 
 -- src: reconstructed_v.lua
 reg("datastore/game_loaded_gate", function()
@@ -3849,7 +3849,7 @@ reg("datastore/game_loaded_gate", function()
     expect(ok, "Loaded gate failed")
     expect(game:IsLoaded() == true, "game reported unloaded after Loaded")
     return true
-end, { "reconstructed_v.lua" })
+end, { "dumps/unidentified/reconstructed-v.lua" })
 
 --============================================================
 -- GROUP: runtime  (simulation, userdata proxies, env locking)
@@ -3877,7 +3877,7 @@ reg("runtime/simulation_advances", function()
     expect(ok, "task.wait failed")
     expect(elapsed > 0, "PostSimulation never reported a positive dt")
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt
 reg("runtime/query_descendants_filter", function()
@@ -3902,7 +3902,7 @@ reg("runtime/query_descendants_filter", function()
     expect(#result == 1, "selector matched " .. tostring(#result) .. " entries")
     expect(result[1].ClassName == "Part", "selector matched the wrong class")
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt
 reg("runtime/gravity_fall", function()
@@ -3927,7 +3927,7 @@ reg("runtime/gravity_fall", function()
     end
     expect(before - moved >= 0, "part rose against gravity")
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt
 reg("runtime/newproxy_contract", function()
@@ -3958,7 +3958,7 @@ reg("runtime/newproxy_contract", function()
     expect(proxy == other, "__eq was not honoured")
     expect(type(newproxy(false)) == "userdata", "newproxy(false) is not userdata")
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 -- src: anti tamper.txt
 reg("runtime/environment_metatable_locked", function()
@@ -3986,7 +3986,7 @@ reg("runtime/environment_metatable_locked", function()
     end
     expect(rawHooks == 0, "environment exposes " .. rawHooks .. " write hooks")
     return true
-end, { "anti tamper.txt" })
+end, { "dumps/unidentified/anti-tamper.txt" })
 
 --============================================================
 -- GROUP: cclosure  (function identity and metatable accessors)
@@ -4004,7 +4004,7 @@ reg("cclosure/function_tostring_shape", function()
     local builtin = tostring(print)
     expect(string.find(builtin, "function") == 1, "C function lost its tostring prefix")
     return true
-end, { "8msx_anti_tampeerrrrrrr.txt" })
+end, { "dumps/unidentified/8msx.txt" })
 
 -- src: 8msx_anti_tampeerrrrrrr.txt
 reg("cclosure/debug_info_upvalue_shape", function()
@@ -4026,7 +4026,7 @@ reg("cclosure/debug_info_upvalue_shape", function()
     local source = debug.info(holder, "s")
     expect(type(source) == "string" and #source > 0, "closure has no source")
     return true
-end, { "8msx_anti_tampeerrrrrrr.txt" })
+end, { "dumps/unidentified/8msx.txt" })
 
 -- src: 8msx_anti_tampeerrrrrrr.txt
 reg("cclosure/metatable_accessors_agree", function()
@@ -4054,7 +4054,7 @@ reg("cclosure/metatable_accessors_agree", function()
         end
     end
     return true
-end, { "8msx_anti_tampeerrrrrrr.txt", "reconstructed_v.lua" })
+end, { "dumps/unidentified/8msx.txt", "dumps/unidentified/reconstructed-v.lua" })
 
 -- src: 8msx_anti_tampeerrrrrrr.txt
 reg("cclosure/weak_table_closures", function()
@@ -4072,7 +4072,7 @@ reg("cclosure/weak_table_closures", function()
     weak.slot = { payload = "kept-alive" }
     expect(weak.slot.payload == "kept-alive", "weak value vanished while still referenced")
     return true
-end, { "8msx_anti_tampeerrrrrrr.txt" })
+end, { "dumps/unidentified/8msx.txt" })
 
 -- src: 8msx_anti_tampeerrrrrrr.txt
 reg("cclosure/service_allowlist", function()
@@ -4088,7 +4088,7 @@ reg("cclosure/service_allowlist", function()
     end)
     expect(not ok or created == nil, "GetService invented Hrzxzlic")
     return true
-end, { "8msx_anti_tampeerrrrrrr.txt" })
+end, { "dumps/unidentified/8msx.txt" })
 
 --============================================================
 -- GROUP: guard  (primitive replacement, hooks, load-time metadata)
@@ -4121,7 +4121,7 @@ reg("guard/primitives_not_replaced", function()
         expect(rawequal(live, entry[2]), entry[1] .. " was replaced between two reads")
     end
     return true
-end, { "terminus_antitamper.lua" })
+end, { "dumps/terminus/antitamper.lua" })
 
 -- src: terminus_antitamper.lua
 reg("guard/no_debug_hook_installed", function()
@@ -4133,7 +4133,7 @@ reg("guard/no_debug_hook_installed", function()
     expect(ok, "debug.gethook raised")
     expect(hook == nil, "a debug hook is already installed")
     return true
-end, { "terminus_antitamper.lua" })
+end, { "dumps/terminus/antitamper.lua" })
 
 -- src: terminus_antitamper.lua
 reg("guard/rolling_hash_law", function()
@@ -4151,7 +4151,7 @@ reg("guard/rolling_hash_law", function()
     local wrapped = rolling(MODULUS - 1, 1)
     expect(wrapped >= 0 and wrapped < MODULUS, "rolling hash escaped modulus: " .. tostring(wrapped))
     return true
-end, { "terminus_antitamper.lua" })
+end, { "dumps/terminus/antitamper.lua" })
 
 -- src: terminus_antitamper.lua
 reg("guard/xor_minus_byte_decode", function()
@@ -4178,7 +4178,7 @@ reg("guard/xor_minus_byte_decode", function()
     expect(last == 7 and secondLast == 11, "trailer salt bytes")
     expect(table.concat(body) == "dtc_probe", "decode roundtrip produced " .. table.concat(body))
     return true
-end, { "terminus_antitamper.lua" })
+end, { "dumps/terminus/antitamper.lua" })
 
 -- src: soteria_antitamper-v7.lua
 reg("guard/udim_offset_composition", function()
@@ -4195,7 +4195,7 @@ reg("guard/udim_offset_composition", function()
         expect(composed.Y.Offset == 9, "UDim2 Y offset composed to " .. tostring(composed.Y.Offset))
     end
     return true
-end, { "soteria_antitamper-v7.lua" })
+end, { "dumps/soteria/v7.lua" })
 
 -- src: soteria_antitamper-v7.lua
 reg("guard/compiled_line_number", function()
@@ -4211,7 +4211,7 @@ reg("guard/compiled_line_number", function()
     end
     expect(line == 3, "compiled line reported " .. tostring(line))
     return true
-end, { "soteria_antitamper-v7.lua" })
+end, { "dumps/soteria/v7.lua" })
 
 -- src: soteria_antitamper-v7.lua
 reg("guard/environment_metatable_index", function()
@@ -4227,7 +4227,7 @@ reg("guard/environment_metatable_index", function()
     local index = metatable.__index
     expect(index == nil or type(index) == "table", "environment __index is a " .. type(index))
     return true
-end, { "soteria_antitamper-v7.lua" })
+end, { "dumps/soteria/v7.lua" })
 
 -- src: soteria_antitamper-v7.lua
 reg("guard/hex_literal_fold", function()
@@ -4240,7 +4240,7 @@ reg("guard/hex_literal_fold", function()
     end
     expect(result == true, "38-digit hex literal did not fold to 2^64")
     return true
-end, { "soteria_antitamper-v7.lua" })
+end, { "dumps/soteria/v7.lua" })
 
 -- src: soteria_antitamper-v7.lua
 reg("guard/executor_query_absent", function()
@@ -4254,7 +4254,7 @@ reg("guard/executor_query_absent", function()
     expect(ok, "executor query raised")
     expect(type(name) == "string" and #name > 0, "executor reported no name")
     return true
-end, { "soteria_antitamper-v7.lua" })
+end, { "dumps/soteria/v7.lua" })
 
 -- src: goofy.lua.txt
 reg("guard/text_service_get_text_size", function()
@@ -4275,7 +4275,7 @@ reg("guard/text_service_get_text_size", function()
     expect(type(size.X) == "number" and type(size.Y) == "number", "GetTextSize components")
     expect(size.X >= 0 and size.Y > 0, "GetTextSize gave a degenerate box")
     return true
-end, { "goofy.lua.txt" })
+end, { "dumps/goofyscator/goofy.txt" })
 
 -- src: goofy.lua.txt
 reg("guard/material_override_roundtrip", function()
@@ -4302,7 +4302,7 @@ reg("guard/material_override_roundtrip", function()
     end)
     expect(ok, "material override probe failed")
     return true
-end, { "goofy.lua.txt" })
+end, { "dumps/goofyscator/goofy.txt" })
 
 -- src: Mercury_antitamper-v4.4.lua
 reg("guard/buffer_write_read_symmetry", function()
@@ -4320,7 +4320,7 @@ reg("guard/buffer_write_read_symmetry", function()
     buffer.fill(b, 16, 0x41, 4)
     expect(buffer.readstring(b, 16, 4) == "AAAA", "fill with 0x41")
     return true
-end, { "Mercury_antitamper-v4.4.lua" })
+end, { "dumps/mercury/v4.4.lua" })
 
 --============================================================
 -- RUNNER

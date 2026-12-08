@@ -72,7 +72,7 @@ than silently deleted.
 | `shit273.lua` | truncated dump — statements cut mid-line at 543, 552, 593, 1191 …; unrecoverable |
 | `shit378.lua` | deliberate *excerpt*; its own header says "contextual and is not intended to compile by itself" |
 | `shit260.lua` | obfuscator build using non-Luau syntax (`(string)(...)` calls); not valid Luau by design |
-| `luraph.lua.txt` | two concatenated chunks (`)(...)()` then a second `print`) |
+| `dumps/luraph/fragment.txt` | two concatenated chunks (`)(...)()` then a second `print`) |
 | `luaq anti tamper.txt` | mixes Lua 5.1 `bit` library with Luau `&` operators in the same `if/else` |
 
 ## 3. Readability
@@ -119,13 +119,51 @@ overwriting, so these pile up as apparent new files.
 
 | File | Reason |
 | --- | --- |
-| `message5.txt` | Uses `goto`/`::label::` (16 occurrences), which **do not exist in Luau** — verified with a three-line test script. Its eight sibling `messageN.txt` files contain no `goto` and all parse, so this one was deobfuscated against the wrong target. |
-| `luavex_DTC.txt` | Mixes Luau bitwise operators (`&`, `<<`, `>>`, `|`) with the Lua 5.1 `~` operator inside a single expression on line 22 — no single parser accepts the file. |
-| `mercury_antitamper.lua.txt` | A deobfuscated fragment: `entry(...)` calls `main(...)` where `main` is a parameter, which Luau rejects as using `...` outside a vararg function. The script is cut off mid-file. |
+| `dumps/unidentified/message-5.txt` | Uses `goto`/`::label::` (16 occurrences), which **do not exist in Luau** — verified with a three-line test script. Its eight sibling `messageN.txt` files contain no `goto` and all parse, so this one was deobfuscated against the wrong target. |
+| `dumps/unidentified/luavex-dtc.txt` | Mixes Luau bitwise operators (`&`, `<<`, `>>`, `|`) with the Lua 5.1 `~` operator inside a single expression on line 22 — no single parser accepts the file. |
+| `dumps/mercury/fragment.txt` | A deobfuscated fragment: `entry(...)` calls `main(...)` where `main` is a parameter, which Luau rejects as using `...` outside a vararg function. The script is cut off mid-file. |
+
+## 3b. Repository reorganisation
+
+525 files sat in the repository root. They are now grouped by purpose, and the
+anonymous ones were renamed after what they test.
+
+```
+dtc_merged.lua      the merged suite (only maintained DTC script)
+probes/   430       individual probes, grouped by subject
+dumps/     76       deobfuscated anti-tamper, grouped by obfuscator
+suites/     8       larger hand-written multi-check suites
+tests/      1       identity / game / job-id / rig suite
+bulk/       3       machine-generated mega-collections (excluded from merge)
+tools/      1       obfuscator fingerprint scanner
+docs/       5       this log, the merge log, the file map, inventory notes
+```
+
+All moves were done with `git mv`, so `git log --follow` still traces each file.
+[FILEMAP.md](FILEMAP.md) records where every original name went.
+
+### How the anonymous probes were classified
+
+The 425 `shitN` / `tNNN` / `randomN` files were named by a download counter and
+carried no meaning. Each was read and filed by the most distinctive API it
+exercises, scored by *earliest occurrence in the file*. Buckets above 24 files
+were chunked (`clone-1`, `clone-2`, `global-presence-1` … `-5`) purely so no
+folder is unreadably long.
+
+Two buckets stay honest catch-alls rather than pretending to precision:
+`probes/stdlib/global-presence/` (probes that only assert a global exists) and
+`probes/misc/` (29 files with nothing distinctive enough to classify).
+
+### Known limitation
+
+The classification is mechanical. A probe filed under `probes/clock/` because it
+calls `GetServerTimeNow` may also touch Vector3 or cloning; the folder records
+the *first* thing it tests, not everything it tests. For anything that matters,
+read the file — it is short by design.
 
 ## 4. The merged suite
 
-`dtc_merged.lua` is the single consolidated script. See `dtc_merged.md` for the
+`../dtc_merged.lua` is the single consolidated script. See `dtc_merged.md` for the
 per-check breakdown. Recent changes:
 
 - Every check now records **structured provenance** — a real list of source
