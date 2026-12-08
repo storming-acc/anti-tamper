@@ -19,7 +19,7 @@ Prints `pass` when nothing failed, `dtc` when at least one check failed.
 | [`docs/dtc_merged.md`](docs/dtc_merged.md) | what each group checks, what was left out and why |
 | [`docs/CLEANUP.md`](docs/CLEANUP.md) | duplicates removed, broken files, with evidence |
 | [`docs/FILEMAP.md`](docs/FILEMAP.md) | where every original filename went |
-| `probes/` | 430 individual DTC probes, grouped by subject |
+| `probes/` | 430 individual DTC probes, grouped by subject (429 runnable; one 1 MB file is over the runner's size cap) |
 | `dumps/` | 76 deobfuscated anti-tamper implementations, by obfuscator |
 | `suites/` | 8 larger hand-written multi-check suites |
 | `tests/` | the identity/game/job-id/rig test suite |

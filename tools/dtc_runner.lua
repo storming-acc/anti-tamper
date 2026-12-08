@@ -134,6 +134,13 @@
       requests an hour, and the whole suite costs one). If it is exhausted the
       runner falls back to downloading scripts.txt, which needs no API.
 
+    * Any single file at least MAX_FILE_BYTES (1 MiB by default) is skipped and
+      named in a notification. The GitHub tree listing reports a size for every
+      path, so oversized files are never even downloaded. Exactly one script in
+      this repository trips it: probes/services/workspace-1/15.lua, a 1 MB
+      Luraph devirtualisation stub that is 109 `while true do` fragments, would
+      almost certainly freeze the client, and has nothing left to test.
+
     * Some probes call game:HttpGet on their own URLs (for example
       probes/misc/03.lua checks roblox.com). Those behave normally here: they
       are simply making the same request they would make anywhere else.
@@ -171,6 +178,11 @@ local CONFIG = {
 
     -- Seconds a single download may take.
     FETCH_TIMEOUT = 15,
+
+    -- Skip any file at least this large (bytes). The GitHub tree listing
+    -- reports a size for every path, so oversized files are skipped without
+    -- being downloaded. 1048576 = 1 MiB. Set to 0 to disable.
+    MAX_FILE_BYTES = 1048576,
 
     -- Ask GitHub for the file list first (one request that returns every path),
     -- instead of relying on LIST_FILE. Requires game:HttpGet to answer.
@@ -602,6 +614,14 @@ local function fetchRepoFile(path)
         return nil, describeHttpProblem(url, errText)
     end
 
+    -- Belt and braces: discovery already drops oversized files when the tree
+    -- listing provides sizes, but the manifest fallback has none.
+    if CONFIG.MAX_FILE_BYTES > 0 and #body >= CONFIG.MAX_FILE_BYTES then
+        fetchCache[path] = "TOOBIG"
+        return nil, string.format("skipped, %.1f MB is over MAX_FILE_BYTES (%.1f MB)",
+            #body / 1048576, CONFIG.MAX_FILE_BYTES / 1048576)
+    end
+
     -- A redirect that was not followed returns HTML instead of Lua. Say so
     -- plainly rather than reporting a compile error on "<!DOCTYPE html>".
     local head = body:sub(1, 200)
@@ -628,6 +648,8 @@ end
 --   2. fall back to LIST_FILE, fetched from the repo (one request)
 --   3. fall back to asking the user to set MANUAL_FILES
 local function discoverFromRepo()
+    local oversized = {}
+
     if not canFetch() then
         return {}, "this executor has no game:HttpGet, so SOURCE = \"url\" cannot work. "
             .. "Set CONFIG.SOURCE = \"file\" and use scripts.txt instead."
@@ -649,19 +671,35 @@ local function discoverFromRepo()
             local truncated = body:find('"truncated"%s*:%s*true') ~= nil
             if not truncated then
                 local found = {}
-                -- "path" appears once per entry, for blobs and trees alike.
-                -- Only blobs inside RUN_FOLDERS are kept; a tree entry is a
-                -- directory and is not a script.
-                for path in body:gmatch('"path"%s*:%s*"([^"]+)"') do
-                    -- JSON may escape forward slashes as \u002F
-                    local decoded = path:gsub("\\u002F", "/")
-                    if looksRunFolder(decoded) and isScriptPath(decoded) then
-                        found[#found + 1] = decoded
+                local skippedBig = {}
+                -- Each tree entry looks like
+                --   {"path":"probes/x/01.lua","mode":"100644","type":"blob",
+                --    "sha":"...","size":1234,"url":"..."}
+                -- so walk one entry at a time and read both fields; that way
+                -- the size is tied to the path it belongs to.
+                for chunk in body:gmatch('{[^{}]*}') do
+                    local path = chunk:match('"path"%s*:%s*"([^"]+)"')
+                    local size = tonumber(chunk:match('"size"%s*:%s*(%d+)') or "")
+                    if path ~= nil then
+                        -- JSON may escape forward slashes as \u002F
+                        local decoded = path:gsub("\\u002F", "/")
+                        if looksRunFolder(decoded) and isScriptPath(decoded) then
+                            if CONFIG.MAX_FILE_BYTES > 0 and size ~= nil
+                                and size >= CONFIG.MAX_FILE_BYTES then
+                                skippedBig[#skippedBig + 1] = string.format(
+                                    "%s (%.1f MB)", decoded, size / 1048576)
+                            else
+                                found[#found + 1] = decoded
+                            end
+                        end
                     end
                 end
+                oversized = skippedBig
                 if #found > 0 then
                     table.sort(found)
-                    return found, nil
+                    -- the third value must be returned explicitly, or the
+                    -- caller never learns that anything was skipped
+                    return found, nil, skippedBig
                 end
             end
         end
@@ -683,7 +721,9 @@ local function discoverFromRepo()
         end
         if #found > 0 then
             table.sort(found)
-            return found, nil
+            -- A re-download is cheap compared with the confusion of silently
+            -- running less than the whole suite, so remember what was dropped.
+            return found, nil, oversized
         end
     end
 
@@ -862,6 +902,13 @@ local function runScript(path)
         if source == nil then
             sourceError = "file could not be read"
         end
+    end
+
+    if source ~= nil and CONFIG.MAX_FILE_BYTES > 0 and #source >= CONFIG.MAX_FILE_BYTES then
+        result.status = "skipped"
+        result.reason = string.format("skipped, %.1f MB is over MAX_FILE_BYTES (%.1f MB)",
+            #source / 1048576, CONFIG.MAX_FILE_BYTES / 1048576)
+        return result
     end
 
     if source == nil then
@@ -1144,7 +1191,7 @@ end
 
 -- the run -------------------------------------------------------------------
 local function doRun(progressBar)
-    local files, discoveryError = discover()
+    local files, discoveryError, oversized = discover()
     if discoveryError ~= nil then
         notify("Cannot find scripts", discoveryError, 8)
         return
@@ -1152,6 +1199,16 @@ local function doRun(progressBar)
     if #files == 0 then
         notify("Nothing to run", "No scripts matched. Check CONFIG.DISCOVERY and SCAN_ROOT.", 8)
         return
+    end
+
+    -- Say so up front rather than letting it look like the suite was complete.
+    if type(oversized) == "table" and #oversized > 0 then
+        notify(
+            "Skipping " .. #oversized .. " large file(s)",
+            "Over MAX_FILE_BYTES (" .. string.format("%.1f MB", CONFIG.MAX_FILE_BYTES / 1048576)
+                .. "): " .. table.concat(oversized, ", "),
+            12
+        )
     end
 
     results = {}
@@ -1278,10 +1335,17 @@ runSection:Button({
     Desc = "Check how many scripts would be run, without running them",
     Icon = "search",
     Callback = function()
-        local files, discoveryError = discover()
+        local files, discoveryError, oversized = discover()
         if discoveryError ~= nil then
             notify("Scan failed", discoveryError, 8)
             return
+        end
+        if type(oversized) == "table" and #oversized > 0 then
+            notify(
+                "Skipping " .. #oversized .. " large file(s)",
+                table.concat(oversized, ", "),
+                12
+            )
         end
         local notes = {}
         if not canCompile() then
