@@ -17,15 +17,30 @@
     --------------------------------------------------------------------------
     USAGE
     --------------------------------------------------------------------------
-    1. Put this file next to your .lua files (or edit SCAN_ROOT below).
-    2. Execute it in your executor. WindUI loads itself from GitHub.
-    3. Press "Scan folder", pick how scripts are found (see DISCOVERY), then
-       press "Run all".
+    Nothing to install. Paste this whole file into your executor and run it.
+
+    1. Execute it. WindUI loads itself from GitHub, then the runner downloads
+       each probe from this repository as it runs.
+    2. Press "Scan folder" to see how many scripts it found.
+    3. Press "Run all".
+
+    SOURCE = "url" (the default) means every script is fetched over HTTPS from
+    GitHub, so you do not need the repository on disk, a clone, or scripts.txt.
+    Set SOURCE = "file" at the top if you would rather run local copies.
 
     --------------------------------------------------------------------------
     DISCOVERY — how the list of scripts is built
     --------------------------------------------------------------------------
-    An executor can only see files, not folders, so there are three modes:
+    With SOURCE = "url" the list comes from GitHub itself:
+
+      1. one request to the GitHub tree API returns every path in the repo,
+         filtered to RUN_FOLDERS (probes/, suites/, tests/)
+      2. if that API is blocked or rate-limited, LIST_FILE is downloaded from
+         the repo instead (scripts.txt, 439 entries)
+      3. if that is missing too, MANUAL_FILES is used
+
+    With SOURCE = "file" an executor can only see files, not folders, so there
+    are three modes:
 
       "list"    LIST_FILE holds one path per line, and this repository ships
                 one called scripts.txt (439 entries: probes/, suites/, tests/).
@@ -111,6 +126,25 @@
       plain pcall would kill every waiting probe ("attempt to yield across
       metamethod/C-call boundary").
 
+    * URL mode makes one HTTPS request per script (~2.3 MB for the whole
+      suite), plus one API call and one preflight. Downloads are cached, so a
+      second "Run all" in the same session re-uses them and makes no requests.
+
+    * GitHub's tree API is unauthenticated, so it is rate limited per IP (60
+      requests an hour, and the whole suite costs one). If it is exhausted the
+      runner falls back to downloading scripts.txt, which needs no API.
+
+    * Any single file at least MAX_FILE_BYTES (1 MiB by default) is skipped and
+      named in a notification. The GitHub tree listing reports a size for every
+      path, so oversized files are never even downloaded. Exactly one script in
+      this repository trips it: probes/services/workspace-1/15.lua, a 1 MB
+      Luraph devirtualisation stub that is 109 `while true do` fragments, would
+      almost certainly freeze the client, and has nothing left to test.
+
+    * Some probes call game:HttpGet on their own URLs (for example
+      probes/misc/03.lua checks roblox.com). Those behave normally here: they
+      are simply making the same request they would make anywhere else.
+
     * Every probe is run in the same Lua state as the previous ones. A probe
       that monkey-patches globals and does not restore them can affect the next
       probe. print/warn are always restored by the runner.
@@ -122,6 +156,45 @@
 --==============================================================================
 
 local CONFIG = {
+    -- "url"  : fetch scripts from GitHub. Nothing has to be installed.
+    -- "file" : read scripts from the executor's workspace folder.
+    SOURCE = "url",
+
+    ----------------------------------------------------------------------
+    -- SOURCE = "url"
+    ----------------------------------------------------------------------
+    -- With SOURCE = "url" this script downloads what it needs, so there is
+    -- nothing to install: no repository clone, no scripts.txt, no readfile.
+    REPO_OWNER = "storming-acc",
+    REPO_NAME = "anti-tamper",
+
+    -- Branch, tag or commit. "main" always gets the current code; pin a commit
+    -- if you want a run to be reproducible.
+    REPO_REF = "main",
+
+    -- Only run scripts under these folders. This is a prefix match, so it also
+    -- keeps the repository-root dtc_merged.lua and the bulk/ collections out.
+    RUN_FOLDERS = { "probes/", "suites/", "tests/" },
+
+    -- Seconds a single download may take.
+    FETCH_TIMEOUT = 15,
+
+    -- Skip any file at least this large (bytes). The GitHub tree listing
+    -- reports a size for every path, so oversized files are skipped without
+    -- being downloaded. 1048576 = 1 MiB. Set to 0 to disable.
+    MAX_FILE_BYTES = 1048576,
+
+    -- Ask GitHub for the file list first (one request that returns every path),
+    -- instead of relying on LIST_FILE. Requires game:HttpGet to answer.
+    USE_API = true,
+
+    -- Fetched before anything else, to prove GitHub is reachable. Any small
+    -- file that is guaranteed to exist in the repository works.
+    PREFLIGHT_FILE = "README.md",
+
+    ----------------------------------------------------------------------
+    -- SOURCE = "file"  (everything below is for the offline mode)
+    ----------------------------------------------------------------------
     -- Where scripts live, relative to the executor's workspace folder.
     SCAN_ROOT = "anti-tamper",
 
@@ -350,11 +423,313 @@ local function canList()  return type(fs.list) == "function" and type(fs.folder)
 local compile = loadstring or load
 local function canCompile() return type(compile) == "function" end
 
+-- Where results.txt / results_detail.txt are written. In URL mode there is no
+-- SCAN_ROOT (nothing was installed), so they land at the top of the workspace.
 local function joinPath(root, child)
     if root == nil or root == "" then
         return child
     end
     return root:gsub("/+$", "") .. "/" .. child
+end
+
+-- Where results.txt / results_detail.txt are written. In URL mode there is no
+-- SCAN_ROOT (nothing was installed), so they land at the top of the workspace.
+local function resultPath(name)
+    if CONFIG.SOURCE == "url" then
+        return name
+    end
+    return joinPath(CONFIG.SCAN_ROOT, name)
+end
+
+--==============================================================================
+-- GITHUB SOURCE
+--==============================================================================
+-- With SOURCE = "url" the runner fetches everything over HTTPS, so there is
+-- nothing to install and nothing to keep in sync. The two hosts below are both
+-- served by GitHub; github.com/.../raw/ redirects to raw.githubusercontent.com,
+-- and executors differ in which of the two they permit, so we try github.com
+-- first and fall back.
+
+-- Executors disagree on this one function's shape:
+--   game:HttpGet(url)     the documented method (self = game)
+--   game.HttpGet(url)     a plain function taking the url first
+-- Passing the url as `self` silently sends a table where a string is expected,
+-- which surfaces later as a confusing "attempt to index nil with 'find'".
+-- Detect the convention once, from how the function accepts its arguments.
+local httpIsMethod = nil
+
+local function detectHttpShape()
+    if httpIsMethod ~= nil then
+        return httpIsMethod
+    end
+    local probeUrl = "https://github.com/" .. CONFIG.REPO_OWNER .. "/" .. CONFIG.REPO_NAME
+    for _, asMethod in ipairs({ true, false }) do
+        local ok = pcall(function()
+            if asMethod then
+                game:HttpGet(probeUrl, true)
+            else
+                game.HttpGet(probeUrl, true)
+            end
+        end)
+        if ok then
+            httpIsMethod = asMethod
+            return asMethod
+        end
+    end
+    -- both shapes failed; assume the documented one so the error text is about
+    -- the real problem (network) rather than about arity
+    httpIsMethod = true
+    return true
+end
+
+local function urlEncode(text)
+    return (tostring(text):gsub("[^%w%-%._~]", function(char)
+        return string.format("%%%02X", string.byte(char))
+    end))
+end
+
+local function repoUrl(path)
+    return string.format(
+        "https://github.com/%s/%s/raw/%s/%s",
+        CONFIG.REPO_OWNER,
+        CONFIG.REPO_NAME,
+        urlEncode(CONFIG.REPO_REF),
+        path
+    )
+end
+
+-- One request for the whole repository. The /contents/ endpoint only lists a
+-- single folder (so it would need one call per directory), while
+-- /git/trees/<ref>?recursive=1 returns every path at once. If GitHub ever
+-- truncates a very large tree the reply sets "truncated": true, which is
+-- reported instead of silently returning a short list.
+local function apiUrl()
+    return string.format(
+        "https://api.github.com/repos/%s/%s/git/trees/%s?recursive=1",
+        CONFIG.REPO_OWNER,
+        CONFIG.REPO_NAME,
+        urlEncode(CONFIG.REPO_REF)
+    )
+end
+
+-- Every download is cached, so pressing Run all twice in a row does not pull
+-- the whole repository again. Keyed by URL because the two hosts differ.
+local fetchCache = {}
+
+local function canFetch()
+    return type(game) == "table" and type(game.HttpGet) == "function"
+end
+
+-- Run one HttpGet attempt and follow the coroutine until it finishes.
+-- Several executors yield inside HttpGet (to honour FETCH_TIMEOUT), and a
+-- yielded coroutine returns NO values -- the real body only arrives on the
+-- resume that ends the call. Reading only the first resume therefore returns
+-- nil for a perfectly good download.
+local function httpGetOnce(call)
+    local thread = coroutine.create(call)
+    local ok, result = coroutine.resume(thread)
+    if not ok then
+        return nil, tostring(result)
+    end
+    local guard = 0
+    while coroutine.status(thread) ~= "dead" do
+        guard = guard + 1
+        if guard > 10000 then
+            return nil, "HttpGet never finished"
+        end
+        local stepOk, stepResult = coroutine.resume(thread)
+        if not stepOk then
+            return nil, tostring(stepResult)
+        end
+        result = stepResult
+    end
+    return result, nil
+end
+
+-- One guarded HTTP GET. Returns body, or nil plus a short reason.
+local function httpGet(url)
+    if not canFetch() then
+        return nil, "game:HttpGet is not available in this executor"
+    end
+    -- Called through a coroutine so a yield inside the executor's HttpGet
+    -- (several executors do this) does not cross into a C call. Cached
+    -- results return before any coroutine is made.
+    local asMethod = detectHttpShape()
+    local body, errText = httpGetOnce(function()
+        if asMethod then
+            return game:HttpGet(url, true)
+        end
+        return game.HttpGet(url)
+    end)
+    if body == nil then
+        return nil, errText
+    end
+    if type(body) ~= "string" then
+        return nil, "HttpGet returned " .. type(body)
+    end
+    return body, nil
+end
+
+local function describeHttpProblem(url, errText)
+    local text = string.lower(tostring(errText))
+    if text:find("404", 1, true) or text:find("not found", 1, true) then
+        return "404, path is wrong or REPO_REF/REPO_OWNER/REPO_NAME is stale"
+    end
+    if text:find("ssl", 1, true) or text:find("tls", 1, true) then
+        return "TLS/SSL error, this executor cannot reach GitHub"
+    end
+    if text:find("timeout", 1, true) or text:find("timed out", 1, true) then
+        return "request timed out"
+    end
+    return errText
+end
+
+-- Fetch a repository file as text. path is repo-relative ("probes/x/01.lua").
+local function fetchRepoFile(path)
+    if fetchCache[path] == "MISS" then
+        return nil, "already failed once, see above"
+    end
+    if type(fetchCache[path]) == "string" then
+        return fetchCache[path], nil
+    end
+
+    local url = repoUrl(path)
+    local body, errText = httpGet(url)
+
+    -- raw.githubusercontent.com is the host some executors whitelist instead
+    if body == nil then
+        local rawUrl = string.format(
+            "https://raw.githubusercontent.com/%s/%s/%s/%s",
+            CONFIG.REPO_OWNER, CONFIG.REPO_NAME, urlEncode(CONFIG.REPO_REF), path)
+        local rawBody, rawErr = httpGet(rawUrl)
+        if rawBody ~= nil then
+            fetchCache[path] = rawBody
+            return rawBody, nil
+        end
+        errText = tostring(errText) .. " / " .. tostring(rawErr)
+    end
+
+    if body == nil then
+        fetchCache[path] = "MISS"
+        return nil, describeHttpProblem(url, errText)
+    end
+
+    -- Belt and braces: discovery already drops oversized files when the tree
+    -- listing provides sizes, but the manifest fallback has none.
+    if CONFIG.MAX_FILE_BYTES > 0 and #body >= CONFIG.MAX_FILE_BYTES then
+        fetchCache[path] = "TOOBIG"
+        return nil, string.format("skipped, %.1f MB is over MAX_FILE_BYTES (%.1f MB)",
+            #body / 1048576, CONFIG.MAX_FILE_BYTES / 1048576)
+    end
+
+    -- A redirect that was not followed returns HTML instead of Lua. Say so
+    -- plainly rather than reporting a compile error on "<!DOCTYPE html>".
+    local head = body:sub(1, 200)
+    if head:find("<!DOCTYPE", 1, true) or head:find("<html", 1, true) then
+        fetchCache[path] = "MISS"
+        return nil, "got an HTML page instead of the file, this executor did not follow the redirect"
+    end
+
+    fetchCache[path] = body
+    return body, nil
+end
+
+local function looksRunFolder(path)
+    for _, folder in ipairs(CONFIG.RUN_FOLDERS) do
+        if path:sub(1, #folder) == folder then
+            return true
+        end
+    end
+    return false
+end
+
+-- Discover scripts over HTTPS.
+--   1. try the GitHub contents API (one request, returns every path)
+--   2. fall back to LIST_FILE, fetched from the repo (one request)
+--   3. fall back to asking the user to set MANUAL_FILES
+local function discoverFromRepo()
+    local oversized = {}
+
+    if not canFetch() then
+        return {}, "this executor has no game:HttpGet, so SOURCE = \"url\" cannot work. "
+            .. "Set CONFIG.SOURCE = \"file\" and use scripts.txt instead."
+    end
+
+    -- Discover one file first so a network that cannot reach GitHub is reported
+    -- as a network problem here, instead of as 439 separate "skipped" results.
+    local probeBody, probeError = httpGet(repoUrl(CONFIG.PREFLIGHT_FILE))
+    if probeBody == nil then
+        return {}, "cannot reach GitHub from this executor (" .. tostring(probeError)
+            .. "). SOURCE = \"url\" needs working HTTPS."
+    end
+
+    if CONFIG.USE_API then
+        local body, errText = httpGet(apiUrl())
+        if body ~= nil then
+            -- {"truncated": true} means the list is INCOMPLETE. Saying nothing
+            -- would quietly run two thirds of the suite, so use the manifest.
+            local truncated = body:find('"truncated"%s*:%s*true') ~= nil
+            if not truncated then
+                local found = {}
+                local skippedBig = {}
+                -- Each tree entry looks like
+                --   {"path":"probes/x/01.lua","mode":"100644","type":"blob",
+                --    "sha":"...","size":1234,"url":"..."}
+                -- so walk one entry at a time and read both fields; that way
+                -- the size is tied to the path it belongs to.
+                for chunk in body:gmatch('{[^{}]*}') do
+                    local path = chunk:match('"path"%s*:%s*"([^"]+)"')
+                    local size = tonumber(chunk:match('"size"%s*:%s*(%d+)') or "")
+                    if path ~= nil then
+                        -- JSON may escape forward slashes as \u002F
+                        local decoded = path:gsub("\\u002F", "/")
+                        if looksRunFolder(decoded) and isScriptPath(decoded) then
+                            if CONFIG.MAX_FILE_BYTES > 0 and size ~= nil
+                                and size >= CONFIG.MAX_FILE_BYTES then
+                                skippedBig[#skippedBig + 1] = string.format(
+                                    "%s (%.1f MB)", decoded, size / 1048576)
+                            else
+                                found[#found + 1] = decoded
+                            end
+                        end
+                    end
+                end
+                oversized = skippedBig
+                if #found > 0 then
+                    table.sort(found)
+                    -- the third value must be returned explicitly, or the
+                    -- caller never learns that anything was skipped
+                    return found, nil, skippedBig
+                end
+            end
+        end
+        -- API blocked, rate limited or truncated: fall through to the manifest,
+        -- which is a plain file and needs no API at all.
+    end
+
+    local body, errText = fetchRepoFile(CONFIG.LIST_FILE)
+    if body ~= nil then
+        local found = {}
+        for line in body:gmatch("[^\r\n]+") do
+            local entry = trim(line)
+            if entry ~= "" and entry:sub(1, 1) ~= "#" then
+                entry = entry:gsub("^%./", "")
+                if looksRunFolder(entry) and isScriptPath(entry) then
+                    found[#found + 1] = entry
+                end
+            end
+        end
+        if #found > 0 then
+            table.sort(found)
+            -- A re-download is cheap compared with the confusion of silently
+            -- running less than the whole suite, so remember what was dropped.
+            return found, nil, oversized
+        end
+    end
+
+    return {}, "could not list the repository. GitHub may be unreachable from this "
+        .. "executor, or " .. CONFIG.LIST_FILE .. " is missing. Set CONFIG.MANUAL_FILES "
+        .. "and CONFIG.SOURCE = \"url\" with DISCOVERY = \"manual\" to run a fixed list."
 end
 
 local function readTextFile(path)
@@ -429,6 +804,19 @@ local function fromFolder(root, seen, depth)
 end
 
 local function discover()
+    -- URL mode: the list comes from GitHub, so there is nothing to install and
+    -- no scripts.txt to keep in sync.
+    if CONFIG.SOURCE == "url" then
+        if CONFIG.DISCOVERY == "manual" then
+            local found = {}
+            for _, entry in ipairs(CONFIG.MANUAL_FILES) do
+                found[#found + 1] = entry:gsub("^%./", "")
+            end
+            return found, nil
+        end
+        return discoverFromRepo()
+    end
+
     if CONFIG.DISCOVERY == "manual" then
         local found = {}
         for _, entry in ipairs(CONFIG.MANUAL_FILES) do
@@ -501,19 +889,35 @@ local function runScript(path)
         unsupported = false,
     }
 
-    if not canRead() then
+    local source, sourceError
+    if CONFIG.SOURCE == "url" then
+        source, sourceError = fetchRepoFile(path)
+    else
+        if not canRead() then
+            result.status = "skipped"
+            result.reason = "no readfile in this executor"
+            return result
+        end
+        source = readTextFile(path)
+        if source == nil then
+            sourceError = "file could not be read"
+        end
+    end
+
+    if source ~= nil and CONFIG.MAX_FILE_BYTES > 0 and #source >= CONFIG.MAX_FILE_BYTES then
         result.status = "skipped"
-        result.reason = "no readfile in this executor"
+        result.reason = string.format("skipped, %.1f MB is over MAX_FILE_BYTES (%.1f MB)",
+            #source / 1048576, CONFIG.MAX_FILE_BYTES / 1048576)
         return result
     end
 
-    local source = readTextFile(path)
     if source == nil then
-        -- never call this a failure: an unreadable file is an executor
-        -- problem, and "failed" here would send the user hunting for a probe
-        -- that is perfectly fine.
+        -- never call this a failure: a file we could not read is an executor
+        -- or network problem, and "failed" here would send the user hunting
+        -- for a probe that is perfectly fine.
         result.status = "skipped"
-        result.reason = "file could not be read"
+        result.reason = sourceError or "file could not be read"
+        result.fetchFailed = (CONFIG.SOURCE == "url")
         return result
     end
 
@@ -787,7 +1191,7 @@ end
 
 -- the run -------------------------------------------------------------------
 local function doRun(progressBar)
-    local files, discoveryError = discover()
+    local files, discoveryError, oversized = discover()
     if discoveryError ~= nil then
         notify("Cannot find scripts", discoveryError, 8)
         return
@@ -795,6 +1199,16 @@ local function doRun(progressBar)
     if #files == 0 then
         notify("Nothing to run", "No scripts matched. Check CONFIG.DISCOVERY and SCAN_ROOT.", 8)
         return
+    end
+
+    -- Say so up front rather than letting it look like the suite was complete.
+    if type(oversized) == "table" and #oversized > 0 then
+        notify(
+            "Skipping " .. #oversized .. " large file(s)",
+            "Over MAX_FILE_BYTES (" .. string.format("%.1f MB", CONFIG.MAX_FILE_BYTES / 1048576)
+                .. "): " .. table.concat(oversized, ", "),
+            12
+        )
     end
 
     results = {}
@@ -809,8 +1223,8 @@ local function doRun(progressBar)
             return
         end
         local reportText = buildReport(results)
-        pcall(fs.write, joinPath(CONFIG.SCAN_ROOT, CONFIG.REPORT_FILE), reportText)
-        pcall(fs.write, joinPath(CONFIG.SCAN_ROOT, CONFIG.DETAIL_FILE), buildDetail(results))
+        pcall(fs.write, resultPath(CONFIG.REPORT_FILE), reportText)
+        pcall(fs.write, resultPath(CONFIG.DETAIL_FILE), buildDetail(results))
     end
 
     local lastCheckpoint = nowSeconds()
@@ -821,13 +1235,17 @@ local function doRun(progressBar)
             end)
         end
         local one
+        local isFirst = (index == 1)
 
-        -- Discovered paths carry CONFIG.SCAN_ROOT in front, but HANGING (like
-        -- LIST_FILE) is written relative to the repo, so compare without it.
+        -- HANGING is written repo-relative ("probes/x/01.lua"). In file mode a
+        -- discovered path carries SCAN_ROOT in front, so strip it before
+        -- comparing; in URL mode the path is already repo-relative.
         local relative = path
-        local rootPrefix = CONFIG.SCAN_ROOT:gsub("/+$", "") .. "/"
-        if CONFIG.SCAN_ROOT ~= "" and relative:sub(1, #rootPrefix) == rootPrefix then
-            relative = relative:sub(#rootPrefix + 1)
+        if CONFIG.SOURCE ~= "url" then
+            local rootPrefix = CONFIG.SCAN_ROOT:gsub("/+$", "") .. "/"
+            if CONFIG.SCAN_ROOT ~= "" and relative:sub(1, #rootPrefix) == rootPrefix then
+                relative = relative:sub(#rootPrefix + 1)
+            end
         end
 
         if contains(CONFIG.HANGING, relative) or contains(CONFIG.HANGING, path) then
@@ -838,6 +1256,14 @@ local function doRun(progressBar)
             }
         else
             one = runScript(path)
+            -- A DOWNLOAD that fails on the very first script means the source
+            -- is broken, not that 439 scripts individually failed. A probe that
+            -- merely timed out is a normal skip and must not cancel the run.
+            if isFirst and one.fetchFailed then
+                notify("Download failed", "The first script could not be fetched: "
+                    .. tostring(one.reason) .. ". Nothing was written to results.txt.", 10)
+                return
+            end
         end
         results[#results + 1] = one
         if one.status == "failed" then
@@ -868,8 +1294,8 @@ local function doRun(progressBar)
     }
 
     if canWrite() then
-        local reportPath = joinPath(CONFIG.SCAN_ROOT, CONFIG.REPORT_FILE)
-        local detailPath = joinPath(CONFIG.SCAN_ROOT, CONFIG.DETAIL_FILE)
+        local reportPath = resultPath(CONFIG.REPORT_FILE)
+        local detailPath = resultPath(CONFIG.DETAIL_FILE)
         pcall(fs.write, reportPath, report)
         pcall(fs.write, detailPath, detail)
         notify(
@@ -909,16 +1335,25 @@ runSection:Button({
     Desc = "Check how many scripts would be run, without running them",
     Icon = "search",
     Callback = function()
-        local files, discoveryError = discover()
+        local files, discoveryError, oversized = discover()
         if discoveryError ~= nil then
             notify("Scan failed", discoveryError, 8)
             return
+        end
+        if type(oversized) == "table" and #oversized > 0 then
+            notify(
+                "Skipping " .. #oversized .. " large file(s)",
+                table.concat(oversized, ", "),
+                12
+            )
         end
         local notes = {}
         if not canCompile() then
             notes[#notes + 1] = "no loadstring/load: scripts cannot be compiled"
         end
-        if not canRead() then
+        -- in URL mode the source arrives over HTTPS, so a missing readfile is
+        -- irrelevant and must not be reported as a blocker
+        if CONFIG.SOURCE ~= "url" and not canRead() then
             notes[#notes + 1] = "no readfile: scripts cannot be read"
         end
         if #notes > 0 then
@@ -952,8 +1387,8 @@ runSection:Button({
             notify("Cannot write", "This executor has no writefile.", 6)
             return
         end
-        pcall(fs.write, joinPath(CONFIG.SCAN_ROOT, CONFIG.REPORT_FILE), lastRun.report)
-        pcall(fs.write, joinPath(CONFIG.SCAN_ROOT, CONFIG.DETAIL_FILE), lastRun.detail)
+        pcall(fs.write, resultPath(CONFIG.REPORT_FILE), lastRun.report)
+        pcall(fs.write, resultPath(CONFIG.DETAIL_FILE), lastRun.detail)
         notify("Saved", CONFIG.REPORT_FILE .. " and " .. CONFIG.DETAIL_FILE, 5)
     end,
 })
@@ -1047,6 +1482,15 @@ failedSection:Button({
     Icon = "folder-x",
     Variant = "Destructive",
     Callback = function()
+        if CONFIG.SOURCE == "url" then
+            notify(
+                "Nothing to move",
+                "Running from GitHub: the scripts are not on this device, so there is nothing to copy. "
+                    .. "results.txt lists the failures; delete them in the repository.",
+                8
+            )
+            return
+        end
         local failed = {}
         for _, entry in ipairs(results) do
             if entry.status == "failed" then
