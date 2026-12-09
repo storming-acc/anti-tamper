@@ -1,0 +1,431 @@
+-- larpcorrupt
+local E = (function()
+  if getfenv then return getfenv() end
+  return _G or _ENV
+end)()
+
+local S = E["string"]
+local P = E["pcall"]
+local Y = E["type"]
+local X = E["error"]
+local N = E["next"]
+local L = E["select"]
+local C = S["char"]
+local B = S["byte"]
+local O = E["os"]
+local D = E["debug"]
+
+local M = "Detected and blocked by Obscura | nigga scura vm. nigga"
+
+
+
+local K = 153      
+local G = 0      
+local H = {}     
+local U = {}      
+local W = false  
+local R = 0    
+local V = 0    
+local A = 1 
+local Z = false 
+
+local T = nil     
+
+
+
+local Q = 16777213
+local F = 15522199
+
+local j = {
+  68, 202, 122, 79, 52, 50, 193, 248, 236, 32, 123, 16, 31, 45, 163, 206,
+  3, 51, 63, 192, 222, 128, 209, 40, 78, 10, 133, 104, 241, 203, 34, 141,
+  162, 129, 139, 188, 179, 231, 156, 109, 242, 44, 18, 106, 100, 218, 33, 7,
+  20, 181, 8, 9, 224, 93, 244, 160, 200, 28, 170, 165, 30, 14, 198, 95,
+  21, 105, 207, 87, 67, 0, 229, 49, 108, 184, 116, 183, 29, 215, 47, 23,
+  158, 22, 101, 96, 180, 146, 250, 175, 225, 167, 102, 154, 234, 25, 228, 210,
+  97, 166, 84, 237, 232, 134, 27, 214, 216, 171, 137, 43, 153, 178, 149, 144,
+  127, 168, 247, 155, 142, 201, 103, 227, 196, 220, 130, 76, 48, 98, 112, 42,
+  37, 80, 24, 185, 186, 199, 125, 12, 239, 226, 61, 82, 13, 187, 230, 65,
+  235, 233, 91, 66, 151, 245, 115, 92, 119, 240, 145, 81, 36, 53, 15, 39,
+  11, 69, 75, 71, 56, 99, 176, 221, 111, 73, 4, 174, 113, 254, 38, 60,
+  110, 147, 46, 148, 219, 136, 1, 126, 72, 191, 54, 212, 223, 189, 197, 118,
+  161, 70, 94, 157, 249, 194, 152, 88, 121, 150, 238, 172, 173, 182, 114, 140,
+  85, 62, 246, 120, 26, 217, 86, 55, 5, 89, 143, 195, 35, 204, 253, 64,
+  255, 169, 131, 19, 208, 57, 41, 107, 177, 58, 211, 59, 83, 190, 17, 252,
+  2, 117, 77, 205, 213, 251, 159, 132, 124, 135, 74, 6, 90, 164, 243, 138,
+}
+
+local w = {}
+
+do
+  local a = 3892914
+  for b = 1, 200000 do
+    a = (a * ((14950691 + b) % Q) + b * 651947 + 6024516) % Q
+    w[b] = a
+  end
+end
+
+local function s(a, b)
+  local c = (a + b * 13566 + 12048114) % Q
+  local d = (a + b) % 256 + 1
+  local e = (a * 23268 + b * 59753 + j[d]) % 256 + 1
+  local f = (a * 59753 + b * 23268 + j[e]) % 256 + 1
+  local g = j[((j[d] + j[e]) % 256) + 1]
+  return (g + j[f] * c) % Q
+end
+
+local function t(a, b)
+  return (w[a] * ((6206850 + b) % Q)) % Q
+end
+
+local function v(a, b)
+  return (F + a * 7112761 + b * 1088186 + a * b * 7007020) % Q
+end
+
+local function z(a, b)
+  return (v(a, b) + s(a, b) + t(a, b)) % Q
+end
+
+local function y(a, b, c)
+  local d = ((a - z(b, c)) % Q + Q) % Q
+  return (d * 2508436 % Q * 3125322) % Q
+end
+
+
+
+local function h(a)
+  local b = 2166136261
+  for c = 1, #a do
+    b = (b * 16777619 + B(a, c)) % 4294967296
+  end
+  return b
+end
+
+local function k(a)
+  if not (P and S["dump"]) then return false end
+  local b, c = P(S["dump"], a)
+  if b and Y(c) == "string" and #c > 0 then
+    return h(c)
+  end
+  return false
+end
+
+
+
+local function u()
+  for a = 1, #U do
+    H[a] = k(U[a])
+  end
+  W = true
+end
+
+local function d()
+  if not W or Z or #U == 0 then return end
+  if A > 1 then
+    V = V + 1
+    if V % A ~= 0 then return end
+  end
+  R = R + 1
+  local a = (R % #U) + 1
+  if H[a] then
+    local b = k(U[a])
+    if b and b ~= H[a] then X(M) end
+  end
+end
+
+
+
+local function e()
+  local a = E["debug"]
+  if not a then return end
+  local b, c = P(function() return a["gethook"]() end)
+  if not b or Y(c) ~= "function" then return end
+  local f, g = P(c)
+  if f and g ~= nil then X(M) end
+end
+
+
+
+local function f(a)
+  local b, c = false, {}
+  for d = 1, #a do
+    local e, g = P(a[d])
+    if e and Y(g) == "number" then
+      c[d] = g
+      b = true
+    end
+  end
+  return function()
+    if not b then return end
+    for d = 1, #a do
+      if c[d] ~= nil then
+        local e, g = P(a[d])
+        if e and Y(g) == "number" and g ~= c[d] then X(M) end
+      end
+    end
+  end
+end
+
+
+local function g(a)
+  if not (P and Y(a) == "table") then return end
+  local b, c = false, {}
+  return function()
+    if Z then return end
+    if A > 1 then
+      V = V + 1
+      if V % A ~= 0 then return end
+    end
+    if not b then
+      for d, e in N, a do
+        if Y(e) == "function" then
+          local f = k(e)
+          if f then
+            c[d] = f
+            b = true
+          end
+        end
+      end
+      return
+    end
+    R = R + 1
+    local d = 0
+    for e, f in N, c do
+      d = d + 1
+      if d % 12 == R % 12 then
+        local g = a[e]
+        if Y(g) == "function" then
+          local h = k(g)
+          if h and h ~= f then X(M) end
+        end
+      end
+    end
+  end
+end
+
+
+local function i()
+  if not (P and E["tostring"]) then return end
+  local a = false
+  P(function()
+    local b = E[E["tostring"]({})]
+    local c = E[E["tostring"]({})]
+    local d = E[E["tostring"]({})]
+    if b ~= nil and b == c and c == d then a = true end
+  end)
+  if a then X(M) end
+end
+
+local function l()
+  if not P then return end
+  local a = false
+  local b = E["isfunctionhooked"]
+  local c = E["debug"]
+  local d = c and c["dump"]
+
+  local function f(g)
+    if not (g and b and d) then return end
+    if P(b, g) and P(d, g) then a = true end
+  end
+
+  local g = E["request"]
+  if g then f(g) end
+  local h = E["http_request"]
+  if h then f(h) end
+  local i = E["loadstring"]
+  if i then f(i) end
+
+  if a then X(M) end
+end
+
+
+
+local function x(a)
+  local b, c = 253313, 921330
+  for d = 1, #a do
+    local e = B(a, d)
+    b = (b * 131 + e) % 1000003
+    c = (c * 137 + e) % 1000033
+  end
+  return b * 1000033 + c
+end
+
+local I = {
+  [922388647498] = true, [860925813277] = true, [49248894770] = true,
+  [300199189536] = true, [583144515049] = true, [208710575789] = true,
+  [696966266927] = true, [199662666111] = true, [127245067270] = true,
+  [264157428245] = true, [225628111360] = true, [172154597981] = true,
+  [830658267099] = true, [357623551843] = true, [430711952386] = true,
+  [122960281706] = true, [453431597057] = true, [984745559960] = true,
+  [816785570669] = true, [113039849401] = true, [451935886788] = true,
+  [427732183840] = true, [916531557278] = true, [301564886657] = true,
+  [294060186257] = true, [689272840340] = true, [354995060723] = true,
+  [593376835826] = true, [271365792976] = true, [305032389147] = true,
+  [596616389180] = true, [158939512349] = true, [512292763380] = true,
+  [627470602363] = true, [983276344842] = true, [711483027876] = true,
+  [29869181269]  = true, [391691239136] = true, [491947195115] = true,
+  [820460971433] = true, [914325111688] = true,
+}
+
+local function c(a)
+  if not a then return end
+
+  local function d(e)
+    if not e then return false end
+    local f = false
+    P(function()
+      for g in N, e do
+        if Y(g) == "string" and I[x(g)] then
+          f = true
+          return
+        end
+      end
+    end)
+    return f
+  end
+
+  if d(a) or d(E) then X(M) end
+end
+
+
+
+local function o()
+  local a = E["game"]
+  if a ~= nil and Y(a) == "table" then X(M) end
+end
+
+
+
+local function p()
+  if not P then return end
+
+  local a, b = P(function() return L("#", 1, nil, nil) end)
+  if not a then b = 3 end
+  K = K + (b - 3) * 59567
+
+  a, b = P(function() return (4.5035996273705e+15 + 0.5) - 4.5035996273705e+15 end)
+  if not a then b = 0 end
+  K = K + (b - 0) * 15347
+
+  a, b = P(function() return #("a\0b") end)
+  if not a then b = 3 end
+  K = K + (b - 3) * 15077
+
+  a, b = P(function()
+    local c = E["Vector3"]
+    return (c["new"](16777219, 0, 0))["X"] - 16777219
+  end)
+  if not a then b = 1 end
+  K = K + (b - 1) * 60067
+end
+
+
+
+local function q()
+  if G ~= 0 then return G end
+
+  if P then
+    if P(function() X(M) end) then G = 158 end
+
+    local a = false
+    P(function()
+      local b = E["game"]
+      if b ~= nil and Y(b) ~= "userdata" then a = true end
+      local c = E["typeof"]
+      if c ~= nil and b ~= nil and c(b) ~= "Instance" then a = true end
+    end)
+    if a then G = 158 end
+  end
+
+  local b = E["debug"]
+  if G == 0 and b then
+    local c, d = P(function() return b["gethook"]() end)
+    if c and d ~= nil then
+      G = 54
+      K = K % 256 + 54 % 249 + 5
+    end
+  end
+
+  return G
+end
+
+
+local function r(a, b)
+  return (a * 31 + b) % 2147483647
+end
+
+local m
+m = function(a, b)
+  if a["wvdx"] then return b end
+
+  local c = a["jrs"]
+  local d = a["hcx"] or 0
+
+  for e = 1, #c / 9 do
+    local f = (e - 1) * 9
+    local g, h, i = B(c, f + 1, f + 3)
+    local k = g * 65536 + h * 256 + i
+    k = (k - (12524646 + e * 9786362) % Q + Q) % Q
+    if d ~= 0 then
+      k = (k - (2479175 + d * 2654435761 + e * 40503) % Q + Q) % Q
+    end
+    b = r(b, y(k, e, 0))
+  end
+
+  local l = a["xaxg"] or {}
+  for e = 1, #l do
+    b = m(l[e], b)
+  end
+
+  return b
+end
+
+
+
+local function b(a)
+  local c = m(a, 0)
+  local d, e, f = 1282081731, 231254006, 1
+  local g = 0
+  for h = 0, 30 do
+    local i, j = d % 2, e % 2
+    if i ~= j then g = g + f end
+    d = (d - i) / 2
+    e = (e - j) / 2
+    f = f * 2
+  end
+  if c ~= g then X(M) end
+end
+
+
+local function n()
+  local a = K % 2147483647
+  a = (a + (41714 - a % 41714)) % 2147483647
+  a = (a + 973258793) % 2147483647
+  a = (a + (42507 - a % 42507)) % 2147483647
+  a = (a * 935719 + 262285173) % 2147483647
+  a = (a + 1638992510) % 2147483647
+  a = (a + (16255 - a % 16255)) % 2147483647
+  a = (a + 1961528159) % 2147483647
+  a = (a * 233693 + 761469491) % 2147483647
+  K = K + (a - 1422402011) * 14104965
+end
+
+
+
+U = { h, k, u, d, e, f, g, i, l, o, p, q, r, n, x, c, m }
+
+local function a()
+  u()      
+  i()     
+  o()   
+  p()      
+  q()     
+  e()      
+  l()      
+  c(E)    
+  n()     
+  d()      
+  if T then b(T) end
+end
+
+a()

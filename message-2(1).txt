@@ -1,0 +1,379 @@
+-- ════════════════════════════════════════════════════════════════
+-- AntiLua v13.3 — Full Anti-Tamper Extraction
+-- Language: Lua 5.4+  |  Requires: bit32
+-- Six protection layers, full implementations, no stubs.
+-- ════════════════════════════════════════════════════════════════
+
+-- ─── CONSTANTS ───────────────────────────────────────────────────
+local kU  = 825706061   -- 0x31415909  magic header sentinel
+local RQ  = 413017625   -- 0x18A4A419  blob hash XOR target
+local Uh  = 2166136261  -- 0x811C9DC5  FNV-style hash basis
+local U32 = 4294967296  -- 2^32
+
+-- UW (tamper counter) — starts 6, gates key derivation silently
+-- Expected final value: 14  (6 + 1 blob-ok + 7 type-ok)
+-- Per-function +1 for each function whose instruction hash passes.
+-- Wrong UW → wrong RC4 stream → garbage output, no hard error.
+local UW = 6
+
+-- ─── HASH PRIMITIVE ──────────────────────────────────────────────
+-- Used by both blob hash and per-instruction hash.
+-- Equivalent to a multiplicative rolling XOR-hash:
+--   lo = state % 65536
+--   hi = (state - lo) / 65536
+--   state = (lo*403 + (hi*403 + lo*256)*65536) % 2^32
+--   state = bxor(state, byte)
+local bxor = bit32.bxor
+local function hash_step(state, byte_val)
+    local s  = bxor(state, byte_val)
+    local lo = s % 65536
+    local hi = (s - lo) / 65536
+    return (lo * 403 + (hi * 403 + lo * 256) * 65536) % U32
+end
+
+-- ════════════════════════════════════════════════════════════════
+-- LAYER 1 — Magic Header (RJ)
+-- Fires: first read of every encoded stream.
+-- Reads one u32 from the encoded byte stream.
+-- If it != kU (825706061) → hard error immediately.
+-- ════════════════════════════════════════════════════════════════
+local function RJ(stream)
+    -- stream.x() reads one decoded u32 (4 bytes, little-endian)
+    local magic = stream_read_u32(stream)
+    if magic ~= kU then
+        error("tamper detected: header magic mismatch")
+    end
+end
+
+-- ════════════════════════════════════════════════════════════════
+-- LAYER 2 — Blob Integrity Hash (inside `e`)
+-- Fires: once at module load, before any execution.
+-- Walks every byte of the raw encoded blob string `a`.
+-- Expected: bxor(final_hash, RQ) == 2342626274
+-- If blob was edited → hash diverges → UW stays at 6 (misses +1).
+-- ════════════════════════════════════════════════════════════════
+local BLOB_HASH_XOR_EXPECTED = 2342626274  -- bxor(computed, RQ)
+
+local function check_blob_hash(blob_str)
+    local h = Uh
+    for i = 1, #blob_str do
+        h = hash_step(h, blob_str:byte(i))
+    end
+    if bxor(h, RQ) == BLOB_HASH_XOR_EXPECTED then
+        UW = UW + 1  -- blob is clean
+    end
+    -- no error on fail — silent UW stall
+end
+
+-- ════════════════════════════════════════════════════════════════
+-- LAYER 3 — Stack Depth / Debug Traceback (inside `e`)
+-- Fires: once at module load.
+-- Calls debug.traceback(), parses first ":NNN" token as line num.
+-- Stores result in _ENV[1731310714] (raw numeric env slot).
+-- Sandboxed env where debug is nil → stored value is 0.
+-- UW is not directly affected here, but the stored depth is used
+-- as a seed in key derivation (S.B / S.C), so wrong depth →
+-- wrong decryption of function bodies.
+-- ════════════════════════════════════════════════════════════════
+local ENV_DEPTH_KEY = 1731310714
+
+local function parse_stack_depth(traceback_str)
+    local i = 1
+    while i <= #traceback_str do
+        if traceback_str:byte(i) == 58 then  -- ':' character
+            local num, found, j = 0, false, i + 1
+            while j <= #traceback_str do
+                local b = traceback_str:byte(j)
+                if b >= 48 and b <= 57 then  -- '0'-'9'
+                    num   = num * 10 + (b - 48)
+                    found = true
+                    j     = j + 1
+                else
+                    break
+                end
+            end
+            if found then return num end
+            i = j
+        else
+            i = i + 1
+        end
+    end
+    return nil
+end
+
+local function check_stack_depth(env_table)
+    local depth = 0
+    local tb    = debug and debug.traceback
+    if tb then
+        local trace = tb()
+        if trace then
+            depth = parse_stack_depth(trace) or 0
+        end
+    end
+    env_table[ENV_DEPTH_KEY] = depth
+end
+
+-- ════════════════════════════════════════════════════════════════
+-- LAYER 4 — Per-Function Instruction Hash (inside decode `i`)
+-- Fires: every time a function chunk is decoded/loaded.
+-- Walks all decoded instruction bytes EXCEPT indices 21–28
+-- (those 8 bytes are the embedded S.t hash itself, skipped
+--  to avoid circular dependency).
+-- Expected: bxor(S.z, RQ) == S.t  (S.t embedded in stream)
+-- On match: UW += 1 per function.
+-- On fail: silent — wrong UW propagates to key derivation.
+-- ════════════════════════════════════════════════════════════════
+local function check_instruction_hash(bytecode_array, stored_t)
+    local h = Uh
+    for idx = 1, #bytecode_array do
+        if idx < 21 or idx > 28 then   -- skip embedded hash bytes
+            h = hash_step(h, bytecode_array[idx])
+        end
+    end
+    if bxor(h, RQ) == stored_t then
+        UW = UW + 1  -- function is unmodified
+    end
+end
+
+-- ════════════════════════════════════════════════════════════════
+-- LAYER 5 — Type-Safety / Output Validation (inside `e`)
+-- Fires: after first-pass execution of the decrypted chunk.
+-- Checks return types of two output values + chunk-id string.
+-- If all three types match: UW += 7.
+-- HN = "number", FL = "string"  (Lua type() strings)
+-- ════════════════════════════════════════════════════════════════
+local HN = "number"
+local FL = "string"
+
+local function check_output_types(val_90, val_4_6, chunk_id_Q)
+    if  type(val_90)   == HN
+    and type(val_4_6)  == HN
+    and type(chunk_id_Q) == FL then
+        UW = UW + 7
+    end
+end
+
+-- ════════════════════════════════════════════════════════════════
+-- LAYER 6 — Structural GN Fingerprint (Bq)
+-- Fires: after first-pass execution, before second pass.
+-- GN is a hardcoded hex string encoding:
+--   count  = jC() - 10746   number of protected functions
+--   flags  = jC()           must == 1
+--   chunk  = jC()           must == runtime chunk-id M
+--   nproto = jC()           must > 0
+--   then for each function f in 0..count-1:
+--     stored_offset = jC()
+--     assert stored_offset == S.H[f].o - 1
+-- S.H[f].o is the actual decoded start-offset of function f.
+-- Catches: function reorder, removal, offset patch.
+-- On fail: hard error (i:n() → nil-index error cascade).
+-- ════════════════════════════════════════════════════════════════
+local GN = "EA540101CFE10A1CF50DDD2ED236E7668478F3D901858E02C8AF02D9B102DAF9"
+        .. "02DCAF02DDF502DF8E02E0B402EBCB02EFA602F19502F69002F79402F8EB02FD"
+        .. "8102FEA90282D10384F4038EED039AB1039DD7039FA003A58D03AEC303B1BF03"
+        .. "B6B303B7DE03C1B803C4960385C80489F604A2D004A5C504A8D804C4A704C5C1"
+        .. "04C7D704C9C604CAF204DAB504EFFF04F5C604FCBD04FDC10480FF0586E3058F"
+        .. "E7059ABA059BE305AE9305AFF905B5E905B9BB05BCAB05C49205C6B705C7D105"
+        .. "CB9405CDD305D1B005F0C605F5D205FCA905FEB9058FFC0692A406949B069890"
+        .. "069A98069BD906B49B06BEB906D0FF06E0E006E8E306EAEE06F2C406F4A906F5"
+        .. "D706F6F306F89A06FDBD0685AA0787BF078CF80796D6079A95079CA3079ECF07"
+        .. "A6CA07A7CD07A9BD07ABCF079BFC0A9DA70A9EC20AA5FF0AA88A0AB0F20AB497"
+        .. "0AB6D80ABAB00AC2C70AC6A70ACC9A0A"
+
+-- jC: variable-length integer decoder (LEB128-like, 4-byte max)
+local function jC(stream)
+    local d, q = stream.d, stream.q
+    local g = d[q]; q = q + 1
+    if g < 128 then stream.q = q; return g end
+    g = g - 128
+    local Q = d[q]; q = q + 1
+    if Q < 128 then stream.q = q; return g + Q * 128 end
+    Q = Q - 128
+    local C = d[q]; q = q + 1
+    if C < 128 then stream.q = q; return g * 128 + Q + C * 16384 end
+    local L = d[q]; q = q + 1
+    stream.q = q
+    return g + Q * 128 + (C - 128) * 16384 + L * 2097152
+end
+
+local function Bq(function_table, chunk_id)
+    -- hex-decode GN into byte array
+    local bytes = {}
+    for p = 1, #GN, 2 do
+        local a = GN:byte(p)
+        local b = GN:byte(p + 1)
+        local hi = a >= 65 and a - 55 or a - 48
+        local lo = b >= 65 and b - 55 or b - 48
+        bytes[#bytes + 1] = hi * 16 + lo
+    end
+
+    local stream = { d = bytes, q = 1 }
+
+    local count  = jC(stream) - 10746  -- protected function count
+    local flags  = jC(stream)          -- must be 1
+    local chunk  = jC(stream)          -- must match chunk_id
+    local nproto = jC(stream)          -- must be > 0
+
+    -- hard-fail checks
+    if count < 1
+    or function_table[count - 1] == nil
+    or flags  ~= 1
+    or chunk  ~= chunk_id
+    or nproto <= 0 then
+        error("tamper detected: GN structural check failed")
+    end
+
+    -- per-function offset verification
+    for f = 0, count - 1 do
+        local stored = jC(stream)
+        local actual = function_table[f].o - 1
+        if stored ~= actual then
+            error("tamper detected: function offset mismatch at f=" .. f)
+        end
+    end
+end
+
+-- ════════════════════════════════════════════════════════════════
+-- BONUS: RC4-DERIVED KEY SCHEDULE (Fe + nG)
+-- Not a tamper check per se, but tamper-dependent:
+-- Wrong UW → wrong key → wrong decryption → garbage.
+-- Fe: global key schedule (fires once per blob, seed = y constant)
+-- nG: per-function stream cipher (seed includes function key k)
+-- ════════════════════════════════════════════════════════════════
+local YU  = "1AE572649B4CEB043E63E075E2BF104752427EF53CA365D06E3E7EC269D943D4949F"
+local floor = math.floor
+
+-- mw: mix in hex bytes from YU starting at offset, count times
+local function mw(state, offset, count)
+    for i = 0, count - 1 do
+        local p  = (offset + i) * 2 + 1
+        local a  = YU:byte(p)
+        local b  = YU:byte(p + 1)
+        local hi = a >= 65 and a - 55 or a - 48
+        local lo = b >= 65 and b - 55 or b - 48
+        state[#state + 1] = bxor(hi * 16 + lo, 0) % 256
+    end
+    return state
+end
+
+-- cH: KSA (RC4 key schedule)
+local function cH(P, key, rounds)
+    local w = 0
+    for i = 0, (rounds > 256 and rounds or 256) - 1 do
+        local a = i % 256
+        w = (w + P[a] + key[i % #key + 1]) % 256
+        P[a], P[w] = P[w], P[a]
+    end
+end
+
+-- UA: PRGA (RC4 keystream generation)
+local function UA(P, length)
+    local out, j, p = {}, 0, 0
+    for i = 1, length do
+        j = (j + 1) % 256
+        p = (p + P[j]) % 256
+        P[j], P[p] = P[p], P[j]
+        out[i] = P[(P[j] + P[p]) % 256]
+    end
+    return out
+end
+
+-- js: XOR bytes in blob starting at offset
+local function js(blob, keystream, start_offset)
+    local j, p = 0, 0
+    for idx = start_offset, #blob do
+        j = (j + 1) % 256
+        p = (p + keystream[j]) % 256
+        keystream[j], keystream[p] = keystream[p], keystream[j]
+        blob[idx] = bxor(blob[idx], keystream[(keystream[j] + keystream[p]) % 256])
+    end
+end
+
+-- Fe: global decrypt pass (two RC4 passes over entire blob)
+local function Fe(blob, seed_y)
+    -- Pass 1 — base key from seed_y
+    local P1 = {}
+    for a = 0, 255 do P1[a] = a end
+    local Z = {
+        seed_y % 256,
+        floor(seed_y / 256)      % 256,
+        floor(seed_y / 65536)    % 256,
+        floor(seed_y / 16777216) % 256
+    }
+    Z = mw(Z, 0, 12)        -- mix in 12 bytes from YU offset 0
+    cH(P1, Z, 16)
+    local g = UA(P1, 32)    -- generate 32-byte keystream
+    g = mw(g, 12, 12)       -- mix in 12 more bytes from YU offset 12
+    g = mw(g, 24, 1)        -- mix in 1 byte from YU offset 24
+    local Q = {}
+    for a = 0, 255 do Q[a] = a end
+    cH(Q, g, 45)
+    js(blob, Q, 124)         -- RC4 decrypt blob from byte 124
+
+    -- Pass 2 — re-derive from original Z, decrypt from byte 1
+    local P2 = {}
+    for a = 0, 255 do P2[a] = a end
+    cH(P2, Z, 16)
+    js(blob, P2, 1)
+end
+
+-- nG: per-function decrypt (fires for each protected function)
+-- C = {k = function_key_string, m = stream_start_offset}
+local function nG(blob, seed_h, C)
+    local Z = {}
+    for a = 1, #C.k do Z[a] = C.k:byte(a) end
+    local L = #C.k
+    Z[L + 1] = seed_h % 256
+    Z[L + 2] = floor(seed_h / 256)      % 256
+    Z[L + 3] = floor(seed_h / 65536)    % 256
+    Z[L + 4] = floor(seed_h / 16777216) % 256
+    Z = mw(Z, 25, 1)    -- mix 1 byte from YU offset 25
+    Z = mw(Z, 26, 8)    -- mix 8 bytes from YU offset 26
+    local P = {}
+    for a = 0, 255 do P[a] = a end
+    cH(P, Z, #Z)
+    js(blob, P, C.m)    -- RC4 decrypt function body from C.m
+end
+
+-- ════════════════════════════════════════════════════════════════
+-- EXECUTION ORDER (full sequence as it fires at runtime)
+-- ════════════════════════════════════════════════════════════════
+--[[
+  1. RJ()              → header magic check         [hard fail]
+  2. check_stack_depth → debug.traceback parse       [silent; seeds key]
+  3. check_blob_hash   → full blob XOR-hash          [silent; UW +1]
+  4. Fe()              → global RC4 decrypt (2-pass) [tamper-dependent]
+  5. Per each function:
+       check_instruction_hash()  → per-fn hash       [silent; UW +1]
+       nG()                      → fn RC4 decrypt    [tamper-dependent]
+  6. check_output_types()        → type assertions   [silent; UW +7]
+  7. Bq()              → GN structural fingerprint   [hard fail]
+  
+  Total UW if all clean: 6 + 1 + (N per-fn) + 7
+  Wrong UW → RC4 key offsets shift → decrypted bytecode is garbage.
+  Garbage bytecode → Lua VM throws "invalid instruction" or hangs.
+  No explicit "you were caught" message ever surfaces.
+--]]
+
+-- ════════════════════════════════════════════════════════════════
+-- BYPASS MATRIX — what to patch per layer
+-- ════════════════════════════════════════════════════════════════
+--[[
+  LAYER    WHERE                   PATCH
+  ──────   ─────────────────────   ──────────────────────────────────
+  L1       RJ()                    stub → return  OR  fix kU in blob
+  L2       check_blob_hash()       recompute blob so hash passes, OR
+                                   patch `if bxor(h,RQ)==2342626274`
+                                   to always set UW=UW+1
+  L3       check_stack_depth()     hook debug.traceback to return a
+                                   fake string with the right line#
+  L4       check_instruction_hash  recompute S.t per edited function,
+                                   OR patch `if bxor(h,RQ)==S.t` to
+                                   always increment UW
+  L5       check_output_types()    ensure your patched first-pass
+                                   still returns two numbers + string
+  L6       Bq()                    stub → return  OR  recompute GN
+                                   after any function add/remove
+  RC4      Fe() / nG()             not a check; just ensure UW is
+                                   correct so key derivation is right
+--]]
