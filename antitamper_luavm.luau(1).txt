@@ -1,0 +1,137 @@
+local SEALED_QZ = 52332
+local CANARY_OFFSET = 100
+local CANARY_LENGTH = 162
+local CANARY_TEXT = "getgenv"
+local LK_HEX = "4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4fbcabfacc6407ca4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f"
+
+local function LKBytes()
+	local out = table.create(#LK_HEX // 2)
+	for index = 1, #LK_HEX, 2 do
+		out[#out + 1] = string.char(tonumber(string.sub(LK_HEX, index, index + 1), 16))
+	end
+	return table.concat(out)
+end
+
+local LK = LKBytes()
+
+local function fingerprint(env)
+	local dV = string.char
+	local H7 = {}
+	local QZ = 0
+	for b5 = 0, 255 do
+		local VO = (b5 * 197 + 170) % 256
+		H7[VO] = dV(VO)
+		QZ = (QZ * 3 + VO * 209 + b5 * 227 + 187) % 65536
+	end
+	local probes = {
+		{"type(pcall)", #env.globals.type(env.globals.pcall), 8},
+		{"type(true)", #env.globals.type(true), 7},
+		{"type(0)", #env.globals.type(0), 6},
+		{"type({})", #env.globals.type({}), 5},
+	}
+	for _, probe in ipairs(probes) do
+		if probe[2] ~= probe[3] then
+			env.drifted = probe[1]
+			return nil
+		end
+	end
+	local selected = env.globals.select(dV(35), 1, nil, 3)
+	if selected ~= 3 then
+		env.drifted = "select('#',1,nil,3)"
+		return nil
+	end
+	local parsed = env.globals.tonumber(dV(49, 102), 16)
+	if parsed ~= 31 then
+		env.drifted = "tonumber('1f',16)"
+		return nil
+	end
+	local equal = env.globals.rawequal({}, {})
+	if equal ~= false then
+		env.drifted = "rawequal({},{})"
+		return nil
+	end
+	QZ = (QZ + 40998 + #env.globals.type(env.globals.pcall) * 61 + #env.globals.type(true) * 113 + #env.globals.type(0) * 59 + #env.globals.type({}) * 77
+		+ selected * 179 + parsed * 85 + ((equal and 1 or 0) * 47)) % 65536
+	return QZ, H7
+end
+
+local function aT(QZ, H7, wi, pz, UM, Ob)
+	local Ah = table.concat
+	local Wp = (Ob or 0) % 65536
+	local ro = ((UM or QZ) + Wp + ((Wp % 251) * 73)) % 65536
+	local a8 = ro % 256
+	local c7 = ((ro - a8) / 256) % 256
+	local rQ = wi - (a8 * 133 + c7 * 59 + ((a8 * c7) % 251) * 17 + ((a8 * a8) % 249) * 13) % 4096
+	local Eq = pz - (a8 * 219 + c7 * 95 + ((a8 * c7) % 249) * 29 + ((c7 * c7) % 251) * 19) % 256
+	if Eq <= 0 or Eq > 256 then
+		return ""
+	end
+	local EB = (rQ * 209 + Eq * 227 + a8 * 149 + c7 * 139 + ((a8 * c7) % 251) * 19 + ((a8 * a8) % 249) * 31) % 256
+	local ru = {}
+	for b5 = 1, Eq do
+		local aY = ((rQ + b5 - 2) % #LK) + 1
+		local HJ = ((string.byte(LK, aY) or 0) - (aY * 65 + 106)) % 256
+		local _3 = (EB * 149 + ((EB * EB) % 251) * 59 + c7 * 219 + b5 * 133 + ((b5 * b5) % 163) * 95 + (Eq % 11) * 37 + (rQ % 17) * 43) % 256
+		ru[b5] = H7[(HJ - _3) % 256]
+		EB = (EB * 209 + HJ * 2 + a8 * 11 + c7 * 23 + b5 * 13) % 256
+	end
+	return Ah(ru)
+end
+
+local function newEnvironment()
+	local env = { globals = {} }
+	env.globals.string = string
+	env.globals.type = type
+	env.globals.select = select
+	env.globals.tonumber = tonumber
+	env.globals.rawequal = rawequal
+	env.globals.pcall = pcall
+	env.globals.getfenv = getfenv
+	env.globals.setfenv = setfenv
+	return env
+end
+
+local SCENARIOS = {
+	clean = function(env) end,
+	no_select = function(env)
+		env.globals.select = function() return 5 end
+	end,
+	no_tonumber = function(env)
+		env.globals.tonumber = function() return nil end
+	end,
+	rawequal_true = function(env)
+		env.globals.rawequal = function() return true end
+	end,
+	type_hook = function(env)
+		env.globals.type = function(value)
+			if type(value) == "table" then
+				return "tbl"
+			end
+			return type(value)
+		end
+	end,
+	pcall_hook = function(env)
+		env.globals.pcall = setmetatable({}, { __call = function()
+			return true
+		end })
+	end,
+}
+
+local function run(scenarioName)
+	local scenario = SCENARIOS[scenarioName] or SCENARIOS.clean
+	local env = newEnvironment()
+	pcall(scenario, env)
+	local QZ, H7 = fingerprint(env)
+	if QZ == nil or QZ ~= SEALED_QZ then
+		return false
+	end
+	local ok, environment = pcall(env.globals.getfenv, 0)
+	if not ok or type(environment) ~= "table" then
+		return false
+	end
+	local decoded = aT(QZ, H7, CANARY_OFFSET, CANARY_LENGTH, QZ, 0)
+	return decoded == CANARY_TEXT
+end
+
+local args = { ... }
+print(if run(args[1]) then "pass" else "dtc")

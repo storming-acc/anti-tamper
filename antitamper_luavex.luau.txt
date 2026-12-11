@@ -1,0 +1,3485 @@
+local function _qg(v)
+	local o = {}
+	for i = 1, #v do
+		o[i] = string.char(bit32.bxor(v[i], 216))
+	end
+	return table.concat(o)
+end
+
+local _W = (function()
+	local function _Q(a, b, c)
+		local s = bit32.band(a, 65535) + bit32.band(b, 65535) + (c or 0)
+		local t = bit32.rshift(a, 16) + bit32.rshift(b, 16) + math.floor(s / 65536)
+		return s % 65536 + (t % 65536) * 65536, math.floor(t / 65536)
+	end
+	local function _D(a, b, c)
+		local s = bit32.band(a, 65535) - bit32.band(b, 65535) - (c or 0)
+		local _k = 0
+		if s < 0 then
+			s += 65536
+			_k = 1
+		end
+		local t = bit32.rshift(a, 16) - bit32.rshift(b, 16) - _k
+		_k = 0
+		if t < 0 then
+			t += 65536
+			_k = 1
+		end
+		return s + t * 65536, _k
+	end
+	local function a(h, l, k, m)
+		local lo, c = _Q(l, m)
+		local hi = _Q(h, k, c)
+		return hi, lo
+	end
+	local function s(h, l, k, m)
+		local lo, b = _D(l, m)
+		local hi = _D(h, k, b)
+		return hi, lo
+	end
+	local function x(h, l, k, m)
+		return bit32.bxor(h, k), bit32.bxor(l, m)
+	end
+	local function _Y(h, l, n)
+		if n == 0 then
+			return h, l
+		elseif n >= 64 then
+			return 0, 0
+		elseif n >= 32 then
+			return bit32.lshift(l, n - 32), 0
+		end
+		return bit32.bor(bit32.lshift(h, n), bit32.rshift(l, 32 - n)), bit32.lshift(l, n)
+	end
+	local function _J(h, l, n)
+		if n == 0 then
+			return h, l
+		elseif n >= 64 then
+			return 0, 0
+		elseif n >= 32 then
+			return 0, bit32.rshift(h, n - 32)
+		end
+		return bit32.rshift(h, n), bit32.bor(bit32.rshift(l, n), bit32.lshift(h, 32 - n))
+	end
+	local function _R(h, l, n)
+		n %= 64
+		if n == 0 then
+			return h, l
+		end
+		if n >= 32 then
+			h, l = l, h
+			n -= 32
+			if n == 0 then
+				return h, l
+			end
+		end
+		return bit32.bor(bit32.lshift(h, n), bit32.rshift(l, 32 - n)),
+			bit32.bor(bit32.lshift(l, n), bit32.rshift(h, 32 - n))
+	end
+	local function _o(h, l, n)
+		return _R(h, l, 64 - n % 64)
+	end
+	local function _S(h, l)
+		return l, h
+	end
+	local function _C(v, o, w)
+		return bit32.extract(v, o, w)
+	end
+	local function _y(h, l, k, m, n)
+		h, l = a(h, l, k, m)
+		local kh, kl = _R(k, m, n)
+		h, l = x(h, l, kh, kl)
+		h, l = _R(h, l, n)
+		return l, h
+	end
+	local function _V(h, l, k, m, n)
+		h, l = l, h
+		h, l = _o(h, l, n)
+		local kh, kl = _R(k, m, n)
+		h, l = x(h, l, kh, kl)
+		return s(h, l, k, m)
+	end
+	return { a = a, s = s, x = x, l = _Y, r = _J, o = _R, p = _o, w = _S, e = _C, t = _y, i = _V }
+end)()
+
+local _B, _Lg, _gg, _jg
+
+local _wg = function()
+	return ""
+end
+
+local _N = function()
+	local function _z()
+		local _v = nil
+		return _v()
+	end
+	local _s = {}
+	local _p = 0
+	local function _a(_x, _f)
+		if _f == 3 then
+			local function _Fg(_i)
+				local _b = string.byte(_x, _i)
+				if not _b or _b < 33 or _b > 126 or _b == 34 or _b == 92 then
+					return _z()
+				end
+				return _b - 33 - (_b > 34 and 1 or 0) - (_b > 92 and 1 or 0)
+			end
+			for _i = 1, #_x, 2 do
+				local _u, _v = _Fg(_i), _Fg(_i + 1)
+				local _d = _u * 92 + _v
+				if _d > 255 then
+					return _z()
+				end
+				_p = _p + 1
+				_s[(_p + 1 - 1) % 18 + 1] = string.char((_d - 34) % 256)
+			end
+		else
+			for _i = 1, #_x, 3 do
+				local _Wg, _Mg, _Zg = string.byte(_x, _i, _i + 2)
+				if not _Zg then
+					return _z()
+				end
+				local _d = (_Wg - 224) * 4096 + (_Mg - 128) * 64 + _Zg - 128
+				local _b
+				if _f == 0 then
+					_b = 19968
+				elseif _f == 1 then
+					_b = 10240
+				else
+					if _d >= 19968 then
+						_b = 19968
+					elseif _d >= 9728 then
+						_b = 9728
+					elseif _d >= 9472 then
+						_b = 9472
+					else
+						return _z()
+					end
+				end
+				_p = _p + 1
+				_s[(_p + 1 - 1) % 18 + 1] = string.char((_d - _b - 34) % 256)
+			end
+		end
+		return true
+	end
+	local _B = _B
+	if _B == nil then
+		_B = string.char(
+			(260 - 34),
+			(196 - 34),
+			(182 - 34),
+			(260 - 34),
+			(196 - 34),
+			(182 - 34),
+			(260 - 34),
+			(196 - 34),
+			(179 - 34),
+			(260 - 34),
+			(196 - 34),
+			(182 - 34),
+			(260 - 34),
+			(195 - 34),
+			(200 - 34)
+		)
+	end
+	local _Lg = _Lg
+	if _Lg == nil then
+		_Lg = string.char(
+			(262 - 34),
+			(219 - 34),
+			(216 - 34),
+			(262 - 34),
+			(219 - 34),
+			(199 - 34),
+			(262 - 34),
+			(219 - 34),
+			(164 - 34),
+			(262 - 34),
+			(220 - 34),
+			(166 - 34),
+			(262 - 34),
+			(220 - 34),
+			(189 - 34)
+		)
+	end
+	local _gg = _gg
+	if _gg == nil then
+		_gg = string.char(
+			(260 - 34),
+			(183 - 34),
+			(164 - 34),
+			(260 - 34),
+			(187 - 34),
+			(208 - 34),
+			(260 - 34),
+			(188 - 34),
+			(185 - 34),
+			(260 - 34),
+			(184 - 34),
+			(165 - 34),
+			(260 - 34),
+			(188 - 34),
+			(186 - 34)
+		)
+	end
+	local _jg = _jg
+	if _jg == nil then
+		_jg = string.char((69 - 34), (111 - 34), (69 - 34), (131 - 34), (69 - 34), (111 - 34))
+	end
+	if not _a(_B, 1) then
+		return _z()
+	end
+	if not _a(_Lg, 0) then
+		return _z()
+	end
+	if not _a(_gg, 2) then
+		return _z()
+	end
+	if not _a(_jg, 3) then
+		return _z()
+	end
+	local _e = table.concat(_s, "", 1, 5)
+	local _m = table.concat(_s, "", 6)
+	local _g = (getfenv and getfenv(0) or _G)[_e]
+	if type(_g) ~= "function" then
+		return _z()
+	end
+	_g(_m, 0)
+	return _z()
+end
+
+_jg, _gg, _Lg, _B = "#M#a#M", "╂♮⚗▃⚘", "乶乥乂亄些", "⢔⢔⢑⢔⡦"
+
+local ABORT_MESSAGE = tostring(select(2, pcall(_N)))
+
+local BANNER_PARTS = {
+	"佁佂体住佌何佔佅传佌何佁佖佅佘伊伊└仐丒丒並交什乀┓伊└丈丑並什━丙丢什┑伊┗丈丳仄━丈亢乀┏伊┓亀什┇亸┃亷┏伊┆亀仠两且│三丁─三三丳仄┄亸┃仾┏伊│亀乤世下丁┇丒丢仄─丈亣乀│亸│仰丁┏伊━上丁亀什两且丒下┈丱仄─仱乄─串亏乀─亠仇┐伊━丐上三┌亀乀丈争仁什什习仴任仦丘仯仱仄┎伊┐仰仿亻仾丽专亯仹乇业亻仿乇亻丹仿乆┍伊┏亰仧乿仿也件仦",
+	"仄份任乄丘仿仿仼件仿仿┍伊┏丘丛仇仿价乌丳丿丿丿仇─亹仏仿丿仅乿┍伊┑丹仿三三│仸也仠亏丝乿┐伊┒亸乇│予仼价也亀仼乇─亀价┍伊┒亠价乀│乾乸両亻仿丁─亸仹令┌伊┓任仦什仼乿七丒亸也亀─丈乏仿┌伊┓亀乜下三三乓━亸七亸─亷价仿乆┋伊┐亀─什乾┃丈亣─仼─仸─丸仿亸乇┋伊┏丐仾下丁┆亰乇─仿亰─仿乾乇┋伊┏仼仿┇亠乏─亰仿亸─亻丁七┋伊┏仿仿仧乄┄亀乾亀─仿亻亸─亸亻┌伊┏",
+	"丘仿乏┅仼七乼亀乏亸亸乇亸仸仆┋伊┐仸丁━仠仿仦仴乇亀乇亸仿仸仿乇仿仿仿乀┊伊┏仰七━亀仿仿仿仏乄亸价仾仿仿仧亳仿仿仿乇┊伊┎仴丁│仼仿仿仿仿仇仿也亿仿丸仏丿丟任仿乇┊伊┍亰七│亰亯仿仿仿仿仿仿价仿仿仦亿仄令乿丟┋伊┌亀乞│仴仯仼仿也亻仟仿仿仿乿丿下丛亯三┍伊┌仸丁━亠仟三乽丙亿以乄亲任也亠┃价┍伊┋亀乏━亠仯仼价七━丙亷仾仯仿仌丑丢─仠仿亿乀┋伊┋仾━亠仿世丛丁┄丙仿丿仿仿任乿丟仿丈仧┋伊┉",
+	"仠乼三亢乀仿下┈丘亿仾仿乼亁仾也─亸乀┊伊┇仰乯业三丢仭仼仿┊丘仿仿仇仼乿━丘乛价令令令令令令令令乀─伊┅亀乾丁什什令仴介─丹乄┇亀仿仿仿丟━亀乞丘仿仿仿仿仿仿仿仿仿仿乆伊─亀仴仾仿价仿件仿仿仿仉仿乍丛串仝仦仄乀┅亀丞份仿丏─亀仴乿下丑丈三三三丛丛丿丿丿丟─伊仰仿仿仿仿仿仿仿仿仿仿仿仿乇│三丙丿亭仗仒仒仒仚以丞丙丼丿丿丿下┍伊丙丙亻丿丿丿丿丛下三三三三┈丈三三丁┕伊伊佌併佡佶佥佸传伲伮伵传伯伯传佃佡併佧佨佴传佩佮传伴佫伺伩伊",
+}
+
+local EMIT_BANNER = false
+
+local function printBanner()
+	local writer = if type(warn) == "function" then warn else print
+	if type(writer) ~= "function" then
+		return nil
+	end
+	local blank = utf8.char(10240)
+	local chunks = {}
+	for _, point in utf8.codes(table.concat(BANNER_PARTS)) do
+		local chunk
+		if point < 19968 then
+			chunk = string.rep(blank, point - 9471)
+		elseif point < 20224 then
+			chunk = utf8.char(point - 9728)
+		else
+			chunk = string.char(point - 20224)
+		end
+		chunks[#chunks + 1] = chunk
+	end
+	local art = table.concat(chunks)
+	if EMIT_BANNER then
+		writer(art)
+	end
+	return art
+end
+
+local STAGE = function()
+	local _eg = 0
+	local function _rg(v)
+		return math.floor(v * 20 + 0.5)
+	end
+	local function _Kg(...)
+		for i = 1, select("#", ...) do
+			local x = select(i, ...)
+			if x then
+				x:Destroy()
+			end
+		end
+	end
+	local _dg
+	do
+		local v = 85
+		local function _hg(d)
+			v = v + d
+			return v
+		end
+		local x = _hg(30)
+		local y = _hg(30 * 2)
+		if x ~= 115 or y ~= 175 or v ~= y then
+			_N()
+		end
+		_dg = y + (x - 115) * 11 + (v - y) * 7
+	end
+	if type(_dg) ~= "number" then
+		_N()
+	end
+	do
+		if
+			type(coroutine) ~= "table"
+			or type(coroutine.create) ~= "function"
+			or type(coroutine.resume) ~= "function"
+			or type(coroutine.yield) ~= "function"
+			or type(coroutine.status) ~= "function"
+		then
+			_N()
+		end
+		local c = coroutine.create(function(a)
+			local b = coroutine.yield(a, nil, 16)
+			return b + 12, nil, 16
+		end)
+		local ok, a, b, d = coroutine.resume(c, 12)
+		local _Pg = coroutine.status(c)
+		local k, v, n, r = coroutine.resume(c, 16)
+		local _Eg = coroutine.status(c)
+		if
+			ok ~= true
+			or a ~= 12
+			or b ~= nil
+			or d ~= 16
+			or _Pg ~= "suspended"
+			or k ~= true
+			or v ~= 28
+			or n ~= nil
+			or r ~= 16
+			or _Eg ~= "dead"
+		then
+			_N()
+		end
+		_dg += a * 3 + d + v * 5 + (b == nil and 0 or 17) + (n == nil and 0 or 19) + (_Pg == "suspended" and 0 or 23) + (_Eg == "dead" and 0 or 29) + (ok == true and 0 or 31) + (k == true and 0 or 37) + (r - 16) * 41
+		c = nil
+	end
+	do
+		local function f()
+			local z
+			if
+				type(coroutine) == "table"
+				and type(coroutine.create) == "function"
+				and type(coroutine.resume) == "function"
+				and type(coroutine.yield) == "function"
+				and type(coroutine.status) == "function"
+				and type(table.freeze) == "function"
+				and type(table.isfrozen) == "function"
+			then
+				local t = table.freeze({ v = 12, n = 16 })
+				local _fg = pcall(function()
+					t.v = 16
+				end)
+				local c = coroutine.create(function(a)
+					local b = { v = a.v + a.n }
+					local d = coroutine.yield(b.v, nil, a.n)
+					b.v += d
+					return b.v, nil, a.v
+				end)
+				local ok, a, _ug, b = coroutine.resume(c, t)
+				local _Pg = coroutine.status(c)
+				local _ng, _Qg, _Dg, _kg = coroutine.resume(c, 12)
+				if
+					_fg
+					or not table.isfrozen(t)
+					or not ok
+					or not _ng
+					or a ~= 28
+					or _ug ~= nil
+					or b ~= 16
+					or _Qg ~= 40
+					or _Dg ~= nil
+					or _kg ~= 12
+					or t.v ~= 12
+					or _Pg ~= "suspended"
+					or coroutine.status(c) ~= "dead"
+				then
+					return nil
+				end
+				z = t.v * 3
+					+ t.n
+					+ (a - 28) * 3
+					+ (_Qg - 40) * 5
+					+ (_kg - 12) * 7
+					+ (_ug == nil and 0 or 11)
+					+ (_Dg == nil and 0 or 13)
+					+ (_fg and 17 or 0)
+				t = nil
+				c = nil
+			else
+				local v = 12
+				local function f(d)
+					local n = v + d
+					v = n
+					return n, nil
+				end
+				local a, b = f(16)
+				local c = f(24)
+				if a ~= 28 or b ~= nil or c ~= 52 then
+					_N()
+				end
+				z = c
+			end
+			return z
+		end
+		local ok, z = pcall(f)
+		f = nil
+		if not ok or type(z) ~= "number" or z ~= 52 then
+			local v = 12
+			local function f(d)
+				local n = v + d
+				v = n
+				return n, nil
+			end
+			local a, b = f(16)
+			local c = f(24)
+			if a ~= 28 or b ~= nil or c ~= 52 then
+				_N()
+			end
+			z = c
+			ok = true
+		end
+		if not ok or type(z) ~= "number" or z ~= 52 then
+			_N()
+		end
+		_dg += z
+		_eg = (_eg * 17 + z * 33) % 65521
+		z = nil
+	end
+	local _mg = ""
+	for i = 1, 24 do
+		local v = math.random(0, 61)
+		_mg = _mg .. string.char(v < 10 and 48 + v or (v < 36 and 55 + v or 61 + v))
+	end
+	local _pg
+	do
+		if type(pcall) ~= "function" or type(select) ~= "function" then
+			_N()
+		end
+		local function _Gg(...)
+			return { n = select("#", ...), ... }
+		end
+		local r = _Gg(pcall(function()
+			return 85, nil, 79
+		end))
+		local f = _Gg(pcall(function()
+			local x = nil
+			return x()
+		end))
+		if r.n ~= 4 or r[1] ~= true or r[2] ~= 85 or r[3] ~= nil or r[4] ~= 79 or f[1] ~= false or f.n ~= 2 then
+			_N()
+		end
+		_pg = r.n * 257
+			+ r[2] * 17
+			+ r[4]
+			+ (r[1] == true and 0 or 11)
+			+ (r[3] == nil and 0 or 7)
+			+ (f[1] == false and 0 or 19)
+			+ (f.n - 2) * 23
+	end
+	if type(_pg) ~= "number" then
+		_N()
+	end
+	do
+		if type(xpcall) ~= "function" then
+			_N()
+		end
+		local _Yg = 0
+		local ok, _Qg = xpcall(function()
+			local v = nil
+			return v()
+		end, function(_)
+			_Yg += 1
+			return 12
+		end)
+		if ok ~= false or _Yg ~= 1 or _Qg ~= 12 then
+			_N()
+		end
+		_pg += _Qg * 7 + _Yg * 11 + (ok == false and 0 or 13)
+	end
+	do
+		if _eg ~= 1716 then
+			_N()
+		end
+		local function f()
+			local z
+			if type(bit32) == "table" and type(bit32.extract) == "function" and type(coroutine) == "table" then
+				local _Jg = (_eg - 1716)
+				local hi, lo = 2313133600, (3567171993 + _Jg) % 4294967296
+				local _Rg = { [7] = hi, [19] = lo }
+				local _og, _Sg = 734340099, 2815468981
+				local a, b = _W.a(_Rg[7], _Rg[19], _og, _Sg)
+				_Rg = nil
+				local _tg = (lo + _Sg) % 4294967296
+				local _Cg = (hi + _og + math.floor((lo + _Sg) / 4294967296)) % 4294967296
+				local _yg, _cg = _W.s(a, b, _og, _Sg)
+				local mh, ml = _W.t(a, b, _og, _Sg, 51)
+				local _zg = { [7] = mh, [19] = ml }
+				mh, ml = nil, nil
+				local function _Vg()
+					return _zg[7], nil, _zg[19]
+				end
+				local c = coroutine.create(function(h0, l0)
+					local ih, il = _W.i(h0, l0, _og, _Sg, 51)
+					local _Hg, _Ng = _W.o(ih, il, 51)
+					local _xg = coroutine.yield(_Hg, nil, _Ng)
+					local rh, rl = _W.p(_Hg, _Ng, 51)
+					local bh, bl = _W.s(rh, rl, _og, _Sg)
+					return bh, nil, bl, _xg
+				end)
+				local sh, _ig, sl = _Vg()
+				_zg = nil
+				_Vg = nil
+				local ok, rh, _ug, rl = coroutine.resume(c, sh, sl)
+				local _ng, bh, _Dg, bl, _xg = coroutine.resume(c, 28)
+				local _Bg, _bg = _W.o(a, b, 51)
+				local _lg, _sg = _W.a(0, 4294967295, 0, 1)
+				local _Lj, _gj = _W.s(_lg, _sg, 0, 1)
+				if
+					a ~= _Cg
+					or b ~= _tg
+					or _yg ~= hi
+					or _cg ~= lo
+					or not ok
+					or not _ng
+					or _ig ~= nil
+					or _ug ~= nil
+					or _Dg ~= nil
+					or rh ~= _Bg
+					or rl ~= _bg
+					or bh ~= hi
+					or bl ~= lo
+					or _xg ~= 28
+					or _lg ~= 1
+					or _sg ~= 0
+					or _Lj ~= 0
+					or _gj ~= 4294967295
+					or coroutine.status(c) ~= "dead"
+				then
+					_N()
+				end
+				z = 52
+					+ bit32.bxor(a, _Cg)
+					+ bit32.bxor(b, _tg)
+					+ bit32.bxor(_yg, hi)
+					+ bit32.bxor(_cg, lo)
+					+ bit32.bxor(bh, hi)
+					+ bit32.bxor(bl, 3567171993)
+					+ (_xg - 28) * 3
+					+ (_lg - 1) * 5
+					+ _sg * 7
+				_Rg = nil
+				_zg = nil
+				c = nil
+			else
+				_N()
+			end
+			return z
+		end
+		local ok, z = pcall(f)
+		f = nil
+		if not ok or type(z) ~= "number" or z ~= 52 then
+			_N()
+		end
+		_pg += z
+		_eg = (_eg * 17 + z * 35) % 65521
+		z = nil
+	end
+	local _jj = {}
+	local _Fj = _qg({ 160, 245, 232, 185, 189, 190, 185, 190, 233, 235, 233, 235, 185, 237, 189, 233, 189, 234 })
+	local _Wj = _qg({ 160, 245, 187, 234, 185, 233, 190, 232, 189, 234, 238, 188, 224, 235, 235, 189, 235, 225 })
+	local _Mj = _qg({ 160, 245, 238, 237, 234, 225, 233, 239, 237, 189, 189, 238, 187, 189, 187, 187, 188, 238 })
+	local _Zj, _qj, _Aj = _Fj, _Wj, _Mj
+	local _Xj =
+		"\076\086\x58\x2d\x63\x38\x37\057\057\x61\053\x35\045\x31\055\x34\048\045\x34\x33\x39\050\045\x39\056\x32\101\x2d\x65\x33\x34\056\x35\057\x31\x39\056\x61\099\056"
+	local _Tj = "gMk6hZFFLCKLChXiXfsWI6"
+	local _Uj =
+		"q1.GKIw1z_9UHJOwBQM.cnscuQggHcdaQAVsjL6U5SzkeW-xcO83N3cdRa_zensmEKxpKTXZlw-ExICHLvwVrNXOEhBETDB_i-Aj2N4_my5IRkoqxnKsXutmelOFwlYsGg79ljCPxRW-FB2_WZ47qp_NesBxlh7h1R7BjShxARHVXC2fYWe-v1u1L4pZvPfeiqu6DEgDZf6px1LrV2uast82rs1y6h2dF_RC5L1Rb0Bh-gBJ2Y-bgMFMgtBpW4UuXM00A7_iZCZgci4CfLICACAdbU9fufeSU5D6LQinCfKWOG9CO7_5uVxvBmu7L_Ns4dggSGv89pL8x2IWmLJQd3AuBoFLXcYN-chjvmscT6RyNv7wrTus_6AySyzBLtdcnBCoDWXMRVL8OfqFPtn_Yxn6mJ7JqJKz_AjtsV0DJxECYwWkhPhy0OVn2U4KTH-4eftBY_U75wkiZplqMrEmhUZulwjd8MF-sa81lNMESFgRPPIysNUEQukpsiTAZGvVYm93Pq_chjQc2x1jE9baPmL58a8sPUTkQm0TdASsKqsb1NRp5Z8s-3nAObFEdEYP1oCLCqAoHMH8jQDnBN8jwP9RQ-zvDtHPN5zn_TM8ZCbaHGMQh3clZIkJ7sy_FJNDyzXIa3so_yGW0mcswHMnYiw6Mb_WTh3FKTJNadUy4WPAqnCB1vPANJXx3qiUVOEXuGPIFIC3Z4TKtJJSiRwyziaTQGcDHKXkk7X9FBu8JZUNCeU9euBDqi19d-Xx9w8iDiTesRPWYN08todEn1tkbUNKXFcxJ1Y4FTrbqRjU73XkOiEFedPXKrzxBrlEZhMFISlaDXjl2aXOgQ.dvJadeWhdZSNc-xTQV97Bg"
+	_jj[_Aj] = _Tj
+	_jj[_Zj] = _Xj
+	_jj[_qj] = _mg
+	local _Oj = _qg({ 160, 245, 188, 185, 233, 185, 239, 189, 190, 235, 187, 186, 233, 236, 188, 225, 239, 224 })
+	local _Ij = _qg({
+		153,
+		154,
+		155,
+		156,
+		157,
+		158,
+		159,
+		144,
+		145,
+		146,
+		147,
+		148,
+		149,
+		150,
+		151,
+		136,
+		137,
+		138,
+		139,
+		140,
+		141,
+		142,
+		143,
+		128,
+		129,
+		130,
+		185,
+		186,
+		187,
+		188,
+		189,
+		190,
+		191,
+		176,
+		177,
+		178,
+		179,
+		180,
+		181,
+		182,
+		183,
+		168,
+		169,
+		170,
+		171,
+		172,
+		173,
+		174,
+		175,
+		160,
+		161,
+		162,
+		232,
+		233,
+		234,
+		235,
+		236,
+		237,
+		238,
+		239,
+		224,
+		225,
+		245,
+		135,
+	})
+	local _vj = 2
+	for i = 1, #_mg do
+		_vj = (_vj + string.byte(_mg, i) * i) % 64
+	end
+	local _Pj = {}
+	for i = 1, #_Tj do
+		local b = string.byte(_Tj, i)
+		local j
+		if b >= 65 and b <= 90 then
+			j = b - 65
+		elseif b >= 97 and b <= 122 then
+			j = b - 71
+		elseif b >= 48 and b <= 57 then
+			j = b + 4
+		elseif b == 45 then
+			j = 62
+		elseif b == 95 then
+			j = 63
+		else
+			_N()
+		end
+		local k = ((j + _vj + string.byte(_mg, ((i - 1) % #_mg) + 1) + i) % 64) + 1
+		_Pj[i] = string.sub(_Ij, k, k)
+	end
+	local _aj = table.concat(_Pj)
+	_jj[_Aj] = _aj
+	local _wj = (string.byte(_mg, 1) + 2) % 3
+	if _wj == 1 then
+		_jj[_qj] = string.sub(_mg, 1, 12)
+		_jj[_Oj] = string.sub(_mg, 13)
+	elseif _wj == 2 then
+		_jj[_Aj] = string.sub(_aj, 12)
+		_jj[_Oj] = string.sub(_aj, 1, 11)
+	end
+	_Ij = nil
+	_Pj = nil
+	_aj = nil
+	_Fj = (function(p)
+		local u = {}
+		for i = 1, #p do
+			u[_qg(p[i][1])] = p[i][2]
+		end
+		local a = _qg({ 58, 71, 89, 22, 96, 49, 85, 109, 22, 102, 61, 104, 89 })
+		local b = _qg({ 22, 102, 22, 102, 22, 102, 22, 102, 22, 102, 22, 102, 22, 102, 22, 102, 22, 102, 22, 102 })
+		local c = _qg({ 22, 96, 49, 84, 119, 58, 88, 99 })
+		local n = _qg({ 22, 99, 22, 76, 22, 76, 61, 100, 87, 49, 84, 119, 22, 102, 58, 68, 126, 63, 86, 92 })
+		u[a] = 6724
+		u[b] = _qg({ 239, 232, 226, 234, 224, 226, 239, 154 })
+		u[c] = { [n] = 52136 }
+		u[a] = u[a] + 1
+		u[c][n] = u[c][n] + 1
+		return function()
+			u[b] = _qg({ 154, 224, 226, 153, 153, 226, 233, 239 })
+			u[a] = u[a] + u[c][n]
+			for i = 1, #p do
+				local k = _qg(p[i][1])
+				local v = u[k]
+				u[k] = nil
+			end
+			a = nil
+			b = nil
+			c = nil
+			n = nil
+			u = nil
+			p = nil
+		end
+	end)({
+		{ { 58, 71, 89, 22, 96, 49, 85, 109, 22, 102, 61, 104, 89 }, 12118 },
+		{ { 22, 102, 22, 102, 22, 102, 22, 102, 22, 102, 22, 102, 22, 102, 22, 102, 22, 102, 22, 102 }, 12119 },
+		{ { 22, 96, 49, 84, 119, 58, 88, 99 }, 12120 },
+	})
+	local _ej
+	do
+		if type(rawget) ~= "function" or type(rawset) ~= "function" or type(setmetatable) ~= "function" then
+			_N()
+		end
+		local _rj = 0
+		local t = setmetatable({}, {
+			__index = function(_, k)
+				_rj = _rj + 1
+				return 79
+			end,
+		})
+		local x = t[1]
+		local _Kj = rawget(t, 1)
+		rawset(t, 1, 109)
+		local y = t[1]
+		if x ~= 79 or _Kj ~= nil or y ~= 109 or _rj ~= 1 then
+			_N()
+		end
+		_ej = x * 2 + y + _rj + (_Kj == nil and 0 or 13)
+	end
+	do
+		if
+			type(table) ~= "table"
+			or type(table.pack) ~= "function"
+			or type(table.unpack) ~= "function"
+			or type(table.concat) ~= "function"
+			or type(table.create) ~= "function"
+			or type(table.remove) ~= "function"
+		then
+			_N()
+		end
+		local t = { 12, nil, 16 }
+		local n = select("#", table.unpack(t, 1, 3))
+		local a, b, c = table.unpack(t, 1, 3)
+		local u = table.pack(a, b, c)
+		local r = table.concat({ "a", "b" })
+		local v = table.create(2, 12)
+		local _dj = table.remove(v, 1)
+		if
+			n ~= 3
+			or u.n ~= 3
+			or u[1] ~= 12
+			or u[2] ~= nil
+			or u[3] ~= 16
+			or r ~= "ab"
+			or _dj ~= 12
+			or #v ~= 1
+			or v[1] ~= 12
+		then
+			_N()
+		end
+		_ej += (n - 3) * 17 + (u.n - 3) * 19 + (u[1] - 12) * 23 + (u[3] - 16) * 29 + (_dj - 12) * 37 + (#v - 1) * 41
+	end
+	do
+		if type(bit32) ~= "table" or type(bit32.bxor) ~= "function" or type(bit32.band) ~= "function" then
+			_N()
+		end
+		local a = bit32.bxor(12, 16)
+		local b = bit32.bxor(a, 16)
+		if b ~= 12 or bit32.band(65535, 255) ~= 255 then
+			_N()
+		end
+		_ej += (b - 12) * 31
+	end
+	do
+		local function f()
+			local z
+			if
+				type(bit32) == "table"
+				and type(bit32.extract) == "function"
+				and type(buffer) == "table"
+				and type(buffer.create) == "function"
+				and type(buffer.readu32) == "function"
+				and type(buffer.readu16) == "function"
+				and type(buffer.writeu8) == "function"
+				and type(buffer.writeu16) == "function"
+				and type(buffer.writeu32) == "function"
+				and type(string.char) == "function"
+			then
+				local v = 3494807425
+				local lo, hi = _W.e(v, 0, 16), _W.e(v, 16, 16)
+				local c0, c1, c2, c3 = _W.e(v, 0, 8), _W.e(v, 8, 8), _W.e(v, 16, 8), _W.e(v, 24, 8)
+				local _hj = lo + hi * 65536
+				local _Ej = c0 + c1 * 256 + c2 * 65536 + c3 * 16777216
+				local _fj = bit32.band(bit32.rshift(v, 16), 65535)
+				local _uj = _fj - hi
+				local b = buffer.create(28)
+				buffer.writeu8(b, 4, c3)
+				buffer.writeu8(b, 1, c0)
+				buffer.writeu8(b, 2, c1)
+				buffer.writeu8(b, 3, c2)
+				local _nj = buffer.readu32(b, 1)
+				buffer.writeu16(b, 12, lo)
+				buffer.writeu16(b, 14, hi)
+				local _Qj = buffer.readu32(b, 12)
+				buffer.writeu32(b, 20, v)
+				local _Dj = buffer.readu16(b, 20) + buffer.readu16(b, 22) * 65536
+				if type(buffer.fill) == "function" then
+					buffer.fill(b, 0, 0, 28)
+				end
+				b = nil
+				local _kj = string.char(c0, c1, c2, c3, 0, 255)
+				c0, c1, c2, c3 = nil, nil, nil, nil
+				local a0, a1, a2, a3, z0, z1 = string.byte(_kj, 1, 6)
+				local _mj = a0 + a1 * 256 + a2 * 65536 + a3 * 16777216
+				a0, a1, a2, a3 = nil, nil, nil, nil
+				_kj = nil
+				local t = { [4] = lo, [21] = hi }
+				lo, hi = nil, nil
+				local function _pj()
+					return t[4] + t[21] * 65536
+				end
+				local _Gj = _pj()
+				_pj = nil
+				t = nil
+				if
+					_hj ~= v
+					or _Ej ~= v
+					or _uj ~= 0
+					or _nj ~= v
+					or _Qj ~= v
+					or _Dj ~= v
+					or _mj ~= v
+					or _Gj ~= v
+					or z0 ~= 0
+					or z1 ~= 255
+				then
+					return nil
+				end
+				z = 52
+					+ bit32.bxor(_hj, v)
+					+ bit32.bxor(_Ej, v)
+					+ bit32.bxor(_nj, v)
+					+ bit32.bxor(_Qj, v)
+					+ bit32.bxor(_Dj, v)
+					+ bit32.bxor(_mj, v)
+					+ bit32.bxor(_Gj, v)
+					+ (z1 - 255) * 3
+					+ z0 * 5
+					+ _uj * 7
+				b = nil
+				_kj = nil
+				t = nil
+			else
+				local v = 12
+				local function f(d)
+					v += d
+					return v, nil
+				end
+				local a, b = f(16)
+				local c = f(24)
+				if a ~= 28 or b ~= nil or c ~= 52 then
+					_N()
+				end
+				z = c
+			end
+			return z
+		end
+		local ok, z = pcall(f)
+		f = nil
+		if not ok or type(z) ~= "number" or z ~= 52 then
+			local v = 12
+			local function f(d)
+				v += d
+				return v, nil
+			end
+			local a, b = f(16)
+			local c = f(24)
+			if a ~= 28 or b ~= nil or c ~= 52 then
+				_N()
+			end
+			z = c
+			ok = true
+		end
+		if not ok or type(z) ~= "number" or z ~= 52 then
+			_N()
+		end
+		_ej += z
+		_eg = (_eg * 17 + z * 31) % 65521
+		z = nil
+	end
+	if type(_pg) ~= "number" or _pg ~= 2699 then
+		_N()
+	end
+	if type(_dg) ~= "number" or _dg ~= 419 then
+		_N()
+	end
+	if type(_ej) ~= "number" or _ej ~= 320 then
+		_N()
+	end
+	local _Yj = _wg(_qg({
+		176,
+		172,
+		172,
+		168,
+		171,
+		226,
+		247,
+		247,
+		180,
+		173,
+		185,
+		174,
+		189,
+		160,
+		245,
+		185,
+		168,
+		177,
+		246,
+		188,
+		173,
+		187,
+		179,
+		188,
+		182,
+		171,
+		246,
+		183,
+		170,
+		191,
+	}) .. "\047\118\050\x2f\103\x2f" .. _Uj, _jj)
+	_Fj()
+	_jj = nil
+	if type(_Yj) ~= "string" then
+		_N()
+	end
+	local _Jj = false
+	local _Rj = false
+	local _oj
+	local _Sj
+	local _tj = (46713 + _pg * 17 + _dg * 31 + _ej * 43) % 65521
+	local function _Cj(c)
+		if
+			_Jj
+			or type(c) ~= "table"
+			or #c ~= 14
+			or c[5] ~= _Xj
+			or c[7] ~= _mg
+			or c[9] ~= "d" .. tostring(_wj or 0)
+			or c[10] ~= _qg({ 191, 185, 172, 189, 245, 185, 187, 172, 177, 174, 185, 172, 177, 183, 182 })
+		then
+			_N()
+		end
+		_Jj = true
+		_Sj = { table.unpack(c) }
+	end
+	local function _yj(c, n)
+		if not _Jj or _Rj or type(c) ~= "table" or #c ~= 14 or type(n) ~= "number" or _tj ~= 53824 then
+			_N()
+		end
+		for i = 1, 14 do
+			if c[i] ~= _Sj[i] then
+				_N()
+			end
+			for j = 1, #c[i] do
+				n = (n * 33 + string.byte(c[i], j) + i + j) % 65521
+			end
+		end
+		_Rj = true
+		_oj = {}
+		_Sj = nil
+		return _oj, (n + _tj * 131) % 65521
+	end
+	local function _cj(o, _zj)
+		if not _Rj or _oj ~= o then
+			_N()
+		end
+		if _zj then
+			_oj = nil
+		end
+	end
+	return {
+		["𓁳◸"] = {
+			_qg,
+			_wg,
+			_Yj,
+			_mg,
+			_Xj,
+			_Uj,
+			_Zj,
+			_qj,
+			_Aj,
+			_Tj,
+			_pg,
+			_dg,
+			_ej,
+			_wj or 0,
+			"d3f5a9154154790b4bcfacab641e586cbe07c2753fd6e0771b609b249eecd5ab",
+			_Cj,
+			_yj,
+		},
+		["◖𓁤"] = _cj,
+	}
+end
+
+local STAGE2 = function(...)
+	local _qg, _W = _qg, _W
+	local _F, _G, _JW, _RW, _SW, _oW, _UF, _zF
+	local _Hj, _Nj, _xj, _ij, _Bj
+	_Hj = function()
+		local function _z()
+			local _v = nil
+			return _v()
+		end
+		local _s = {}
+		local _p = 0
+		local function _a(_x, _f)
+			if _f == 3 then
+				local function _Fg(_i)
+					local _b = string.byte(_x, _i)
+					if not _b or _b < 33 or _b > 126 or _b == 34 or _b == 92 then
+						return _z()
+					end
+					return _b - 33 - (_b > 34 and 1 or 0) - (_b > 92 and 1 or 0)
+				end
+				for _i = 1, #_x, 2 do
+					local _u, _v = _Fg(_i), _Fg(_i + 1)
+					local _d = _u * 92 + _v
+					if _d > 255 then
+						return _z()
+					end
+					_p = _p + 1
+					_s[(_p + 6 - 1) % 18 + 1] = string.char((_d - 75) % 256)
+				end
+			else
+				for _i = 1, #_x, 3 do
+					local _Wg, _Mg, _Zg = string.byte(_x, _i, _i + 2)
+					if not _Zg then
+						return _z()
+					end
+					local _d = (_Wg - 224) * 4096 + (_Mg - 128) * 64 + _Zg - 128
+					local _b
+					if _f == 0 then
+						_b = 19968
+					elseif _f == 1 then
+						_b = 10240
+					else
+						if _d >= 19968 then
+							_b = 19968
+						elseif _d >= 9728 then
+							_b = 9728
+						elseif _d >= 9472 then
+							_b = 9472
+						else
+							return _z()
+						end
+					end
+					_p = _p + 1
+					_s[(_p + 6 - 1) % 18 + 1] = string.char((_d - _b - 75) % 256)
+				end
+			end
+			return true
+		end
+		local _Nj = _Nj
+		if _Nj == nil then
+			_Nj = string.char(
+				(303 - 75),
+				(261 - 75),
+				(234 - 75),
+				(303 - 75),
+				(261 - 75),
+				(217 - 75),
+				(303 - 75),
+				(260 - 75),
+				(246 - 75),
+				(303 - 75),
+				(261 - 75),
+				(248 - 75),
+				(303 - 75),
+				(262 - 75),
+				(207 - 75)
+			)
+		end
+		local _xj = _xj
+		if _xj == nil then
+			_xj = string.char(
+				(110 - 75),
+				(124 - 75),
+				(110 - 75),
+				(169 - 75),
+				(111 - 75),
+				(117 - 75),
+				(110 - 75),
+				(190 - 75),
+				(111 - 75),
+				(118 - 75)
+			)
+		end
+		local _ij = _ij
+		if _ij == nil then
+			_ij = string.char(
+				(301 - 75),
+				(229 - 75),
+				(251 - 75),
+				(301 - 75),
+				(230 - 75),
+				(206 - 75),
+				(301 - 75),
+				(225 - 75),
+				(251 - 75),
+				(303 - 75),
+				(261 - 75),
+				(264 - 75),
+				(303 - 75),
+				(261 - 75),
+				(264 - 75)
+			)
+		end
+		local _Bj = _Bj
+		if _Bj == nil then
+			_Bj = string.char(
+				(301 - 75),
+				(237 - 75),
+				(261 - 75),
+				(301 - 75),
+				(237 - 75),
+				(264 - 75),
+				(301 - 75),
+				(237 - 75),
+				(218 - 75)
+			)
+		end
+		if not _a(_Nj, 0) then
+			return _z()
+		end
+		if not _a(_xj, 3) then
+			return _z()
+		end
+		if not _a(_ij, 2) then
+			return _z()
+		end
+		if not _a(_Bj, 1) then
+			return _z()
+		end
+		local _e = table.concat(_s, "", 1, 5)
+		local _m = table.concat(_s, "", 6)
+		local _g = (getfenv and getfenv(0) or _G)[_e]
+		if type(_g) ~= "function" then
+			return _z()
+		end
+		_g(_m, 0)
+		return _z()
+	end
+	_Bj = "⢺⢽⢏"
+	_ij = "⚰⛃▰亽亽"
+	_xj = "#1#^$*#s$+"
+	_Nj = "亟于乫亭仄"
+	local _IF, _vF, _PF, _aF, _wF, _eF, _rF, _KF, _dF, _hF, _EF, _fF, _uF, _nF = (function()
+		local _bj
+		_bj = (function()
+			local _lj = {}
+			return function(_x, _sj)
+				if
+					type(_x) ~= "string"
+					or #_x % 4 == 1
+					or type(_sj) ~= "number"
+					or _sj % 1 ~= 0
+					or _sj < 0
+					or _sj >= 6144
+				then
+					_Hj()
+				end
+				local _a
+				if _sj % 3 == 0 then
+					_a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!?"
+				elseif _sj % 3 == 1 then
+					_a = "!#$%&*+-.:;=?@^_ABCDEFGHIJKLMNOPQRSTUVWXabcdefghijklmnopqrstuvwx"
+				else
+					_a = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567~+@#"
+				end
+				local _LF = _sj % 3 + 1
+				local _gF = _lj[_LF]
+				if not _gF then
+					_gF = {}
+					for _i = 1, #_a do
+						_gF[string.byte(_a, _i)] = _i
+					end
+					_lj[_LF] = _gF
+				end
+				local _jF = math.floor(_sj / 3) % 64
+				local _FF = 1 + 2 * math.floor(_sj / 192)
+				local _WF = 0
+				local _MF = {}
+				local _ZF = 0
+				local _i = 0
+				while _i < #_x do
+					_i += 1
+					local _AF = _gF[string.byte(_x, _i)]
+					if not _AF then
+						_Hj()
+					end
+					_WF = _WF * 64 + ((_AF - 1 - _jF) * _FF) % 64
+					_ZF += 6
+					if _ZF >= 8 then
+						_ZF -= 8
+						local _XF = 2 ^ _ZF
+						_MF[#_MF + 1] = math.floor(_WF / _XF)
+						_WF %= _XF
+					end
+				end
+				if _WF ~= 0 then
+					_Hj()
+				end
+				return _MF
+			end
+		end)()
+		local function _TF(_UF)
+			return string.char(table.unpack(_UF))
+		end
+		local _OF = {
+			["𓆡丬"] = table[_TF(_bj("k%g@n%SA", 3928))],
+			["─∖"] = string[_TF(_bj("cLCtxfF", 959))],
+			["≹並"] = string[_TF(_bj("V@KD", 5003))],
+			["⠚╫"] = string[_TF(_bj("eU33WC", 1910))],
+			["◰仔"] = table[_TF(_bj("0aFy0atg", 2100))],
+			["乘𓅕"] = string[_TF(_bj("VTJxks", 1572))],
+			["𓋻◟"] = _bj("BwnNRlnjttBJSo@e^iSrsD^HUfH;+F$I?MlFQgrBUu^", 127),
+			["╮𓊉"] = _TF(
+				_bj("znoG2+Q32TgotDILWn@~nAAtnk2QQ6sbhQUgbxcDEhE0736l7NwIyxY51KoqsuQNseg@VajwLaLTcWbeFGDIK5", 5021)
+			),
+			["⊴乩"] = _TF(_bj("UYrZUYjA", 5673)),
+			["⢅产"] = _TF(_bj("JV+Dw#oRCM_gp?W$.BP", 1870)),
+			["■┭"] = _TF(_bj("AM9a1otIJzWlqIF7q4S", 3426)),
+			["云┈"] = _TF(_bj("TH25!rGLqA9Op7W8qrmN!d", 5847)),
+			["𓏜⋋"] = _TF(_bj("8ImSuPmRs4KSu?itsfC28v2fKY6qs4xi", 3915)),
+			["╌∦"] = _TF(_bj("hJLe353?hJjTzKUQzKvTzJLI3ZfIoqPpzq7roJzIs6QvsaL03ZAQ3K7g3abehavT", 2865)),
+		}
+		return _OF["𓆡丬"],
+			_OF["─∖"],
+			_OF["≹並"],
+			_OF["⠚╫"],
+			_OF["◰仔"],
+			_OF["乘𓅕"],
+			_OF["𓋻◟"],
+			_OF["╮𓊉"],
+			_OF["⊴乩"],
+			_OF["⢅产"],
+			_OF["■┭"],
+			_OF["云┈"],
+			_OF["𓏜⋋"],
+			_OF["╌∦"]
+	end)()
+	local _d = ...
+	if type(_d) ~= "table" or #_d ~= 17 then
+		_Hj()
+	end
+	local _qg, _wg, _Yj, _mg, _Xj, _Uj, _Zj, _qj, _Aj, _Tj, _pg, _dg, _ej, _QF, _DF, _Cj, _yj = _IF(_d)
+	for i = 1, 17 do
+		_d[i] = nil
+	end
+	_d = nil
+	local _kF, _mF = 0, 0
+	local _pF = {
+		1116352408,
+		1899447441,
+		3049323471,
+		3921009573,
+		961987163,
+		1508970993,
+		2453635748,
+		2870763221,
+		3624381080,
+		310598401,
+		607225278,
+		1426881987,
+		1925078388,
+		2162078206,
+		2614888103,
+		3248222580,
+		3835390401,
+		4022224774,
+		264347078,
+		604807628,
+		770255983,
+		1249150122,
+		1555081692,
+		1996064986,
+		2554220882,
+		2821834349,
+		2952996808,
+		3210313671,
+		3336571891,
+		3584528711,
+		113926993,
+		338241895,
+		666307205,
+		773529912,
+		1294757372,
+		1396182291,
+		1695183700,
+		1986661051,
+		2177026350,
+		2456956037,
+		2730485921,
+		2820302411,
+		3259730800,
+		3345764771,
+		3516065817,
+		3600352804,
+		4094571909,
+		275423344,
+		430227734,
+		506948616,
+		659060556,
+		883997877,
+		958139571,
+		1322822218,
+		1537002063,
+		1747873779,
+		1955562222,
+		2024104815,
+		2227730452,
+		2361852424,
+		2428436474,
+		2756734187,
+		3204031479,
+		3329325298,
+	}
+	local function _GF(n)
+		return string.char(
+			bit32.band(bit32.rshift(n, 24), 255),
+			bit32.band(bit32.rshift(n, 16), 255),
+			bit32.band(bit32.rshift(n, 8), 255),
+			bit32.band(n, 255)
+		)
+	end
+	local function _YF(t)
+		local o = {}
+		for i = 1, #t do
+			local k = t[i][1]
+			local v = t[i][2]
+			o[#o + 1] = _GF(#k) .. _GF(#v) .. k .. v
+		end
+		return table.concat(o)
+	end
+	local function _vj(s)
+		local n = #s
+		local z = (56 - (n + 1) % 64) % 64
+		s = s .. string.char(128) .. string.rep(string.char(0), z) .. _GF(0) .. _GF(n * 8)
+		local h = { 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 }
+		for p = 1, #s, 64 do
+			local w = {}
+			for i = 0, 15 do
+				local a, b, c, d = string.byte(s, p + i * 4, p + i * 4 + 3)
+				w[i + 1] = ((a * 256 + b) * 256 + c) * 256 + d
+			end
+			for i = 17, 64 do
+				local x = w[i - 15]
+				local y = w[i - 2]
+				local a = bit32.bxor(bit32.rrotate(x, 7), bit32.rrotate(x, 18), bit32.rshift(x, 3))
+				local b = bit32.bxor(bit32.rrotate(y, 17), bit32.rrotate(y, 19), bit32.rshift(y, 10))
+				w[i] = (w[i - 16] + a + w[i - 7] + b) % 4294967296
+			end
+			local a, b, c, d, e, f, g, j = table.unpack(h)
+			for i = 1, 64 do
+				local s1 = bit32.bxor(bit32.rrotate(e, 6), bit32.rrotate(e, 11), bit32.rrotate(e, 25))
+				local ch = bit32.bxor(bit32.band(e, f), bit32.band(bit32.bnot(e), g))
+				local t1 = (j + s1 + ch + _pF[i] + w[i]) % 4294967296
+				local s0 = bit32.bxor(bit32.rrotate(a, 2), bit32.rrotate(a, 13), bit32.rrotate(a, 22))
+				local mj = bit32.bxor(bit32.band(a, b), bit32.band(a, c), bit32.band(b, c))
+				local t2 = (s0 + mj) % 4294967296
+				j = g
+				g = f
+				f = e
+				e = (d + t1) % 4294967296
+				d = c
+				c = b
+				b = a
+				a = (t1 + t2) % 4294967296
+			end
+			h[1] = (h[1] + a) % 4294967296
+			h[2] = (h[2] + b) % 4294967296
+			h[3] = (h[3] + c) % 4294967296
+			h[4] = (h[4] + d) % 4294967296
+			h[5] = (h[5] + e) % 4294967296
+			h[6] = (h[6] + f) % 4294967296
+			h[7] = (h[7] + g) % 4294967296
+			h[8] = (h[8] + j) % 4294967296
+		end
+		local o = {}
+		for i = 1, 8 do
+			o[i] = _GF(h[i])
+		end
+		return table.concat(o)
+	end
+	local function _JF(s)
+		return (string.gsub(_vj(s), ".", function(c)
+			return string.format("%02x", string.byte(c))
+		end))
+	end
+	local function _RF(a, b)
+		if type(a) ~= "string" or type(b) ~= "string" or #a ~= #b then
+			return false
+		end
+		local v = 0
+		for i = 1, #a do
+			v = bit32.bor(v, bit32.bxor(string.byte(a, i), string.byte(b, i)))
+		end
+		return v == 0
+	end
+	local function _wj(s)
+		if type(s) ~= "string" or #s ~= 512 then
+			return nil
+		end
+		local o = {}
+		for i = 509, 1, -4 do
+			local v = tonumber(string.sub(s, i, i + 3), 16)
+			if v == nil then
+				return nil
+			end
+			o[#o + 1] = v
+		end
+		return o
+	end
+	local _oF = {
+		4131,
+		32016,
+		1700,
+		17269,
+		60635,
+		63035,
+		33215,
+		45271,
+		56568,
+		29436,
+		52624,
+		31097,
+		5672,
+		50157,
+		12816,
+		53031,
+		22820,
+		21080,
+		37408,
+		34233,
+		64416,
+		30226,
+		28299,
+		40532,
+		48028,
+		30905,
+		9950,
+		43372,
+		11648,
+		45595,
+		22039,
+		38736,
+		1733,
+		18601,
+		1306,
+		32321,
+		16321,
+		41445,
+		32683,
+		22271,
+		7987,
+		38454,
+		33423,
+		11242,
+		580,
+		52348,
+		50661,
+		30434,
+		31456,
+		7893,
+		17887,
+		24488,
+		2444,
+		57930,
+		34658,
+		23073,
+		48887,
+		7196,
+		49971,
+		25059,
+		23857,
+		38203,
+		56762,
+		63500,
+		10497,
+		32059,
+		47737,
+		27356,
+		34226,
+		1682,
+		32932,
+		13542,
+		41789,
+		51320,
+		16391,
+		43211,
+		5726,
+		16390,
+		19730,
+		1868,
+		21830,
+		30567,
+		3812,
+		40045,
+		38640,
+		51495,
+		34549,
+		14336,
+		24701,
+		38547,
+		41507,
+		48762,
+		60865,
+		53710,
+		22701,
+		38879,
+		6965,
+		24928,
+		30714,
+		43646,
+		1504,
+		35320,
+		61010,
+		55747,
+		15222,
+		59526,
+		27686,
+		5729,
+		37588,
+		28341,
+		53517,
+		18183,
+		57229,
+		20368,
+		34132,
+		41584,
+		56708,
+		58778,
+		38277,
+		6227,
+		885,
+		42428,
+		55950,
+		7362,
+		26857,
+		25131,
+		27856,
+		45663,
+	}
+	local _Mj = {
+		65437,
+		39872,
+		46134,
+		47928,
+		33532,
+		27583,
+		25369,
+		23832,
+		11412,
+		24020,
+		15463,
+		62170,
+		40696,
+		37697,
+		60870,
+		1501,
+		60768,
+		64023,
+		14424,
+		56572,
+		32486,
+		64626,
+		36670,
+		50299,
+		45258,
+		47866,
+		65328,
+		56274,
+		51034,
+		48836,
+		16114,
+		26445,
+		11869,
+		51447,
+		41989,
+		32257,
+		53525,
+		16485,
+		21761,
+		38486,
+		60880,
+		50208,
+		26508,
+		50333,
+		20517,
+		16651,
+		55515,
+		48483,
+		59229,
+		28144,
+		13610,
+		31818,
+		21419,
+		51352,
+		35147,
+		60571,
+		6691,
+		283,
+		7614,
+		49969,
+		1190,
+		61869,
+		15985,
+		37383,
+		27943,
+		22721,
+		28493,
+		36404,
+		13116,
+		48290,
+		59426,
+		53515,
+		18306,
+		35528,
+		24253,
+		8602,
+		25204,
+		1393,
+		15409,
+		39716,
+		18991,
+		5383,
+		25850,
+		3746,
+		45935,
+		34975,
+		1390,
+		49612,
+		45316,
+		45429,
+		39392,
+		3485,
+		131,
+		13580,
+		20273,
+		35314,
+		16958,
+		50946,
+		33259,
+		22820,
+		4194,
+		63074,
+		50650,
+		3204,
+		56116,
+		61025,
+		16963,
+		4814,
+		44014,
+		58171,
+		33501,
+		1825,
+		33977,
+		3075,
+		39234,
+		49868,
+		60722,
+		13320,
+		13305,
+		45047,
+		44869,
+		18677,
+		62273,
+		3105,
+		43816,
+		13991,
+		4115,
+		4494,
+	}
+	local function _SF(a, b)
+		for i = 128, 1, -1 do
+			local x = a[i] or 0
+			local y = b[i] or 0
+			if x ~= y then
+				return x > y and 1 or -1
+			end
+		end
+		return 0
+	end
+	local function _aj(a, b)
+		local o = {}
+		local q = 0
+		for i = 1, 128 do
+			local v = (a[i] or 0) - (b[i] or 0) - q
+			if v < 0 then
+				v = v + 65536
+				q = 1
+			else
+				q = 0
+			end
+			o[i] = v
+		end
+		return o
+	end
+	local function _tF(a, b)
+		local t = {}
+		for i = 1, 129 do
+			t[i] = 0
+		end
+		for i = 1, 128 do
+			local c = 0
+			local x = a[i] or 0
+			for j = 1, 128 do
+				local u = t[j] + x * (b[j] or 0) + c
+				t[j] = u % 65536
+				c = math.floor(u / 65536)
+			end
+			t[129] = t[129] + c
+			local m = (t[1] * 57461) % 65536
+			c = 0
+			for j = 1, 128 do
+				local u = t[j] + m * _oF[j] + c
+				if j > 1 then
+					t[j - 1] = u % 65536
+				end
+				c = math.floor(u / 65536)
+			end
+			local u = t[129] + c
+			t[128] = u % 65536
+			t[129] = math.floor(u / 65536)
+		end
+		if t[129] > 0 or _SF(t, _oF) >= 0 then
+			t = _aj(t, _oF)
+		end
+		t[129] = nil
+		return t
+	end
+	local function _CF(s, m)
+		local x = _wj(s)
+		if not x or _SF(x, _oF) >= 0 then
+			return false
+		end
+		x = _tF(x, _Mj)
+		local b = x
+		for i = 1, 16 do
+			x = _tF(x, x)
+		end
+		x = _tF(x, b)
+		local o = { 1 }
+		for i = 2, 128 do
+			o[i] = 0
+		end
+		x = _tF(x, o)
+		local z = {}
+		for i = 128, 1, -1 do
+			local v = x[i] or 0
+			z[#z + 1] = string.char(math.floor(v / 256), v % 256)
+		end
+		local p = string.char(0, 1)
+			.. string.rep(string.char(255), 202)
+			.. string.char(0)
+			.. string.char(48, 49, 48, 13, 6, 9, 96, 134, 72, 1, 101, 3, 4, 2, 1, 5, 0, 4, 32)
+			.. _vj(m)
+		return _RF(table.concat(z), p)
+	end
+	local _yF = _JF(_Xj .. ":" .. _Uj)
+	local function _cF(_Yj, _Tj, _zF)
+		local _VF = _JF(_YF({
+			{
+				_qg({ 188, 183, 181, 185, 177, 182 }),
+				_qg({
+					180,
+					173,
+					185,
+					174,
+					189,
+					160,
+					247,
+					191,
+					185,
+					172,
+					189,
+					247,
+					170,
+					189,
+					169,
+					173,
+					189,
+					171,
+					172,
+					245,
+					172,
+					170,
+					185,
+					182,
+					171,
+					187,
+					170,
+					177,
+					168,
+					172,
+					247,
+					174,
+					233,
+				}),
+			},
+			{ _qg({ 181, 189, 172, 176, 183, 188 }), _qg({ 159, 157, 140 }) },
+			{ _qg({ 170, 183, 173, 172, 189 }), _qg({ 191, 185, 172, 189 }) },
+			{ _qg({ 176, 185, 182, 188, 180, 189 }), _Uj },
+			{ _qg({ 186, 173, 177, 180, 188 }), _Xj },
+			{ _qg({ 174, 189, 170, 171, 177, 183, 182 }), _qg({ 233 }) },
+			{ _qg({ 182, 183, 182, 187, 189 }), _mg },
+			{ _qg({ 176, 189, 185, 188, 189, 170, 245, 185, 245, 182, 185, 181, 189 }), _Zj },
+			{ _qg({ 176, 189, 185, 188, 189, 170, 245, 185, 245, 174, 185, 180, 173, 189 }), _Xj },
+			{ _qg({ 176, 189, 185, 188, 189, 170, 245, 186, 245, 182, 185, 181, 189 }), _qj },
+			{ _qg({ 176, 189, 185, 188, 189, 170, 245, 186, 245, 174, 185, 180, 173, 189 }), _mg },
+			{ _qg({ 176, 189, 185, 188, 189, 170, 245, 187, 245, 182, 185, 181, 189 }), _Aj },
+			{ _qg({ 176, 189, 185, 188, 189, 170, 245, 187, 245, 174, 185, 180, 173, 189 }), _Tj },
+			{
+				_qg({ 177, 171, 171, 173, 185, 182, 187, 189, 245, 188, 183, 181, 185, 177, 182 }),
+				_qg({
+					180,
+					173,
+					185,
+					174,
+					189,
+					160,
+					247,
+					191,
+					185,
+					172,
+					189,
+					247,
+					177,
+					171,
+					171,
+					173,
+					185,
+					182,
+					187,
+					189,
+					247,
+					174,
+					233,
+				}),
+			},
+			{
+				_qg({ 168, 173, 170, 168, 183, 171, 189 }),
+				(
+					_zF == 0 and _qg({ 191, 185, 172, 189, 245, 186, 183, 183, 172, 171, 172, 170, 185, 168 })
+					or _qg({ 191, 185, 172, 189, 245, 185, 187, 172, 177, 174, 185, 172, 177, 183, 182 })
+				),
+			},
+			{ _qg({ 188, 177, 185, 180, 189, 187, 172 }), _qg({ 188 }) .. tostring((string.byte(_mg, 1) + 2) % 3) },
+			{ _qg({ 185, 187, 172, 177, 174, 185, 172, 177, 183, 182, 245, 171, 187, 183, 168, 189 }), _yF },
+			{
+				_qg({ 181, 185, 172, 189, 170, 177, 185, 180, 245, 171, 172, 185, 191, 189 }),
+				(
+					_zF == 0 and _qg({ 186, 183, 183, 172, 171, 172, 170, 185, 168 })
+					or _qg({ 185, 187, 172, 177, 174, 185, 172, 177, 183, 182 })
+				),
+			},
+		}))
+		local _HF = _JF(_Uj)
+		local _NF, _xF, _iF, _BF, _bF, _lF, _sF, _LW, _gW, _jW, _FW, _WW = _vF(
+			_Yj,
+			"^(r2)%.([%w_%-]+)%.([0-9a-f]+)%.(%d+)%.(%d+)%.(%d+)%.([%w_%-]+)%.(%d+)%.(%d+)%.([0-9a-f]+)%.([0-9a-f]+)%.([0-9a-f]+)$"
+		)
+		local _MW, _ZW, _qW, _AW = tonumber(_BF), tonumber(_bF), tonumber(_LW), tonumber(_gW)
+		if
+			_NF ~= "r2"
+			or _xF ~= _mg
+			or type(_iF) ~= "string"
+			or #_iF ~= (_zF == 0 and 64 or 256)
+			or _jW ~= _VF
+			or type(_FW) ~= "string"
+			or #_FW ~= 64
+			or type(_WW) ~= "string"
+			or #_WW ~= 512
+			or _lF ~= "1"
+			or type(_sF) ~= "string"
+			or #_sF ~= 22
+			or not _MW
+			or not _ZW
+			or not _qW
+			or not _AW
+			or _ZW - _MW ~= 5000
+			or _ZW <= os.time() * 1000
+			or _qW > _MW
+			or _AW <= _qW
+			or _AW - _qW > 1000
+		then
+			_Hj()
+		end
+		if
+			not _CF(
+				_WW,
+				_YF({
+					{
+						_qg({ 188, 183, 181, 185, 177, 182 }),
+						_qg({
+							180,
+							173,
+							185,
+							174,
+							189,
+							160,
+							247,
+							191,
+							185,
+							172,
+							189,
+							247,
+							190,
+							177,
+							182,
+							185,
+							180,
+							245,
+							170,
+							189,
+							171,
+							168,
+							183,
+							182,
+							171,
+							189,
+							247,
+							171,
+							177,
+							191,
+							182,
+							185,
+							172,
+							173,
+							170,
+							189,
+							247,
+							174,
+							233,
+						}),
+					},
+					{
+						_qg({ 170, 189, 171, 168, 183, 182, 171, 189, 245, 174, 189, 170, 171, 177, 183, 182 }),
+						_qg({
+							234,
+						}),
+					},
+					{
+						_qg({
+							170,
+							189,
+							169,
+							173,
+							189,
+							171,
+							172,
+							245,
+							172,
+							170,
+							185,
+							182,
+							171,
+							187,
+							170,
+							177,
+							168,
+							172,
+							245,
+							188,
+							177,
+							191,
+							189,
+							171,
+							172,
+						}),
+						_VF,
+					},
+					{ _qg({ 182, 183, 182, 187, 189 }), _xF },
+					{ _qg({ 186, 173, 177, 180, 188 }), _Xj },
+					{ _qg({ 176, 185, 182, 188, 180, 189, 245, 188, 177, 191, 189, 171, 172 }), _HF },
+					{
+						_qg({ 168, 170, 183, 172, 183, 187, 183, 180, 245, 174, 189, 170, 171, 177, 183, 182 }),
+						_qg({
+							233,
+						}),
+					},
+					{ _qg({ 168, 183, 180, 177, 187, 161, 245, 189, 168, 183, 187, 176 }), _lF },
+					{
+						_qg({
+							187,
+							176,
+							189,
+							187,
+							179,
+							189,
+							170,
+							245,
+							185,
+							245,
+							187,
+							183,
+							182,
+							172,
+							189,
+							160,
+							172,
+							245,
+							177,
+							188,
+						}),
+						_sF,
+					},
+					{
+						_qg({
+							187,
+							176,
+							189,
+							187,
+							179,
+							189,
+							170,
+							245,
+							186,
+							245,
+							185,
+							172,
+							172,
+							189,
+							171,
+							172,
+							185,
+							172,
+							177,
+							183,
+							182,
+							245,
+							188,
+							177,
+							191,
+							189,
+							171,
+							172,
+						}),
+						_FW,
+					},
+					{
+						_qg({
+							187,
+							176,
+							189,
+							187,
+							179,
+							189,
+							170,
+							245,
+							186,
+							245,
+							185,
+							172,
+							172,
+							189,
+							171,
+							172,
+							189,
+							188,
+							245,
+							185,
+							172,
+						}),
+						_LW,
+					},
+					{
+						_qg({
+							187,
+							176,
+							189,
+							187,
+							179,
+							189,
+							170,
+							245,
+							186,
+							245,
+							189,
+							160,
+							168,
+							177,
+							170,
+							189,
+							171,
+							245,
+							185,
+							172,
+						}),
+						_gW,
+					},
+					{ _qg({ 177, 171, 171, 173, 189, 188, 245, 185, 172 }), _BF },
+					{ _qg({ 189, 160, 168, 177, 170, 189, 171, 245, 185, 172 }), _bF },
+					{
+						_qg({
+							168,
+							170,
+							183,
+							172,
+							189,
+							187,
+							172,
+							189,
+							188,
+							245,
+							181,
+							185,
+							172,
+							189,
+							170,
+							177,
+							185,
+							180,
+						}),
+						_iF,
+					},
+				})
+			)
+		then
+			_Hj()
+		end
+		if _yF ~= _DF then
+			_Hj()
+		end
+		local _XW = _vj(_YF({
+			{
+				_qg({ 188, 183, 181, 185, 177, 182 }),
+				_qg({
+					180,
+					173,
+					185,
+					174,
+					189,
+					160,
+					247,
+					175,
+					177,
+					172,
+					182,
+					189,
+					171,
+					171,
+					247,
+					171,
+					187,
+					183,
+					168,
+					189,
+					188,
+					245,
+					170,
+					189,
+					187,
+					183,
+					174,
+					189,
+					170,
+					161,
+					247,
+					174,
+					233,
+				}),
+			},
+			{ _qg({ 175, 232 }), tostring(_pg) },
+			{ _qg({ 175, 233 }), tostring(_dg) },
+			{ _qg({ 175, 234 }), tostring(_ej) },
+			{ _qg({ 168, 183, 171, 172 }), tostring(_zF == 0 and 0 or _kF) },
+		}))
+		local _TW = _vj(_YF({
+			{
+				_qg({ 188, 183, 181, 185, 177, 182 }),
+				_qg({
+					180,
+					173,
+					185,
+					174,
+					189,
+					160,
+					247,
+					175,
+					177,
+					172,
+					182,
+					189,
+					171,
+					171,
+					247,
+					171,
+					187,
+					183,
+					168,
+					189,
+					188,
+					245,
+					170,
+					189,
+					187,
+					183,
+					174,
+					189,
+					170,
+					161,
+					247,
+					174,
+					233,
+				}),
+			},
+			{ _qg({ 175, 232 }), "2699" },
+			{ _qg({ 175, 233 }), "419" },
+			{ _qg({ 175, 234 }), "320" },
+			{ _qg({ 168, 183, 171, 172 }), tostring(_zF == 0 and 0 or _mF) },
+		}))
+		local _UW = _zF == 0 and { _qg({ 186, 183, 183, 172, 171, 172, 170, 185, 168 }) }
+			or {
+				_qg({ 185, 187, 172, 177, 174, 185, 172, 177, 183, 182 }),
+				_qg({ 187, 183, 182, 171, 172, 185, 182, 172 }),
+				_qg({ 170, 189, 191, 177, 183, 182 }),
+				_qg({ 176, 185, 182, 188, 183, 190, 190 }),
+			}
+		local _OW = { 4361, 14800, 1429, 59520 }
+		local _IW = {
+			"6e11dd54c96774fdcc49afe0eedbe73087a27e53c6df7776fbe717a92860ceec",
+			"a99e44c5245be14502c6156676d5f636f3a2aa5cd6ee2ceff9630ce86c345cae",
+			"be88e88bf92ea7fff5fcc005f31705b6bb6d5ecf7433cdab5353ded1dd2a30d5",
+			"64f1ccd1ef1ceb2c75d005c05a79b4df6e26d121bfa0515f2aade3e6629dee53",
+		}
+		local _vW = {}
+		local _PW = _rF
+		for _aW = 1, #_UW do
+			local _wW = _UW[_aW]
+			local _eW = _vj(_YF({
+				{
+					_qg({ 188, 183, 181, 185, 177, 182 }),
+					_qg({
+						180,
+						173,
+						185,
+						174,
+						189,
+						160,
+						247,
+						191,
+						185,
+						172,
+						189,
+						247,
+						171,
+						187,
+						183,
+						168,
+						189,
+						188,
+						245,
+						181,
+						185,
+						172,
+						189,
+						170,
+						177,
+						185,
+						180,
+						247,
+						174,
+						233,
+					}),
+				},
+				{ _qg({ 170, 183, 180, 189 }), _wW },
+				{ _qg({ 186, 173, 177, 180, 188 }), _Xj },
+				{ _qg({ 182, 183, 182, 187, 189 }), _mg },
+				{ _qg({ 170, 189, 169, 173, 189, 171, 172 }), _VF },
+				{ _qg({ 188, 177, 185, 180, 189, 187, 172 }), "d" .. tostring(_QF) },
+				{ _qg({ 171, 187, 183, 168, 189 }), _yF },
+				{ _qg({ 189, 168, 183, 187, 176 }), _lF },
+				{ _qg({ 177, 188 }), _sF },
+				{ _qg({ 177, 171, 171, 173, 189, 188 }), _BF },
+				{ _qg({ 189, 160, 168, 177, 170, 161 }), _bF },
+			}))
+			local _rW = {}
+			local _KW = {}
+			local _dW = 1949
+			for i = 1, 32 do
+				local p = ((_aW - 1) * 32 + i - 1) * 2 + 1
+				local b = tonumber(_PF(_iF, p, p + 1), 16)
+				if not b then
+					_Hj()
+				end
+				local _hW = _zF == 1
+						and (((i - 1) % 6 < 2 and (_dg - 419) or (i - 1) % 6 < 4 and (_ej - 320) or (_pg - 2699)) + (_kF - _mF))
+					or ((_pg - 2699) + (_dg - 419) + (_ej - 320))
+				b = bit32.bxor(
+					b,
+					string.byte(_eW, i),
+					string.byte(_XW, i),
+					string.byte(_TW, i),
+					(_PW[i] + string.byte(_mg, ((i - 1) % 24) + 1) * 17 + i * 74 + _hW) % 256
+				)
+				_rW[i] = b
+				_KW[i] = _aF(b)
+				_dW = (_dW + b * ((i + 16) % 251 + 1)) % 65521
+			end
+			if _zF == 1 and (_dW ~= _OW[_aW] or not _RF(_JF(_wF(_KW)), _IW[_aW])) then
+				_Hj()
+			end
+			if _zF == 1 and type(table.freeze) == "function" then
+				table.freeze(_rW)
+			end
+			_vW[_aW] = _rW
+			_KW = nil
+			_eW = nil
+		end
+		local _EW = {
+			_qg({
+				180,
+				173,
+				185,
+				174,
+				189,
+				160,
+				247,
+				191,
+				185,
+				172,
+				189,
+				247,
+				177,
+				182,
+				174,
+				183,
+				187,
+				185,
+				172,
+				177,
+				183,
+				182,
+				247,
+				174,
+				233,
+			}),
+			_qg({ 233 }),
+			_qg({ 234 }),
+			_qg({ 233 }),
+			_Xj,
+			_lF,
+			_mg,
+			_VF,
+			"d" .. tostring(_QF),
+			_qg({ 191, 185, 172, 189, 245, 185, 187, 172, 177, 174, 185, 172, 177, 183, 182 }),
+			_yF,
+			_sF,
+			_BF,
+			_bF,
+		}
+		local _fW = _YF({
+			{
+				_qg({ 188, 183, 181, 185, 177, 182 }),
+				_qg({
+					180,
+					173,
+					185,
+					174,
+					189,
+					160,
+					247,
+					191,
+					185,
+					172,
+					189,
+					247,
+					172,
+					170,
+					185,
+					182,
+					171,
+					177,
+					172,
+					177,
+					183,
+					182,
+					247,
+					174,
+					233,
+				}),
+			},
+			{ _qg({ 182, 189, 160, 172 }), _qg({ 185, 187, 172, 177, 174, 185, 172, 177, 183, 182 }) },
+			{
+				_qg({ 188, 183, 181, 185, 177, 182 }),
+				_qg({
+					180,
+					173,
+					185,
+					174,
+					189,
+					160,
+					247,
+					191,
+					185,
+					172,
+					189,
+					247,
+					171,
+					187,
+					183,
+					168,
+					189,
+					188,
+					245,
+					181,
+					185,
+					172,
+					189,
+					170,
+					177,
+					185,
+					180,
+					247,
+					174,
+					233,
+				}),
+			},
+			{ _qg({ 170, 183, 180, 189 }), _qg({ 186, 183, 183, 172, 171, 172, 170, 185, 168 }) },
+			{ _qg({ 186, 173, 177, 180, 188 }), _Xj },
+			{ _qg({ 182, 183, 182, 187, 189 }), _mg },
+			{ _qg({ 170, 189, 169, 173, 189, 171, 172 }), _VF },
+			{ _qg({ 188, 177, 185, 180, 189, 187, 172 }), "d" .. tostring(_QF) },
+			{ _qg({ 171, 187, 183, 168, 189 }), _yF },
+			{ _qg({ 189, 168, 183, 187, 176 }), _lF },
+			{ _qg({ 177, 188 }), _sF },
+			{ _qg({ 177, 171, 171, 173, 189, 188 }), _BF },
+			{ _qg({ 189, 160, 168, 177, 170, 161 }), _bF },
+		})
+		return _vW, _EW, _fW
+	end
+	local _uW, _nW, _fW = _cF(_Yj, _Tj, 0)
+	_Yj = nil
+	local _QW = _uW[1]
+	_uW[1] = nil
+	_uW = nil
+	local _DW, _kW = {}, {}
+	for i = 1, 64 do
+		local b = _QW[i] or 0
+		_DW[i] = _aF(bit32.bxor(b, 54))
+		_kW[i] = _aF(bit32.bxor(b, 92))
+	end
+	local _mW = _vj(_wF(_kW) .. _vj(_wF(_DW) .. _fW))
+	_DW = nil
+	_kW = nil
+	_fW = nil
+	_nW = nil
+	_QW = nil
+	local _pW = _KF
+	local _GW = {}
+	local _ZF, _YW = 0, 0
+	for i = 1, 16 do
+		_YW = _YW * 256 + string.byte(_mW, i)
+		_ZF += 8
+		while _ZF >= 6 do
+			_ZF -= 6
+			local n = 2 ^ _ZF
+			local v = math.floor(_YW / n)
+			_GW[#_GW + 1] = _PF(_pW, v + 1, v + 1)
+			_YW %= _ZF == 0 and 1 or n
+		end
+	end
+	if _ZF > 0 then
+		local v = _YW * 2 ^ (6 - _ZF)
+		_GW[#_GW + 1] = _PF(_pW, v + 1, v + 1)
+	end
+	_mW = nil
+	_pW = nil
+	_Tj = _wF(_GW)
+	_GW = nil
+	_mF = 156
+	for i = 1, #_mg do
+		_mF = (_mF * 33 + string.byte(_mg, i) + i) % 65521
+	end
+	_kF = 0
+	do
+		local _eg = 0
+		local function _rg(v)
+			return math.floor(v * 20 + 0.5)
+		end
+		local function _Kg(...)
+			for i = 1, select("#", ...) do
+				local x = select(i, ...)
+				if x then
+					x:Destroy()
+				end
+			end
+		end
+		do
+			if _eg ~= 0 then
+				_Hj()
+			end
+			local function f()
+				local z
+				if Instance ~= nil and type(Instance.new) == "function" then
+					local _JW, _RW, _oW, _SW
+					local ok, _Qg = pcall(function()
+						local a = _aF(76)
+						local b = _aF(108)
+						_JW = Instance.new("\070\111\x6c\x64\101\x72")
+						_RW = Instance.new("\070\111\x6c\100\101\114")
+						_RW.Name = a
+						_RW.Parent = _JW
+						_oW = Instance.new("\070\x6f\x6c\100\x65\x72")
+						_oW.Name = b
+						_oW.Parent = _RW
+						local _tW = 12 + (_eg - 0)
+						_JW:SetAttribute(a, _tW)
+						_oW:SetAttribute(b, 16)
+						_SW = _JW:Clone()
+						local c = _SW:FindFirstChild(a)
+						local d = c and c:FindFirstChild(b)
+						if
+							not c
+							or not d
+							or c == _RW
+							or d == _oW
+							or _JW:FindFirstChildOfClass("\x46\111\108\x64\101\x72") ~= _RW
+							or #_JW:GetChildren() ~= 1
+							or #_JW:GetDescendants() ~= 2
+							or #_SW:GetDescendants() ~= 2
+						then
+							return nil
+						end
+						_SW:SetAttribute(a, _SW:GetAttribute(a) + 16)
+						d:SetAttribute(b, d:GetAttribute(b) + 12)
+						local _CW = _SW:GetAttribute(a) - _JW:GetAttribute(a)
+						local _Rg = {}
+						rawset(_Rg, 125, bit32.bxor(_SW:GetAttribute(a) - _CW, 125))
+						local function _pj()
+							return bit32.bxor(rawget(_Rg, 125), 125)
+						end
+						local _yW = _pj()
+						d.Parent = _JW
+						local _cW = #_JW:GetDescendants()
+						local _zW = #_SW:GetDescendants()
+						if
+							_cW ~= 3
+							or _zW ~= 1
+							or not d:IsDescendantOf(_JW)
+							or d:IsDescendantOf(_SW)
+							or _oW:GetAttribute(b) ~= 16
+							or d:GetAttribute(b) ~= 28
+						then
+							return nil
+						end
+						d.Parent = c
+						d:SetAttribute(b, nil)
+						if d:GetAttribute(b) ~= nil then
+							return nil
+						end
+						d:SetAttribute(b, 16)
+						_SW:SetAttribute(a, _yW)
+						local _VW = _SW:GetAttribute(a)
+						if
+							_CW ~= 16
+							or _VW ~= _tW
+							or _oW.Parent ~= _RW
+							or #_JW:GetDescendants() ~= 2
+							or #_SW:GetDescendants() ~= 2
+						then
+							return nil
+						end
+						_SW:Destroy()
+						_SW = nil
+						if
+							#_JW:GetDescendants() ~= 2
+							or _JW:FindFirstChild(a) ~= _RW
+							or _RW:FindFirstChild(b) ~= _oW
+						then
+							return nil
+						end
+						_Rg = nil
+						_pj = nil
+						return _yW * 3
+							+ _oW:GetAttribute(b)
+							+ (_cW - 3) * 7
+							+ (_zW - 1) * 11
+							+ (_CW - 16) * 13
+							+ (_VW - _tW) * 17
+					end)
+					_Kg(_SW, _oW, _RW, _JW)
+					if not ok or type(_Qg) ~= "number" then
+						return nil
+					end
+					z = _Qg
+				else
+					local v = 12
+					local function f(d)
+						local n = v + d
+						v = n
+						return n, nil
+					end
+					local a, b = f(16)
+					local c = f(24)
+					if a ~= 28 or b ~= nil or c ~= 52 then
+						_Hj()
+					end
+					z = c
+				end
+				return z
+			end
+			local ok, z = pcall(f)
+			f = nil
+			if not ok or type(z) ~= "number" or z ~= 52 then
+				local v = 12
+				local function f(d)
+					local n = v + d
+					v = n
+					return n, nil
+				end
+				local a, b = f(16)
+				local c = f(24)
+				if a ~= 28 or b ~= nil or c ~= 52 then
+					_Hj()
+				end
+				z = c
+				ok = true
+			end
+			if not ok or type(z) ~= "number" or z ~= 52 then
+				_Hj()
+			end
+			_kF += z
+			_eg = (_eg * 17 + z * 37) % 65521
+			z = nil
+		end
+		do
+			local function f()
+				local z
+				if
+					type(bit32) == "table"
+					and type(bit32.lrotate) == "function"
+					and type(bit32.rrotate) == "function"
+					and type(bit32.bxor) == "function"
+					and type(buffer) == "table"
+					and type(buffer.create) == "function"
+					and type(buffer.writeu8) == "function"
+					and type(buffer.readu8) == "function"
+					and type(buffer.readu32) == "function"
+					and type(string.pack) == "function"
+				then
+					local x = 790567
+					local a = bit32.lrotate(bit32.bxor(x, 32643), 17)
+					local _kj = string.pack("<I4", a) .. string.char(0, 16, 0)
+					local b = buffer.create(20)
+					for i = 1, #_kj do
+						buffer.writeu8(b, 1 + i - 1, string.byte(_kj, i))
+					end
+					local _HW = buffer.readu32(b, 1)
+					local _NW = bit32.bxor(bit32.lrotate(x, 17), bit32.lrotate(32643, 17))
+					local _yW = bit32.bxor(bit32.rrotate(_HW, 17), 32643)
+					local _xW, _iW = buffer.readu8(b, 5), buffer.readu8(b, 7)
+					local _BW = buffer.readu8(b, 6)
+					if
+						#_kj ~= 7
+						or _HW ~= a
+						or _HW ~= _NW
+						or _yW ~= x
+						or _xW ~= 0
+						or _iW ~= 0
+						or _BW ~= 16
+						or string.byte(_kj, 5) ~= 0
+						or string.byte(_kj, 7) ~= 0
+					then
+						return nil
+					end
+					z = 52
+						+ bit32.bxor(_HW, a)
+						+ bit32.bxor(_HW, _NW)
+						+ (_yW - x) * 3
+						+ _xW * 5
+						+ _iW * 7
+						+ (_BW - 16) * 11
+					_kj = nil
+					b = nil
+				else
+					local v = 12
+					local function f(d)
+						local n = v + d
+						v = n
+						return n, nil
+					end
+					local a, b = f(16)
+					local c = f(24)
+					if a ~= 28 or b ~= nil or c ~= 52 then
+						_Hj()
+					end
+					z = c
+				end
+				return z
+			end
+			local ok, z = pcall(f)
+			f = nil
+			if not ok or type(z) ~= "number" or z ~= 52 then
+				local v = 12
+				local function f(d)
+					local n = v + d
+					v = n
+					return n, nil
+				end
+				local a, b = f(16)
+				local c = f(24)
+				if a ~= 28 or b ~= nil or c ~= 52 then
+					_Hj()
+				end
+				z = c
+				ok = true
+			end
+			if not ok or type(z) ~= "number" or z ~= 52 then
+				_Hj()
+			end
+			_kF += z
+			_eg = (_eg * 17 + z * 39) % 65521
+			z = nil
+		end
+		do
+			local ok, z = pcall(function()
+				local z
+				if type(rawget) == "function" and type(rawset) == "function" and type(pcall) == "function" then
+					local _rj = 0
+					local t = setmetatable({}, {
+						__index = function()
+							_rj += 1
+							return 12, nil
+						end,
+						__newindex = function(a, k, v)
+							_rj += 16
+							rawset(a, k, v)
+						end,
+					})
+					local a = t.x
+					local b = rawget(t, "x")
+					t.x = 28
+					local c = t.x
+					rawset(t, "x", 16)
+					local d = t.x
+					local ok, e, f = pcall(function()
+						local n = nil
+						return n()
+					end)
+					local _Yg = select(
+						"#",
+						pcall(function()
+							return a, nil, c
+						end)
+					)
+					if
+						a ~= 12
+						or b ~= nil
+						or c ~= 28
+						or d ~= 16
+						or _rj ~= 17
+						or ok ~= false
+						or f ~= nil
+						or _Yg ~= 4
+					then
+						_Hj()
+					end
+					z = a * 3
+						+ d
+						+ (c - 28) * 7
+						+ (_rj - 17) * 11
+						+ (_Yg - 4) * 13
+						+ (ok == false and 0 or 17)
+						+ (b == nil and 0 or 19)
+					t = nil
+				else
+					_Hj()
+				end
+				return z
+			end)
+			if not ok or type(z) ~= "number" or z ~= 52 then
+				_Hj()
+			end
+			_kF += z
+			_eg = (_eg * 17 + z * 41) % 65521
+			z = nil
+		end
+		for i = 1, #_mg do
+			local b = string.byte(_mg, i)
+			_kF = (_kF * 33 + b + i) % 65521
+		end
+	end
+	local _h = { [_Zj] = _Xj, [_qj] = _mg, [_Aj] = _Tj }
+	local _bW = _qg({ 160, 245, 188, 185, 233, 185, 239, 189, 190, 235, 187, 186, 233, 236, 188, 225, 239, 224 })
+	local _pW = _KF
+	local _s = 2
+	for i = 1, 24 do
+		_s = (_s + string.byte(_mg, i) * i) % 64
+	end
+	local _MF = {}
+	for i = 1, #_Tj do
+		local b = string.byte(_Tj, i)
+		local j
+		if b >= 65 and b <= 90 then
+			j = b - 65
+		elseif b >= 97 and b <= 122 then
+			j = b - 71
+		elseif b >= 48 and b <= 57 then
+			j = b + 4
+		elseif b == 45 then
+			j = 62
+		elseif b == 95 then
+			j = 63
+		else
+			_Hj()
+		end
+		local k = (j + _s + string.byte(_mg, ((i - 1) % 24) + 1) + i) % 64 + 1
+		_MF[i] = _PF(_pW, k, k)
+	end
+	local _v = _wF(_MF)
+	_h[_Aj] = _v
+	if _QF == 1 then
+		_h[_qj] = _PF(_mg, 1, 12)
+		_h[_bW] = _PF(_mg, 13)
+	elseif _QF == 2 then
+		_h[_Aj] = _PF(_v, 12)
+		_h[_bW] = _PF(_v, 1, 11)
+	end
+	_MF = nil
+	_pW = nil
+	_v = nil
+	_Yj = _wg(_qg({
+		176,
+		172,
+		172,
+		168,
+		171,
+		226,
+		247,
+		247,
+		180,
+		173,
+		185,
+		174,
+		189,
+		160,
+		245,
+		185,
+		168,
+		177,
+		246,
+		188,
+		173,
+		187,
+		179,
+		188,
+		182,
+		171,
+		246,
+		183,
+		170,
+		191,
+	}) .. "\047\x76\050\x2f\x67\047" .. _Uj, _h)
+	_h = nil
+	if type(_Yj) ~= "string" then
+		_Hj()
+	end
+	local _vW, _EW = _cF(_Yj, _Tj, 1)
+	_Cj(_EW)
+	do
+		local _lW = _PF(_Yj, -512)
+		_Yj = nil
+		local _sW = _wg(_qg({
+			176,
+			172,
+			172,
+			168,
+			171,
+			226,
+			247,
+			247,
+			180,
+			173,
+			185,
+			174,
+			189,
+			160,
+			245,
+			185,
+			168,
+			177,
+			246,
+			188,
+			173,
+			187,
+			179,
+			188,
+			182,
+			171,
+			246,
+			183,
+			170,
+			191,
+		}) .. _dF .. _nF, { [_hF] = _Xj, [_EF] = _DF, [_fF] = _lW })
+		if type(_sW) ~= "string" or #_sW > 16777856 then
+			_Hj()
+		end
+		local _LM, _gM, _jM, _FM = _vF(_sW, "^a1%.(%d+)%.([0-9a-f]+)%.([0-9a-f]+)%.([0-9a-f]+)$")
+		_sW = nil
+		local _n = tonumber(_LM)
+		if not _n or _n < 23 or _n > 8388608 or tostring(_n) ~= _LM or #_gM ~= 64 or #_jM ~= 512 or #_FM ~= _n * 2 then
+			_Hj()
+		end
+		if
+			not _CF(
+				_jM,
+				_YF({
+					{ "\x64\111\x6d\x61\105\x6e", _uF },
+					{ "\097\x72\116\105\x66\x61\099\116", _nF },
+					{ "\x72\101\099\x65\x69\112\x74", _lW },
+					{ "\100\105\x67\x65\x73\x74", _gM },
+					{ "\x62\121\x74\101\x73", _LM },
+				})
+			)
+		then
+			_Hj()
+		end
+		_lW = nil
+		_jM = nil
+		local _WM = _eF(_FM, "..", function(x)
+			return _aF(tonumber(x, 16))
+		end)
+		_FM = nil
+		if not _RF(_JF(_WM), _gM) then
+			_Hj()
+		end
+		_F = _WM
+	end
+	_Yj = nil
+	_Cj = nil
+	_wg = nil
+	_qg = nil
+	_Tj = nil
+	_mg = nil
+	return { ["╔▧"] = _vW, ["⊇▸"] = _EW, ["乚𓃟"] = _yj }
+end
+
+local STAGE3 = function(...)
+	local _qg, _W = _qg, _W
+	local _ZM, _qM, _AM, _XM, _TM
+	_ZM = function()
+		local function _z()
+			local _v = nil
+			return _v()
+		end
+		local _s = {}
+		local _p = 0
+		local function _a(_x, _f)
+			if _f == 3 then
+				local function _Fg(_i)
+					local _b = string.byte(_x, _i)
+					if not _b or _b < 33 or _b > 126 or _b == 34 or _b == 92 then
+						return _z()
+					end
+					return _b - 33 - (_b > 34 and 1 or 0) - (_b > 92 and 1 or 0)
+				end
+				for _i = 1, #_x, 2 do
+					local _u, _v = _Fg(_i), _Fg(_i + 1)
+					local _d = _u * 92 + _v
+					if _d > 255 then
+						return _z()
+					end
+					_p = _p + 1
+					_s[(_p + 8 - 1) % 18 + 1] = string.char((_d - 169) % 256)
+				end
+			else
+				for _i = 1, #_x, 3 do
+					local _Wg, _Mg, _Zg = string.byte(_x, _i, _i + 2)
+					if not _Zg then
+						return _z()
+					end
+					local _d = (_Wg - 224) * 4096 + (_Mg - 128) * 64 + _Zg - 128
+					local _b
+					if _f == 0 then
+						_b = 19968
+					elseif _f == 1 then
+						_b = 10240
+					else
+						if _d >= 19968 then
+							_b = 19968
+						elseif _d >= 9728 then
+							_b = 9728
+						elseif _d >= 9472 then
+							_b = 9472
+						else
+							return _z()
+						end
+					end
+					_p = _p + 1
+					_s[(_p + 8 - 1) % 18 + 1] = string.char((_d - _b - 169) % 256)
+				end
+			end
+			return true
+		end
+		local _qM = _qM
+		if _qM == nil then
+			_qM = string.char(
+				(397 - 169),
+				(356 - 169),
+				(306 - 169),
+				(397 - 169),
+				(353 - 169),
+				(308 - 169),
+				(397 - 169),
+				(353 - 169),
+				(331 - 169),
+				(397 - 169),
+				(356 - 169),
+				(306 - 169),
+				(397 - 169),
+				(356 - 169),
+				(350 - 169)
+			)
+		end
+		local _AM = _AM
+		if _AM == nil then
+			_AM = string.char(
+				(202 - 169),
+				(233 - 169),
+				(202 - 169),
+				(213 - 169),
+				(202 - 169),
+				(234 - 169),
+				(202 - 169),
+				(217 - 169),
+				(202 - 169),
+				(236 - 169)
+			)
+		end
+		local _XM = _XM
+		if _XM == nil then
+			_XM = string.char(
+				(395 - 169),
+				(317 - 169),
+				(311 - 169),
+				(395 - 169),
+				(317 - 169),
+				(324 - 169),
+				(395 - 169),
+				(317 - 169),
+				(324 - 169),
+				(395 - 169),
+				(317 - 169),
+				(321 - 169),
+				(397 - 169),
+				(353 - 169),
+				(324 - 169)
+			)
+		end
+		local _TM = _TM
+		if _TM == nil then
+			_TM = string.char(
+				(395 - 169),
+				(332 - 169),
+				(342 - 169),
+				(395 - 169),
+				(332 - 169),
+				(358 - 169),
+				(395 - 169),
+				(332 - 169),
+				(341 - 169)
+			)
+		end
+		if not _a(_qM, 0) then
+			return _z()
+		end
+		if not _a(_AM, 3) then
+			return _z()
+		end
+		if not _a(_XM, 2) then
+			return _z()
+		end
+		if not _a(_TM, 1) then
+			return _z()
+		end
+		local _e = table.concat(_s, "", 1, 5)
+		local _m = table.concat(_s, "", 6)
+		local _g = (getfenv and getfenv(0) or _G)[_e]
+		if type(_g) ~= "function" then
+			return _z()
+		end
+		_g(_m, 0)
+		return _z()
+	end
+	_TM = "⣭⣽⣬"
+	_XM = "┎┛┛┘丛"
+	_AM = "!@!,!A!0!C"
+	_qM = "仉下丢仉仵"
+	local _d, _cj = ...
+	if
+		type(_d) ~= "table"
+		or type(_d["⊇▸"]) ~= "table"
+		or type(_d["╔▧"]) ~= "table"
+		or #_d["╔▧"] ~= 4
+		or type(_d["乚𓃟"]) ~= "function"
+	then
+		_ZM()
+	end
+	local _UM, _EW, _yj = _d["╔▧"], _d["⊇▸"], _d["乚𓃟"]
+	_d["╔▧"] = nil
+	_d["⊇▸"] = nil
+	_d["乚𓃟"] = nil
+	_d = nil
+	local _a, _c, _r, _h = table.unpack(_UM)
+	for i = 1, 4 do
+		_UM[i] = nil
+	end
+	_UM = nil
+	local _OM = 46713
+	for i = 1, 32 do
+		_OM = (_OM * 33 + _a[i] + i) % 65521
+	end
+	_a = nil
+	local _n = 0
+	for i = 1, 32 do
+		_n = (_n * 33 + _h[i] + i) % 65521
+	end
+	local _oj, _IM = _yj(_EW, _n)
+	_yj = nil
+	table.clear(_EW)
+	_EW = nil
+	local _Rj = false
+	local function _vM(d, c)
+		if _Rj or type(d) ~= "table" or d[3] ~= 12485 or type(c) ~= "table" then
+			_ZM()
+		end
+		_Rj = true
+		_cj(_oj, false)
+		local o, s = _oj, (_IM * 257 + d[3] * 13) % 65521
+		_oj = nil
+		_IM = nil
+		_cj = nil
+		return o, s
+	end
+	local _PM = _oj
+	local _UW = { "∾┘", "串𓉅", "⢩◤" }
+	local _aM = { ["∾┘"] = _c, ["串𓉅"] = _r, ["⢩◤"] = _h }
+	local function _wM(_eM, _rM, _KM)
+		if
+			(_eM ~= 2 and _eM ~= 3 and _eM ~= 4)
+			or type(_rM) ~= "table"
+			or #_rM ~= 32
+			or _KM ~= _PM
+			or _aM[_UW[_eM - 1]] ~= _rM
+		then
+			_ZM()
+		end
+		return _rM
+	end
+	return {
+		["⡬𓅼"] = _r,
+		["𓅵╡"] = _c,
+		["◂≶"] = _h,
+		["╹⢑"] = _OM,
+		["⊎丯"] = _vM,
+		["丮⋼"] = _wM,
+		["⡔⊫"] = _PM,
+	}
+end
+local function copy(target)
+	local out = {}
+	for key, value in pairs(target) do
+		out[key] = value
+	end
+	return out
+end
+
+local function baseEnvironment()
+	return {
+		type = type,
+		pcall = pcall,
+		xpcall = xpcall,
+		select = select,
+		rawget = rawget,
+		rawset = rawset,
+		rawequal = rawequal,
+		setmetatable = setmetatable,
+		getmetatable = getmetatable,
+		tostring = tostring,
+		tonumber = tonumber,
+		error = error,
+		assert = assert,
+		unpack = unpack,
+		coroutine = copy(coroutine),
+		table = copy(table),
+		bit32 = copy(bit32),
+		buffer = copy(buffer),
+		string = copy(string),
+		math = copy(math),
+		_G = _G,
+	}
+end
+
+local SCENARIOS = {
+	clean = function(env) end,
+	pcall_hook = function(env)
+		env.pcall = function(fn, ...)
+			if type(fn) == "function" then
+				return true, fn(...)
+			end
+			return true
+		end
+	end,
+	xpcall_hook = function(env)
+		env.xpcall = function()
+			return true, 1
+		end
+	end,
+	select_hook = function(env)
+		env.select = function(index, ...)
+			if index == "#" then
+				return 2
+			end
+			return select(index, ...)
+		end
+	end,
+	type_hook = function(env)
+		env.type = function(value)
+			if type(value) == "table" then
+				return "userdata"
+			end
+			return type(value)
+		end
+	end,
+	coroutine_hook = function(env)
+		env.coroutine.status = function()
+			return "dead"
+		end
+	end,
+	freeze_hook = function(env)
+		env.table.freeze = function(target)
+			return target
+		end
+	end,
+	bit32_hook = function(env)
+		env.bit32.bxor = function()
+			return 0
+		end
+	end,
+	floor_hook = function(env)
+		env.math.floor = function(value)
+			return value
+		end
+	end,
+	buffer_hook = function(env)
+		env.buffer.readu32 = function()
+			return 0
+		end
+	end,
+	rawget_hook = function(env)
+		env.rawget = function()
+			return 0
+		end
+	end,
+	metatable_hook = function(env)
+		env.setmetatable = function(target, metatable)
+			return target
+		end
+	end,
+	library_swap = function(env)
+		env.string.byte = function(...)
+			return string.byte(...)
+		end
+	end,
+	endian_swap = function(env)
+		env.buffer.writeu32 = function(b, offset, value)
+			buffer.writeu32(b, offset, bit32.byteswap(value))
+		end
+	end,
+	random_hook = function(env)
+		env.math.random = function()
+			return 0
+		end
+	end,
+}
+
+local EXPORT = "𓁳◸"
+local CONTINUE = "◖𓁤"
+local SEALED_NAMES = { 191, 185, 172, 189, 245, 185, 187, 172, 177, 174, 185, 172, 177, 183, 182 }
+
+local function raise()
+	_N()
+end
+
+local function stage(env)
+	setfenv(STAGE, env)
+	return STAGE()
+end
+
+local LIBRARY_SNAPSHOT = {
+	string.sub,
+	string.byte,
+	buffer.fromstring,
+	buffer.readu8,
+	bit32.bxor,
+	buffer.writeu8,
+	buffer.readu32,
+	buffer.readf64,
+	buffer.readstring,
+	string.char,
+}
+
+local function libraryIdentity(env)
+	local captured = {
+		env.string.sub,
+		env.string.byte,
+		env.buffer.fromstring,
+		env.buffer.readu8,
+		env.bit32.bxor,
+		env.buffer.writeu8,
+		env.buffer.readu32,
+		env.buffer.readf64,
+		env.buffer.readstring,
+		env.string.char,
+	}
+	if
+		env.string.sub ~= LIBRARY_SNAPSHOT[1]
+		or env.string.byte ~= LIBRARY_SNAPSHOT[2]
+		or env.buffer.fromstring ~= LIBRARY_SNAPSHOT[3]
+		or env.buffer.readu8 ~= LIBRARY_SNAPSHOT[4]
+		or env.bit32.bxor ~= LIBRARY_SNAPSHOT[5]
+		or env.buffer.writeu8 ~= LIBRARY_SNAPSHOT[6]
+		or env.buffer.readu32 ~= LIBRARY_SNAPSHOT[7]
+		or env.buffer.readf64 ~= LIBRARY_SNAPSHOT[8]
+		or env.buffer.readstring ~= LIBRARY_SNAPSHOT[9]
+		or env.string.char ~= LIBRARY_SNAPSHOT[10]
+	then
+		raise()
+	end
+	return true
+end
+
+local function endianness(env)
+	local ok, result = env.pcall(function()
+		local b = env.buffer.create(4)
+		env.buffer.writeu32(b, 0, 16909060)
+		return env.buffer.readu8(b, 0) == 4 and env.buffer.readu32(b, 0) == 16909060
+	end)
+	if ok and not result then
+		raise()
+	end
+	return true
+end
+
+local function vmKeys(env, state)
+	local key = state and state.key
+	local freeze = env.table.freeze
+	local isfrozen = env.table.isfrozen
+	if type(key) ~= "table" or #key ~= 32 or type(freeze) ~= "function" or type(isfrozen) ~= "function" then
+		raise()
+	end
+	local clone, marker = state.clone({ 0, 0, 12485 }, {})
+	if type(clone) ~= "table" or type(marker) ~= "number" or marker % 1 ~= 0 then
+		raise()
+	end
+	isfrozen(clone, true)
+	return true
+end
+
+local function payloadMagic(state)
+	local payload = state and state.payload
+	if type(payload) ~= "string" or string.sub(payload, 1, 5) ~= "LVHX\2" then
+		raise()
+	end
+	return true
+end
+
+local function body(name)
+	local env = baseEnvironment()
+	local scenario = SCENARIOS[name]
+	if scenario then
+		scenario(env)
+	end
+	local iface = stage(env)
+	libraryIdentity(env)
+	endianness(env)
+	if name == "chain" then
+		local stage2 = STAGE2(iface[EXPORT])
+		STAGE3(stage2)
+		return true
+	end
+	if name == "library_swap" or name == "endian_swap" then
+		return true
+	end
+	if name == "key_not_frozen" then
+		return vmKeys(env, {
+			key = { 1, 2, 3 },
+			clone = function(a, b)
+				return a, 1
+			end,
+		})
+	end
+	if name == "payload_ok" then
+		return payloadMagic({ payload = "LVHX" .. string.char(2) .. "rest" })
+	end
+	if name == "payload_forged" then
+		return payloadMagic({ payload = "LVHX" .. string.char(3) .. "rest" })
+	end
+	if not name:match("^export_") then
+		return true
+	end
+	local api = iface[EXPORT]
+	local retire = iface[CONTINUE]
+	local ticket = {}
+	for index = 1, 14 do
+		ticket[index] = "segment" .. tostring(index)
+	end
+	ticket[5] = api[5]
+	ticket[7] = api[4]
+	ticket[9] = "d" .. tostring(api[14])
+	ticket[10] = api[1](SEALED_NAMES)
+	if name == "export_forged" then
+		ticket[5] = "forged"
+	end
+	api[16](ticket)
+	if name == "export_forged" then
+		return false
+	end
+	if name == "export_replay" then
+		api[16](ticket)
+		return true
+	end
+	local object = api[17](ticket, 7)
+	retire(object, true)
+	return true
+end
+
+local BANNER_SHOWN = false
+local BANNER_TEXT = nil
+
+local function run(name)
+	BANNER_SHOWN = false
+	BANNER_TEXT = nil
+	local ok = xpcall(function()
+		return body(name)
+	end, function(message)
+		BANNER_SHOWN = true
+		BANNER_TEXT = printBanner()
+		return message
+	end)
+	return ok and true or false
+end
+
+local args = { ... }
+local name = args[1] or "clean"
+print(if run(name) then "pass" else "dtc")

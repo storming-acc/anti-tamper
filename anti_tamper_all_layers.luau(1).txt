@@ -1,0 +1,438 @@
+-- Readable environment checks reconstructed from the supplied outer wrapper
+-- and decoded loader. This does not execute the encrypted payload.
+-- Output is exactly one line: PASS or DTC.
+
+local originalType = type
+local originalPcall = pcall
+local originalRawget = rawget
+local originalIpairs = ipairs
+local originalPairs = pairs
+
+local function isFunction(value)
+	return originalType(value) == "function"
+end
+
+local function getEnvironment()
+	if isFunction(getfenv) then
+		local ok, env = originalPcall(getfenv, 0)
+		if ok and originalType(env) == "table" then
+			return env
+		end
+	end
+	return _G
+end
+
+local env = getEnvironment()
+local debugLib = debug
+local stringLib = string
+local tableLib = table
+local mathLib = math
+local coroutineLib = coroutine
+local osLib = os
+local bitLib = bit32
+local bufferLib = buffer
+
+local function getGlobal(name)
+	if originalType(env) == "table" then
+		return originalRawget(env, name)
+	end
+	return nil
+end
+
+local debugGetInfo = originalType(debugLib) == "table" and debugLib.getinfo or nil
+local debugInfo = originalType(debugLib) == "table" and debugLib.info or nil
+local debugGetHook = originalType(debugLib) == "table" and debugLib.gethook or nil
+
+local function hasExecutorMarkers()
+	local getgenvFn = getGlobal("getgenv")
+	local executorFns = {
+		getGlobal("hookfunction"),
+		getGlobal("getrawmetatable"),
+		getGlobal("request"),
+		getGlobal("identifyexecutor"),
+		getGlobal("getrenv"),
+		getGlobal("setreadonly"),
+	}
+
+	if not isFunction(getgenvFn) then
+		return false
+	end
+
+	for _, fn in originalIpairs(executorFns) do
+		if isFunction(fn) then
+			return true
+		end
+	end
+
+	return false
+end
+
+local executorEnvironment = hasExecutorMarkers()
+
+-- Mirrors the wrapper's debug.getinfo/debug.info function-origin test.
+local function isNativeFunction(fn)
+	if not isFunction(fn) then
+		return false
+	end
+
+	if isFunction(debugGetInfo) then
+		local ok, info = originalPcall(debugGetInfo, fn, "S")
+		return ok and originalType(info) == "table" and originalType(info.what) == "string" and info.what ~= "Lua"
+	end
+
+	if isFunction(debugInfo) then
+		local ok, line = originalPcall(debugInfo, fn, "l")
+		return ok and originalType(line) == "number" and line < 0
+	end
+
+	return false
+end
+
+local function outerSanityChecks()
+	local ok, passed = originalPcall(function()
+		return stringLib.byte("A") == 65
+			and stringLib.char(65) == "A"
+			and tableLib.concat({ "a", "b" }) == "ab"
+			and mathLib.floor(3.9) == 3
+			and originalType(1) == "number"
+	end)
+	return ok and passed
+end
+
+local function outerLayerPasses()
+	if executorEnvironment then
+		-- The original wrapper takes this branch in executor environments.
+		return outerSanityChecks()
+	end
+
+	local debugFunction = debugGetInfo or debugInfo
+	if not isFunction(debugFunction) or not isNativeFunction(debugFunction) then
+		return false
+	end
+
+	local builtins = {
+		stringLib.byte,
+		stringLib.sub,
+		stringLib.char,
+		tableLib.concat,
+		mathLib.floor,
+		originalType,
+	}
+
+	for _, fn in originalIpairs(builtins) do
+		if not isNativeFunction(fn) then
+			return false
+		end
+	end
+
+	return true
+end
+
+local function isTrustedFunction(fn)
+	if not isFunction(fn) then
+		return false
+	end
+	if executorEnvironment then
+		return true
+	end
+	return isNativeFunction(fn)
+end
+
+local function sameEntry(object, key, originalValue)
+	return originalType(object) == "table" and object[key] == originalValue
+end
+
+-- Snapshot globals and library entries the decoded loader records.
+local captured = {
+	string = stringLib,
+	table = tableLib,
+	math = mathLib,
+	debug = debugLib,
+	coroutine = coroutineLib,
+	os = osLib,
+	bit32 = bitLib,
+	buffer = bufferLib,
+	load = load,
+	loadstring = loadstring,
+	getfenv = getfenv,
+	setfenv = setfenv,
+	stringDump = stringLib and stringLib.dump,
+	debugFields = {},
+	trackedEntries = {},
+}
+
+if originalType(debugLib) == "table" then
+	for _, key in originalIpairs({
+		"getupvalue",
+		"setupvalue",
+		"getlocal",
+		"setlocal",
+		"getregistry",
+		"sethook",
+		"upvalueid",
+		"upvaluejoin",
+		"getmetatable",
+		"setmetatable",
+		"traceback",
+		"getuservalue",
+		"setuservalue",
+		"getfenv",
+		"setfenv",
+	}) do
+		captured.debugFields[key] = debugLib[key]
+	end
+end
+
+local function track(object, key)
+	local value = originalType(object) == "table" and object[key] or nil
+	if value ~= nil then
+		captured.trackedEntries[#captured.trackedEntries + 1] = { object, key, value }
+	end
+end
+
+for _, key in originalIpairs({
+	"tostring",
+	"tonumber",
+	"rawget",
+	"next",
+	"pairs",
+	"ipairs",
+	"assert",
+	"getmetatable",
+	"xpcall",
+}) do
+	track(env, key)
+end
+for _, key in originalIpairs({ "format", "rep", "find", "gsub" }) do
+	track(stringLib, key)
+end
+for _, key in originalIpairs({ "insert", "remove", "sort" }) do
+	track(tableLib, key)
+end
+for _, key in originalIpairs({ "wrap", "resume", "status" }) do
+	track(coroutineLib, key)
+end
+track(osLib, "time")
+track(mathLib, "random")
+track(mathLib, "abs")
+
+local function innerSanityChecks()
+	local ok, passed = originalPcall(function()
+		if stringLib.byte("A") ~= 65 then
+			return false
+		end
+		if stringLib.sub("abc", 2, 3) ~= "bc" then
+			return false
+		end
+		if stringLib.char(65, 66) ~= "AB" then
+			return false
+		end
+		if tableLib.concat({ "a", "b" }) ~= "ab" then
+			return false
+		end
+		if mathLib.floor(3.9) ~= 3 then
+			return false
+		end
+		if originalType(1) ~= "number" or originalType("") ~= "string" then
+			return false
+		end
+		if select("#", 1, 2) ~= 2 then
+			return false
+		end
+		local callOk, result = originalPcall(function()
+			return 7
+		end)
+		if not callOk or result ~= 7 then
+			return false
+		end
+
+		if tostring and tostring(12) ~= "12" then
+			return false
+		end
+		if tonumber and tonumber("42") ~= 42 then
+			return false
+		end
+		if rawget and rawget({ z = 9 }, "z") ~= 9 then
+			return false
+		end
+		if next and next({ q = 1 }) == nil then
+			return false
+		end
+		if stringLib.format and stringLib.format("%d", 7) ~= "7" then
+			return false
+		end
+		if stringLib.rep and stringLib.rep("a", 3) ~= "aaa" then
+			return false
+		end
+		if mathLib.abs and mathLib.abs(-5) ~= 5 then
+			return false
+		end
+
+		if bitLib then
+			if bitLib.bxor and bitLib.bxor(240, 15) ~= 255 then
+				return false
+			end
+			if bitLib.band and bitLib.band(12, 10) ~= 8 then
+				return false
+			end
+			if bitLib.bor and bitLib.bor(8, 4) ~= 12 then
+				return false
+			end
+			if bitLib.bnot and bitLib.bnot(0) ~= 4294967295 then
+				return false
+			end
+			if bitLib.lshift and bitLib.lshift(1, 8) ~= 256 then
+				return false
+			end
+			if bitLib.rshift and bitLib.rshift(256, 8) ~= 1 then
+				return false
+			end
+			if bitLib.countlz and bitLib.countlz(8) ~= 28 then
+				return false
+			end
+			if bitLib.countrz and bitLib.countrz(8) ~= 3 then
+				return false
+			end
+		end
+
+		if bufferLib and bufferLib.fromstring and bufferLib.readu8 then
+			local b = bufferLib.fromstring("A")
+			if not b or bufferLib.readu8(b, 0) ~= 65 then
+				return false
+			end
+		end
+
+		if setmetatable then
+			local t = {}
+			if setmetatable(t, {}) ~= t then
+				return false
+			end
+		end
+		if tableLib.insert then
+			local t = {}
+			tableLib.insert(t, 4)
+			if t[1] ~= 4 then
+				return false
+			end
+		end
+		return true
+	end)
+	return ok and passed
+end
+
+local function innerLayerPasses()
+	if not isFunction(debugGetInfo) and not isFunction(debugInfo) then
+		return false
+	end
+
+	local requiredFunctions = { error, originalPcall, originalType }
+	for _, fn in originalIpairs(requiredFunctions) do
+		if not isTrustedFunction(fn) then
+			return false
+		end
+	end
+
+	local optionalFunctions = {
+		captured.stringDump,
+		captured.load,
+		captured.loadstring,
+		captured.getfenv,
+		captured.setfenv,
+	}
+	for _, fn in originalPairs(optionalFunctions) do
+		if fn ~= nil and not isTrustedFunction(fn) then
+			return false
+		end
+	end
+
+	for _, fn in originalPairs({
+		stringLib.byte,
+		stringLib.sub,
+		stringLib.char,
+		tableLib.concat,
+		mathLib.floor,
+		select,
+		debugGetInfo,
+		debugInfo,
+		debugGetHook,
+		debugLib and debugLib.getupvalue,
+		debugLib and debugLib.setupvalue,
+		debugLib and debugLib.getlocal,
+		debugLib and debugLib.setlocal,
+		debugLib and debugLib.getregistry,
+		debugLib and debugLib.sethook,
+		debugLib and debugLib.upvalueid,
+		debugLib and debugLib.upvaluejoin,
+		debugLib and debugLib.getmetatable,
+		debugLib and debugLib.setmetatable,
+		debugLib and debugLib.traceback,
+		debugLib and debugLib.getuservalue,
+		debugLib and debugLib.setuservalue,
+		debugLib and debugLib.getfenv,
+		debugLib and debugLib.setfenv,
+		coroutineLib and coroutineLib.running,
+		osLib and osLib.clock,
+		bitLib and bitLib.bxor,
+		bitLib and bitLib.band,
+		bitLib and bitLib.bor,
+		bitLib and bitLib.bnot,
+		bitLib and bitLib.lshift,
+		bitLib and bitLib.rshift,
+		bitLib and bitLib.countlz,
+		bitLib and bitLib.countrz,
+		bufferLib and bufferLib.fromstring,
+		bufferLib and bufferLib.readu8,
+	}) do
+		if fn ~= nil and not isTrustedFunction(fn) then
+			return false
+		end
+	end
+
+	if string ~= captured.string or table ~= captured.table or math ~= captured.math then
+		return false
+	end
+	if debug ~= captured.debug or load ~= captured.load or loadstring ~= captured.loadstring then
+		return false
+	end
+	if getfenv ~= captured.getfenv or setfenv ~= captured.setfenv then
+		return false
+	end
+	if stringLib.dump ~= captured.stringDump then
+		return false
+	end
+
+	for key, value in originalPairs(captured.debugFields) do
+		if debugLib[key] ~= value then
+			return false
+		end
+	end
+
+	for _, entry in originalIpairs(captured.trackedEntries) do
+		if not isTrustedFunction(entry[3]) or not sameEntry(entry[1], entry[2], entry[3]) then
+			return false
+		end
+	end
+
+	if not innerSanityChecks() then
+		return false
+	end
+
+	if not executorEnvironment and isFunction(debugGetHook) then
+		local ok, hook = originalPcall(debugGetHook)
+		if not ok or hook ~= nil then
+			return false
+		end
+	end
+
+	return true
+end
+
+local ok, pass = originalPcall(function()
+	return outerLayerPasses() and innerLayerPasses()
+end)
+
+if ok and pass then
+	print("PASS")
+else
+	print("DTC")
+end

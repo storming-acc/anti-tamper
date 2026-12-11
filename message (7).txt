@@ -1,0 +1,190 @@
+
+local function checkLoadstringTampered()
+
+    local ls = loadstring
+
+    if type(ls) ~= "function" then
+
+        return true
+
+    end
+
+    if type(iscclosure) == "function" then
+
+        local ok, res = pcall(iscclosure, ls)
+
+        if not ok or res == false then
+
+            return true
+
+        end
+
+    end
+
+    if type(islclosure) == "function" then
+
+        local ok, res = pcall(islclosure, ls)
+
+        if not ok or res == true then
+
+            return true
+
+        end
+
+    end
+
+    if type(isfunctionhooked) == "function" then
+
+        local ok, res = pcall(isfunctionhooked, ls)
+
+        if not ok or res == true then
+
+            return true
+
+        end
+
+    end
+
+    local iscustom = isnewcclosure or iscustomcclosure
+
+    if type(iscustom) == "function" then
+
+        local ok, res = pcall(iscustom, ls)
+
+        if not ok or res == true then
+
+            return true
+
+        end
+
+    end
+
+    if debug and type(debug.info) == "function" then
+
+        local ok, src = pcall(debug.info, ls, "s")
+
+        if not ok or src ~= "[C]" then
+
+            return true
+
+        end
+
+    end
+
+    return false
+
+end
+
+
+
+local function getHttpFunctions()
+
+    local funcs = {}
+
+    if type(request) == "function" then
+
+        funcs[#funcs + 1] = request
+
+    end
+
+    if type(http_request) == "function" then
+
+        funcs[#funcs + 1] = http_request
+
+    end
+
+    if type(http) == "table" and type(http.request) == "function" then
+
+        funcs[#funcs + 1] = http.request
+
+    end
+
+    if type(syn) == "table" and type(syn.request) == "function" then
+
+        funcs[#funcs + 1] = syn.request
+
+    end
+
+    local ok, httpGet = pcall(function()
+
+        return game.HttpGet
+
+    end)
+
+    if ok and type(httpGet) == "function" then
+
+        funcs[#funcs + 1] = httpGet
+
+    end
+
+    return funcs
+
+end
+
+
+
+local function checkHttpTampered()
+
+    for _, fn in ipairs(getHttpFunctions()) do
+
+        if type(isfunctionhooked) == "function" then
+
+            local ok, res = pcall(isfunctionhooked, fn)
+
+            if not ok or res == true then
+
+                return true
+
+            end
+
+        end
+
+        local c_res, l_res = nil, nil
+
+        if type(iscclosure) == "function" then
+
+            local ok, res = pcall(iscclosure, fn)
+
+            if ok then
+
+                c_res = res
+
+            end
+
+        end
+
+        if type(islclosure) == "function" then
+
+            local ok, res = pcall(islclosure, fn)
+
+            if ok then
+
+                l_res = res
+
+            end
+
+        end
+
+        if l_res == true or c_res == false then
+
+            return true
+
+        end
+
+        if debug and type(debug.info) == "function" then
+
+            local ok, src = pcall(debug.info, fn, "s")
+
+            if not ok or src ~= "[C]" then
+
+                return true
+
+            end
+
+        end
+
+    end
+
+    return false
+
+end
