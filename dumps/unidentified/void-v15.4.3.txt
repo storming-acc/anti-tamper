@@ -1,0 +1,1272 @@
+-- Da boc sach tu VOID Obfuscator v15.4.3 BETA, het bai roi nhe.
+-- Lop 1: Base85 + LZMA, kem hash xoay 7 buoc (dai 263.049 byte). Nhieu lop the nay ma tuong bat bai a?
+-- Lop 2: VOID VM (82 ham VM, 361 hang so ma hoa, bo xu ly moi ChaCha20). Nhin so lieu cho ngau chu gi.
+
+-- Ham moi duoc VM wrapper dang ky vao getgenv().decodevm / getrenv().decodevm / _G.WD. Thang nao goi thu thi tu hieu nhe.
+local function decodevm_decoy(...)
+    print("")
+    print("   ┬─┬ノ( º _ ºノ)")
+    print("  really? that's the plan?")
+    print("")
+    print("hi there, curious one.")
+    print("VOID Obfuscator v15.4.3 BETA (https://www.google.com/search?q=https://obfuscator.arasaka-corp.eu/) says: every second here is a second you'll never get back.")
+    print("this is your only reward.")
+    return nil
+end
+
+pcall(function()
+    local _e = getgenv and getgenv()
+    if _e then _e["decodevm"] = decodevm_decoy end
+end)
+pcall(function()
+    local _e = getrenv and getrenv()
+    if _e then _e["decodevm"] = decodevm_decoy end
+end)
+pcall(function()
+    WD = decodevm_decoy
+end)
+
+-- Payload VM chinh (m[1] .. m[82]), nhin thi nhieu chu chu chang co gi than thanh dau.
+local _type = type
+local _rawequal = rawequal
+local _rawget = rawget
+local _pcall = pcall
+local _error = error
+local _task = task
+
+local fn_table_1, fn_table_2, expected_hashes, group_validators
+local table_freeze, table_isfrozen
+local v1, v2, v3, v4, v5, v6, v7, v8
+local g1, g2, g3
+
+-- m[2]: Kiem tra ham dau tien, sai mot ly la an ngay so 0.
+v1 = function()
+    if _type(_rawget(fn_table_1, 2)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 2), _rawget(fn_table_2, 2))
+        or not _rawequal(_rawget(fn_table_1, 2), v2) then
+        return 0
+    end
+    if _type(_rawget(fn_table_1, 4)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 4), _rawget(fn_table_2, 4))
+        or not _rawequal(_rawget(fn_table_1, 4), v4) then
+        return 0
+    end
+    if (581209 * 586 + 833978 * 45 + 1) % 104729 ~= 45795 then
+        return 0
+    end
+    return 581209
+end
+
+-- m[3]: Lai them mot man doi chieu ham, roi rang chua may?
+v2 = function()
+    if _type(_rawget(fn_table_1, 3)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 3), _rawget(fn_table_2, 3))
+        or not _rawequal(_rawget(fn_table_1, 3), v3) then
+        return 0
+    end
+    if _type(_rawget(fn_table_1, 5)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 5), _rawget(fn_table_2, 5))
+        or not _rawequal(_rawget(fn_table_1, 5), v5) then
+        return 0
+    end
+    if (833978 * 581 + 18931 * 296 + 2) % 104729 ~= 13076 then
+        return 0
+    end
+    return 833978
+end
+
+-- m[4]: Kiem tra tiep, dung co tu tin qua som.
+v3 = function()
+    if _type(_rawget(fn_table_1, 4)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 4), _rawget(fn_table_2, 4))
+        or not _rawequal(_rawget(fn_table_1, 4), v4) then
+        return 0
+    end
+    if _type(_rawget(fn_table_1, 6)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 6), _rawget(fn_table_2, 6))
+        or not _rawequal(_rawget(fn_table_1, 6), v6) then
+        return 0
+    end
+    if (18931 * 233 + 734205 * 262 + 3) % 104729 ~= 91574 then
+        return 0
+    end
+    return 18931
+end
+
+-- m[5]: Them mot cua kiem tra nua, met chua?
+v4 = function()
+    if _type(_rawget(fn_table_1, 5)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 5), _rawget(fn_table_2, 5))
+        or not _rawequal(_rawget(fn_table_1, 5), v5) then
+        return 0
+    end
+    if _type(_rawget(fn_table_1, 7)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 7), _rawget(fn_table_2, 7))
+        or not _rawequal(_rawget(fn_table_1, 7), v7) then
+        return 0
+    end
+    if (734205 * 478 + 257376 * 327 + 4) % 104729 ~= 67680 then
+        return 0
+    end
+    return 734205
+end
+
+-- m[6]: Doi chieu tiep cac ham, sai la quay xe ngay.
+v5 = function()
+    if _type(_rawget(fn_table_1, 6)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 6), _rawget(fn_table_2, 6))
+        or not _rawequal(_rawget(fn_table_1, 6), v6) then
+        return 0
+    end
+    if _type(_rawget(fn_table_1, 8)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 8), _rawget(fn_table_2, 8))
+        or not _rawequal(_rawget(fn_table_1, 8), v8) then
+        return 0
+    end
+    if (257376 * 210 + 782769 * 552 + 5) % 104729 ~= 90164 then
+        return 0
+    end
+    return 257376
+end
+
+-- m[7]: Kiem tra vong tiep theo, dung mong lot qua de dang.
+v6 = function()
+    if _type(_rawget(fn_table_1, 7)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 7), _rawget(fn_table_2, 7))
+        or not _rawequal(_rawget(fn_table_1, 7), v7) then
+        return 0
+    end
+    if _type(_rawget(fn_table_1, 1)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 1), _rawget(fn_table_2, 1))
+        or not _rawequal(_rawget(fn_table_1, 1), v1) then
+        return 0
+    end
+    if (782769 * 802 + 894017 * 983 + 6) % 104729 ~= 72790 then
+        return 0
+    end
+    return 782769
+end
+
+-- m[8]: Them mot lop doi chieu nua cho may kho tho.
+v7 = function()
+    if _type(_rawget(fn_table_1, 8)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 8), _rawget(fn_table_2, 8))
+        or not _rawequal(_rawget(fn_table_1, 8), v8) then
+        return 0
+    end
+    if _type(_rawget(fn_table_1, 2)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 2), _rawget(fn_table_2, 2))
+        or not _rawequal(_rawget(fn_table_1, 2), v2) then
+        return 0
+    end
+    if (894017 * 172 + 888086 * 897 + 7) % 104729 ~= 73127 then
+        return 0
+    end
+    return 894017
+end
+
+-- m[9]: Chot nhom ham kiem tra, bay gio moi bat dau.
+v8 = function()
+    if _type(_rawget(fn_table_1, 1)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 1), _rawget(fn_table_2, 1))
+        or not _rawequal(_rawget(fn_table_1, 1), v1) then
+        return 0
+    end
+    if _type(_rawget(fn_table_1, 3)) ~= "function"
+        or not _rawequal(_rawget(fn_table_1, 3), _rawget(fn_table_2, 3))
+        or not _rawequal(_rawget(fn_table_1, 3), v3) then
+        return 0
+    end
+    if (888086 * 388 + 581209 * 312 + 8) % 104729 ~= 70275 then
+        return 0
+    end
+    return 888086
+end
+
+fn_table_1 = { v1, v2, v3, v4, v5, v6, v7, v8 }
+fn_table_2 = { v1, v2, v3, v4, v5, v6, v7, v8 }
+expected_hashes = { 581209, 833978, 18931, 734205, 257376, 782769, 894017, 888086 }
+
+-- m[10]: Ham kiem tra ca nhom, thieu mot dua la ca dam di bui.
+g1 = function()
+    if not _rawequal(_rawget(group_validators, 2), g2) then
+        return 0
+    end
+    local acc = 700
+    for i = 1, 8 do
+        local fn = _rawget(fn_table_1, i)
+        if _type(fn) ~= "function" or not _rawequal(fn, _rawget(fn_table_2, i)) then
+            return 0
+        end
+        local ok, res = _pcall(fn)
+        if not ok or res ~= _rawget(expected_hashes, i) then
+            return 0
+        end
+        acc = (acc * 1400 + res * i) % 16777213
+    end
+    return acc
+end
+
+-- m[11]: Kiem tra nguoc lai, tuong mot chieu la qua mat duoc a?
+g2 = function()
+    if not _rawequal(_rawget(group_validators, 1), g1)
+        or not _rawequal(_rawget(group_validators, 3), g3) then
+        return 0
+    end
+    local acc = 350
+    for i = 8, 1, -1 do
+        local fn = _rawget(fn_table_1, i)
+        if _type(fn) ~= "function" or not _rawequal(fn, _rawget(fn_table_2, i)) then
+            return 0
+        end
+        local ok, res = _pcall(fn)
+        if not ok or res ~= _rawget(expected_hashes, i) then
+            return 0
+        end
+        acc = (acc * 1435 + res * ((8 - i) + 1)) % 16777199
+    end
+    return acc
+end
+
+-- m[12]: Kiem tra them mot vong nua, dung co mong no bo qua.
+g3 = function()
+    if not _rawequal(_rawget(group_validators, 1), g1)
+        or not _rawequal(_rawget(group_validators, 2), g2) then
+        return 0
+    end
+    local acc = 93
+    for i = 1, 8 do
+        local fn = _rawget(fn_table_1, i)
+        if _type(fn) ~= "function" or not _rawequal(fn, _rawget(fn_table_2, i)) then
+            return 0
+        end
+        local ok, res = _pcall(fn)
+        if not ok or res ~= _rawget(expected_hashes, i) then
+            return 0
+        end
+        local mult = (i % 2 == 0) and (i * 2) or (i * 3)
+        acc = (acc * 1965 + res * mult) % 16777207
+    end
+    return acc
+end
+
+group_validators = { g1, g2, g3 }
+
+-- m[13]: Khoi tao va dong bang bang ham, sua lung tung la tu chui dau vao tuong.
+local ok_init, init_res = _pcall(function()
+    table_freeze = table.freeze
+    table_isfrozen = table.isfrozen
+    if _type(table_freeze) ~= "function" or _type(table_isfrozen) ~= "function" then
+        return false
+    end
+    table_freeze(fn_table_1)
+    table_freeze(fn_table_2)
+    table_freeze(expected_hashes)
+    table_freeze(group_validators)
+    if not table_isfrozen(fn_table_1)
+        or not table_isfrozen(fn_table_2)
+        or not table_isfrozen(expected_hashes)
+        or not table_isfrozen(group_validators) then
+        return false
+    end
+    for i = 1, 8 do
+        local fn = _rawget(fn_table_1, i)
+        if _type(fn) ~= "function" or not _rawequal(fn, _rawget(fn_table_2, i)) then
+            return false
+        end
+        local ok, res = _pcall(fn)
+        if not ok or res ~= _rawget(expected_hashes, i) then
+            return false
+        end
+    end
+    local expected_group = { 6815481, 809946, 9842238 }
+    for i = 1, 3 do
+        local gfn = _rawget(group_validators, i)
+        if _type(gfn) ~= "function" then
+            return false
+        end
+        local ok, res = _pcall(gfn)
+        if not ok or res ~= expected_group[i] then
+            return false
+        end
+    end
+    return true
+end)
+
+if not ok_init or init_res ~= true then
+    -- m[14], m[15]: Co dau hieu sua code la moi ra khoi game, don gian vay thoi.
+    _pcall(function()
+        local players = game:GetService("Players")
+        local lp = players.LocalPlayer
+        if lp then
+            _task.spawn(function()
+                lp:Kick("Void detected a modified build")
+            end)
+        end
+    end)
+    _error("Void detected a modified build", 0)
+    return
+end
+
+-- m[16]: Ham XOR giai ma chuoi, dung de mo may dong bi che lai.
+local function xor_str(bytes, key)
+    local out = {}
+    for i = 1, #bytes do
+        out[i] = string.char(bit32.bxor(bytes[i], key))
+    end
+    return table.concat(out)
+end
+
+-- Giai ma bang m[16]({...}, 29) -> "Metatable bi khoa roi, dung co mo mong."
+local locked_mt_str = xor_str({73,117,120,61,112,120,105,124,105,124,127,113,120,61,116,110,61,113,114,126,118,120,121}, 29)
+-- Giai ma bang m[16]({...}, 36) -> "VOID bao khong | link khoe hang cua no: https://www.google.com/search?q=https://obfuscator.arasaka-corp.eu/"
+local kick_msg = xor_str({114,75,77,64,4,87,69,93,87,4,74,75,4,88,4,76,80,80,84,87,30,11,11,75,70,66,81,87,71,69,80,75,86,10,69,86,69,87,69,79,69,9,71,75,86,84,10,65,81,11}, 36)
+
+if getmetatable("") ~= locked_mt_str then
+    _error(kick_msg)
+    return
+end
+
+local env_failed = false
+
+-- 1. Kiem tra thu vien `table` va cach no hoat dong, dung co thay thieu ham la do thua.
+if _type(table) ~= "table" then
+    env_failed = true
+else
+    local has_insert = (_type(table.insert) == "function")
+    local has_concat = (_type(table.concat) == "function")
+    local has_pack   = (_type(table.pack) == "function")
+    local has_move   = (_type(table.move) == "function")
+    local has_create = (_type(table.create) == "function")
+    local has_clear  = (_type(table.clear) == "function")
+    if not (has_insert and has_concat and has_pack and has_move and has_create and has_clear) then
+        env_failed = true
+    end
+end
+
+local t_test = { 4, 1, 3 }
+table.insert(t_test, 2, 9)
+local removed = table.remove(t_test, 3)
+table.sort(t_test)
+if removed ~= 1 or table.concat(t_test, ",") ~= "3,4,9" then
+    env_failed = true
+end
+
+-- 2. Kiem tra `pairs` va `ipairs`, hai dua nay ma cung hong thi het cuu.
+local sum_val = 0
+local count_keys = 0
+for k, v in pairs({ alpha = 1, beta = 2 }) do
+    if k == "alpha" or k == "beta" then
+        sum_val = sum_val + v
+        count_keys = count_keys + 1
+    end
+end
+if count_keys ~= 2 or sum_val ~= 3 then
+    env_failed = true
+end
+
+local ipairs_count = 0
+for idx, val in ipairs({ 3, 5, 7 }) do
+    if val ~= idx * 2 + 1 then
+        env_failed = true
+    end
+    ipairs_count = ipairs_count + 1
+end
+if ipairs_count ~= 3 then
+    env_failed = true
+end
+
+-- 3. Kiem tra `game`, `HttpService`, `Players`, `Workspace`, `RunService` (m[17]..m[19]), Roblox co du do nghe khong.
+local ok_http, http_svc = _pcall(function() return game:GetService("HttpService") end)
+if not ok_http or typeof(http_svc) ~= "Instance" or http_svc.ClassName ~= "HttpService" then
+    env_failed = true
+end
+
+if typeof(game) ~= "Instance" then
+    env_failed = true
+else
+    if typeof(game.GameId) ~= "number" or typeof(game.PlaceId) ~= "number" or typeof(game.JobId) ~= "string" then
+        env_failed = true
+    end
+    local ok_plrs, plrs = _pcall(function() return game:GetService("Players") end)
+    if not ok_plrs or typeof(plrs) ~= "Instance" or plrs.ClassName ~= "Players" then
+        env_failed = true
+    elseif typeof(plrs.LocalPlayer) ~= "Instance" then
+        env_failed = true
+    elseif plrs.LocalPlayer.ClassName ~= "Player" then
+        env_failed = true
+    end
+end
+
+if typeof(game) ~= "Instance" or game.ClassName ~= "DataModel" then
+    env_failed = true
+end
+
+if typeof(workspace) ~= "Instance" or workspace.ClassName ~= "Workspace" then
+    env_failed = true
+end
+
+local ok_rs, run_svc = _pcall(function() return game:GetService("RunService") end)
+if not ok_rs or typeof(run_svc) ~= "Instance" or run_svc.ClassName ~= "RunService" then
+    env_failed = true
+end
+
+-- 4. Kiem tra `Enum` (m[20]..m[22]), thieu cai nay thi dung doi chay ngon.
+local ok_kc, kc = _pcall(function() return Enum.KeyCode end)
+if not ok_kc or typeof(kc) ~= "Enum" then
+    env_failed = true
+else
+    local ok_w, kc_w = _pcall(function() return Enum.KeyCode.W end)
+    if not ok_w or typeof(kc_w) ~= "EnumItem" then
+        env_failed = true
+    elseif kc_w.Name ~= "W" or typeof(kc_w.Value) ~= "number" then
+        env_failed = true
+    end
+end
+
+local ok_uit, uit = _pcall(function() return Enum.UserInputType end)
+if not ok_uit or typeof(uit) ~= "Enum" then
+    env_failed = true
+end
+
+-- 5. Kiem tra thu vien `utf8`, xu ly chu ma cung khong xong thi xong phim.
+if _type(utf8) ~= "table" then
+    env_failed = true
+else
+    local u_ok = (_type(utf8.char) == "function")
+        and (_type(utf8.codepoint) == "function")
+        and (_type(utf8.len) == "function")
+        and (_type(utf8.offset) == "function")
+        and (_type(utf8.codes) == "function")
+        and (_type(utf8.nfcnormalize) == "function")
+        and (_type(utf8.nfdnormalize) == "function")
+    if not u_ok then
+        env_failed = true
+    else
+        local ok_uc, uc_res = _pcall(utf8.char, 65, 66, 67)
+        if not ok_uc or _type(uc_res) ~= "string" then
+            env_failed = true
+        end
+    end
+end
+
+-- 6. Kiem tra thu vien `math`, may tinh ma tinh sai thi nghi game di.
+if _type(math) ~= "table" then
+    env_failed = true
+else
+    local m_ok = (_type(math.pi) == "number")
+        and (_type(math.abs) == "function")
+        and (_type(math.floor) == "function")
+        and (_type(math.ceil) == "function")
+        and (_type(math.max) == "function")
+        and (_type(math.min) == "function")
+        and (_type(math.random) == "function")
+    if not m_ok then
+        env_failed = true
+    end
+end
+
+-- 7. Kiem tra ham soi closure (`iscclosure`, `islclosure`, `loadstring`) (m[23]..m[29]), dung co dem do fake vao day.
+if _type(iscclosure) ~= "function" or _type(islclosure) ~= "function" then
+    env_failed = true
+else
+    local ok_c, is_c = _pcall(iscclosure, Instance.new)
+    if not ok_c or is_c ~= true then
+        env_failed = true
+    end
+    local ok_l, is_l = _pcall(islclosure, function() end)
+    if not ok_l or is_l ~= true then
+        env_failed = true
+    end
+end
+
+-- m[24]: Soi do nguyen zin cua `loadstring`, bi hook la lo ngay.
+local function check_loadstring()
+    local ls = loadstring
+    if _type(ls) ~= "function" then
+        return true
+    end
+    if _type(iscclosure) == "function" then
+        local ok, res = _pcall(iscclosure, ls)
+        if not ok or res == false then
+            return true
+        end
+    end
+    if _type(islclosure) == "function" then
+        local ok, res = _pcall(islclosure, ls)
+        if not ok or res == true then
+            return true
+        end
+    end
+    if _type(isfunctionhooked) == "function" then
+        local ok, res = _pcall(isfunctionhooked, ls)
+        if not ok or res == true then
+            return true
+        end
+    end
+    local is_newc = isnewcclosure or iscustomcclosure
+    if _type(is_newc) == "function" then
+        local ok, res = _pcall(is_newc, ls)
+        if not ok or res == true then
+            return true
+        end
+    end
+    if debug and _type(debug.info) == "function" then
+        local ok, res = _pcall(debug.info, ls, "s")
+        if not ok or res ~= "[C]" then
+            return true
+        end
+    end
+    return false
+end
+
+if check_loadstring() then
+    env_failed = true
+end
+
+-- m[25], m[26]: Kiem tra nho, dung co lam qua len.
+local ok_p1, res_p1 = _pcall(function()
+    return _pcall(function() return "VB5dxCk" end)
+end)
+if not ok_p1 or res_p1 ~= true then
+    env_failed = true
+end
+
+-- m[27]: Test chuoi co ban, cai nay ma cung fail thi khoi noi.
+local ok_p2, res_p2 = _pcall(function()
+    return string.rep("x", 3) == "xxx"
+end)
+if not ok_p2 or not res_p2 then
+    env_failed = true
+end
+
+-- m[28]: Kiem tra `TextChatService`, thieu thi danh dau tiep.
+local ok_tcs, tcs = _pcall(function() return game:GetService("TextChatService") end)
+if not ok_tcs or typeof(tcs) ~= "Instance" then
+    env_failed = true
+end
+
+-- m[29]: Kiem tra `task.defer`, xem moi truong co biet defer khong.
+local ok_def = _pcall(function()
+    task.defer(coroutine.yield)
+end)
+if not ok_def then
+    env_failed = true
+end
+
+-- m[30]: Soi metatable cua `_ENV` / `getfenv` / `_G`, dung mong qua mat duoc may con mat nay.
+_pcall(function()
+    local env = _ENV
+    if not env then
+        if getfenv then
+            env = getfenv()
+        end
+    end
+    if not env then
+        env = _G
+    end
+    if _type(env) == "table" then
+        local mt = getmetatable(env)
+        if mt ~= nil then
+            if mt.__index ~= nil then
+                local ok = _pcall(mt.__index, env, "\0")
+                if ok == true then
+                    env_failed = true
+                end
+            end
+            if mt.__newindex ~= nil then
+                local ok = _pcall(mt.__newindex, env, "\0", nil)
+                if ok == true then
+                    env_failed = true
+                end
+            end
+        end
+    end
+end)
+
+-- 8. Kiem tra `Vector3int16`, `Vector2int16`, `vector`, vector ma con khong biet di dau thi chiu.
+if not Vector3int16 or not Vector2int16 then
+    env_failed = true
+elseif not vector or _type(vector.create) ~= "function" then
+    env_failed = true
+else
+    local v3 = vector.create(17468, 1, 1)
+    local v2i = Vector2int16.new(6767676, 6767676)
+    if v3.X ~= v2i.X then
+        env_failed = true
+    end
+end
+
+-- 9. Kiem tra `setmetatable`, `rawset`, `rawget` va metamethod (m[31]..m[34]), dung co sua linh tinh roi gia ngu.
+local idx_calls = 0
+local assigned_tbl = {}
+local test_obj = setmetatable({ value = 4 }, {
+    __index = function(_, k)
+        idx_calls = idx_calls + 1
+        return "index:" .. tostring(k)
+    end,
+    __newindex = function(_, k, v)
+        assigned_tbl[k] = v
+    end,
+    __add = function(a, b)
+        return _rawget(a, "value") + _rawget(b, "value")
+    end,
+    __tostring = function()
+        return "object"
+    end,
+})
+test_obj.assigned = 99
+rawset(test_obj, "direct", 123)
+local sum_obj = test_obj + { value = 6 }
+local missing_val = test_obj.missing
+if idx_calls < 1 then
+    env_failed = true
+end
+if missing_val ~= "index:missing" then
+    env_failed = true
+end
+if assigned_tbl.assigned ~= 99 then
+    env_failed = true
+end
+if _rawget(test_obj, "direct") ~= 123 then
+    env_failed = true
+end
+if sum_obj ~= 10 then
+    env_failed = true
+end
+if tostring(test_obj) ~= "object" then
+    env_failed = true
+end
+if getmetatable(test_obj) == nil then
+    env_failed = true
+end
+
+-- 10. Kiem tra `debug.info`, soi thong tin ham cho ro rang.
+if _type(debug) ~= "table" or _type(debug.info) ~= "function" then
+    env_failed = true
+else
+    local ok1, s1 = _pcall(debug.info, 1, "s")
+    local ok2, s2 = _pcall(debug.info, 1, "s")
+    if not ok1 or not ok2 or s1 ~= s2 then
+        env_failed = true
+    end
+end
+
+-- 11. Kiem tra nang cao `Enum` (m[35]..m[37]), khong phai cu co ten la chay duoc dau.
+if typeof(Enum) ~= "Enums" then
+    env_failed = true
+else
+    if _type(getmetatable(Enum)) ~= "string" then
+        env_failed = true
+    end
+    local ok_kc2, kc2 = _pcall(function() return Enum.KeyCode end)
+    if not ok_kc2 or typeof(kc2) ~= "Enum" then
+        env_failed = true
+    else
+        local ok_w2, w2 = _pcall(function() return Enum.KeyCode.W end)
+        if not ok_w2 or typeof(w2) ~= "EnumItem" then
+            env_failed = true
+        else
+            if _type(w2.Name) ~= "string" or w2.Name ~= "W" then
+                env_failed = true
+            end
+            if _type(w2.Value) ~= "number" then
+                env_failed = true
+            end
+            local ok_et, et = _pcall(function() return w2.EnumType end)
+            if not ok_et or typeof(et) ~= "Enum" then
+                env_failed = true
+            end
+        end
+    end
+end
+
+-- 12. Xac minh ham C chuan bang `debug.getinfo` va `iscclosure` (m[38]), hang that hay hang fake la biet.
+local function verify_c_func(fn)
+    if _type(fn) ~= "function" then
+        return
+    end
+    local ok, info = _pcall(debug.getinfo, fn)
+    if not ok or _type(info) ~= "table" or info.what ~= "C" then
+        env_failed = true
+    end
+    if _type(iscclosure) == "function" then
+        local ok_c, is_c = _pcall(iscclosure, fn)
+        if ok_c and is_c ~= true then
+            env_failed = true
+        end
+    end
+end
+
+verify_c_func(newproxy)
+verify_c_func(load)
+verify_c_func(pcall)
+verify_c_func(setmetatable)
+verify_c_func(type)
+verify_c_func(require)
+verify_c_func(loadstring)
+verify_c_func(typeof)
+verify_c_func(print)
+verify_c_func(tostring)
+
+-- 13. Kiem tra `Instance.new("Part")` (m[39], m[40]), tao Part ma cung loi thi nghi cho lanh.
+local ok_part, part = _pcall(function() return Instance.new("Part") end)
+if not ok_part or typeof(part) ~= "Instance" then
+    env_failed = true
+elseif part.ClassName ~= "Part" then
+    env_failed = true
+elseif not part:IsA("BasePart") then
+    env_failed = true
+elseif not part:IsA("PVInstance") then
+    env_failed = true
+elseif not part:IsA("Instance") then
+    env_failed = true
+else
+    local ok_dest = _pcall(function() part:Destroy() end)
+    if not ok_dest then
+        env_failed = true
+    end
+end
+
+-- 14. Kiem tra `FloatCurveKey` va `FloatCurve` (m[41]..m[47]), thu nay ma khong dung chuan la bi bat bai.
+if not FloatCurveKey or _type(FloatCurveKey.new) ~= "function" then
+    env_failed = true
+elseif not Enum or not Enum.KeyInterpolationMode or not Enum.KeyInterpolationMode.Linear then
+    env_failed = true
+else
+    local ok_fck, fck = _pcall(function()
+        return FloatCurveKey.new(0.125, 1337.5, Enum.KeyInterpolationMode.Linear)
+    end)
+    if not ok_fck or typeof(fck) ~= "FloatCurveKey" then
+        env_failed = true
+    elseif fck.Time ~= 0.125 or fck.Value ~= 1337.5 or fck.Interpolation ~= Enum.KeyInterpolationMode.Linear then
+        env_failed = true
+    else
+        if _pcall(function() return FloatCurveKey.new(1, 2, "Linear") end) then
+            env_failed = true
+        end
+        if _pcall(function() return FloatCurveKey.new() end) then
+            env_failed = true
+        end
+        local ok_fc, fc = _pcall(function() return Instance.new("FloatCurve") end)
+        if not ok_fc or typeof(fc) ~= "Instance" or fc.ClassName ~= "FloatCurve" then
+            env_failed = true
+        else
+            local ok_sk, sk_res = _pcall(function() return fc:SetKeys({ fck }) end)
+            if not ok_sk or sk_res ~= 1 or fc.Length ~= 1 then
+                env_failed = true
+            else
+                local ok_gk, gk_res = _pcall(function() return fc:GetKeyAtIndex(1) end)
+                if not ok_gk or typeof(gk_res) ~= "FloatCurveKey" or gk_res.Time ~= fck.Time or gk_res.Value ~= fck.Value then
+                    env_failed = true
+                end
+                local ok_gv, gv_res = _pcall(function() return fc:GetValueAtTime(0.125) end)
+                if not ok_gv or gv_res ~= 1337.5 then
+                    env_failed = true
+                end
+            end
+            fc:Destroy()
+        end
+    end
+end
+
+-- 15. Kiem tra `_VERSION` va `version()`, xem dang chay dung Luau hay dang dong kich.
+if _VERSION ~= "Luau" then
+    if _type(version) == "function" then
+        local ok_v, v_str = _pcall(version)
+        if not (ok_v and _type(v_str) == "string" and v_str:find("0.")) then
+            env_failed = true
+        end
+    end
+end
+
+if workspace ~= Workspace then
+    env_failed = true
+end
+
+-- 16. Kiem tra thoi gian `RunService.Heartbeat` (m[48]), chay nhanh bat thuong la thay mui ngay.
+local hb_ticks = 0
+local t_start = os.clock()
+local hb_conn = game:GetService("RunService").Heartbeat:Connect(function()
+    hb_ticks = hb_ticks + 1
+end)
+repeat
+    task.wait()
+until hb_ticks >= 4
+hb_conn:Disconnect()
+if (os.clock() - t_start) < 0.0056 then
+    env_failed = true
+end
+
+-- 17. Kiem tra `workspace.Parent` va property chi doc (m[49]..m[51]), dung co tu y sua thu khong thuoc ve minh.
+if typeof(workspace) ~= "Instance" or typeof(game) ~= "Instance" then
+    env_failed = true
+else
+    if workspace.Parent ~= game then
+        env_failed = true
+    end
+    if _pcall(function() workspace.Parent = nil end) then
+        env_failed = true
+    end
+end
+
+if not _pcall(function() return getmetatable("") end) then
+    env_failed = true
+end
+
+if not _pcall(function() return string.byte(string.char(65)) == 65 end) then
+    env_failed = true
+end
+
+local ok_smt, smt = _pcall(getmetatable, "")
+if not ok_smt or smt == nil or (_type(smt) == "table" and smt.__index ~= string) then
+    env_failed = true
+end
+
+-- 18. Kiem tra thu vien `coroutine` (m[52]), tao va chay coroutine cho dung bai.
+if _type(coroutine) ~= "table" then
+    env_failed = true
+else
+    local co_ok = (_type(coroutine.create) == "function")
+        and (_type(coroutine.resume) == "function")
+        and (_type(coroutine.status) == "function")
+        and (_type(coroutine.close) == "function")
+        and (_type(coroutine.wrap) == "function")
+    if not co_ok then
+        env_failed = true
+    else
+        local ok_cc, co = _pcall(coroutine.create, function() end)
+        if not ok_cc then
+            env_failed = true
+        elseif not _pcall(coroutine.resume, co) then
+            env_failed = true
+        end
+    end
+end
+
+-- 19. Kiem tra `math.min`, `math.max`, `NaN`, `math.huge`, may tinh dung phep giup cai.
+if math.min(9, 3, 7) ~= 3 or math.max(9, 3, 7) ~= 9 then
+    env_failed = true
+end
+
+local nan = 0 / 0
+if not (math.huge > 1e308 and nan ~= nan) then
+    env_failed = true
+end
+
+-- 20. Kiem tra `loadstring` co truyen moi truong dung cach khong, dung co doc lap cho vui.
+if _type(loadstring) == "function" then
+    local env = getfenv and getfenv() or _ENV
+    if _type(env) == "table" then
+        local old_val = env.TSagp
+        env.TSagp = "TSagp"
+        local fn = loadstring("return TSagp")
+        local ok_ls = (fn ~= nil and fn() == "TSagp")
+        env.TSagp = old_val
+        if not ok_ls then
+            env_failed = true
+        end
+    end
+end
+
+-- 21. Kiem tra `Path2DControlPoint` va `Path2D` (m[53]..m[57]), thieu API la bi goi ten ngay.
+if _type(Path2DControlPoint) ~= "table" or _type(Path2DControlPoint.new) ~= "function" then
+    env_failed = true
+else
+    local ok_cp, cp = _pcall(function() return Path2DControlPoint.new(UDim2.new(0, 0, 0, 0)) end)
+    if not ok_cp or typeof(cp) ~= "Path2DControlPoint" then
+        env_failed = true
+    else
+        local ok_sg, sg = _pcall(function() return Instance.new("ScreenGui") end)
+        if ok_sg and typeof(sg) == "Instance" then
+            local ok_p2d, p2d = _pcall(function() return Instance.new("Path2D") end)
+            if ok_p2d and typeof(p2d) == "Instance" then
+                p2d.Parent = sg
+                if not _pcall(function() return p2d:GetLength() end) then
+                    env_failed = true
+                end
+            else
+                env_failed = true
+            end
+            _pcall(function() sg:Destroy() end)
+        end
+    end
+end
+
+-- 22. Kiem tra `RunService:IsStudio()`, `IsClient()`, `IsServer()` (m[58]..m[61]), ba ham nay phai biet minh la ai.
+local ok_rs2, rs2 = _pcall(function() return game:GetService("RunService") end)
+if ok_rs2 and typeof(rs2) == "Instance" then
+    if not (_type(rs2.IsStudio) == "function" and _type(rs2.IsClient) == "function" and _type(rs2.IsServer) == "function") then
+        env_failed = true
+    else
+        local ok_s1 = _pcall(function() return rs2:IsStudio() end)
+        local ok_s2 = _pcall(function() return rs2:IsClient() end)
+        local ok_s3 = _pcall(function() return rs2:IsServer() end)
+        if not (ok_s1 or ok_s2 or ok_s3) then
+            env_failed = true
+        end
+    end
+end
+
+-- 23. Kiem tra thu vien `buffer` (m[62]), cap phat va doc ghi thu xem co bi dien khong.
+if _type(buffer) ~= "table" then
+    env_failed = true
+else
+    local ok_buf, buf = _pcall(function() return buffer.create(256) end)
+    if not ok_buf or _type(buf) ~= "buffer" then
+        env_failed = true
+    else
+        local ok_len, blen = _pcall(buffer.len, buf)
+        if not ok_len or blen ~= 256 then
+            env_failed = true
+        end
+        if not _pcall(buffer.writeu8, buf, 0, 42) then
+            env_failed = true
+        end
+        local ok_rd, bval = _pcall(buffer.readu8, buf, 0)
+        if not ok_rd or bval ~= 42 then
+            env_failed = true
+        end
+    end
+end
+
+-- 24. Kiem tra `Random` (m[63]..m[65]), random ma khong random thi cuoi.
+if _type(Random) ~= "table" or _type(Random.new) ~= "function" then
+    env_failed = true
+else
+    local ok_rng, rng = _pcall(Random.new)
+    if not ok_rng or typeof(rng) ~= "Random" then
+        env_failed = true
+    else
+        local ok_ni, ni = _pcall(function() return rng:NextInteger(1, 10) end)
+        if not ok_ni or _type(ni) ~= "number" then
+            env_failed = true
+        end
+        local ok_nn, nn = _pcall(function() return rng:NextNumber() end)
+        if not ok_nn or _type(nn) ~= "number" then
+            env_failed = true
+        end
+        if not _pcall(function() return rng:NextUnitVector() end) then
+            env_failed = true
+        end
+    end
+end
+
+-- 25. Kiem tra `Vector3`, `CFrame`, `Color3`, `UDim2`, bo tu than thanh cua Roblox.
+if typeof(Vector3) ~= "table" or typeof(Vector3.new) ~= "function" then
+    env_failed = true
+else
+    local v = Vector3.new(3, 4, 0)
+    if typeof(v) ~= "Vector3" or v.Magnitude ~= 5 then
+        env_failed = true
+    end
+    if Vector3.new(1, 0, 0):Cross(Vector3.new(0, 1, 0)) ~= Vector3.new(0, 0, 1) then
+        env_failed = true
+    end
+end
+
+if typeof(CFrame) ~= "table" or typeof(CFrame.new) ~= "function" then
+    env_failed = true
+else
+    local cf = CFrame.new(1, 2, 3)
+    if typeof(cf) ~= "CFrame" or cf.Position ~= Vector3.new(1, 2, 3) then
+        env_failed = true
+    end
+    if (cf * CFrame.new(1, 1, 1)) ~= CFrame.new(2, 3, 4) then
+        env_failed = true
+    end
+end
+
+if typeof(Color3) ~= "table" or typeof(Color3.new) ~= "function" then
+    env_failed = true
+else
+    local c = Color3.new(1, 0, 0)
+    if typeof(c) ~= "Color3" or c.R ~= 1 or c.G ~= 0 or c.B ~= 0 then
+        env_failed = true
+    end
+end
+
+if typeof(UDim2) ~= "table" or typeof(UDim2.new) ~= "function" then
+    env_failed = true
+else
+    local u = UDim2.new(1, 0, 2, 0)
+    if typeof(u) ~= "UDim2" or u.X.Scale ~= 1 or u.Y.Scale ~= 2 then
+        env_failed = true
+    end
+end
+
+-- 26. Kiem tra thu vien `task`, spawn/defer/delay/wait/cancel phai du mat.
+if _type(task) ~= "table" then
+    env_failed = true
+else
+    local t_ok = (_type(task.spawn) == "function")
+        and (_type(task.defer) == "function")
+        and (_type(task.delay) == "function")
+        and (_type(task.wait) == "function")
+        and (_type(task.cancel) == "function")
+    if not t_ok then
+        env_failed = true
+    end
+end
+
+-- 27. Kiem tra `bit32`, phep bit ma tinh sai thi khoi giai thich.
+if _type(bit32) == "table" and _type(bit32.bxor) == "function" then
+    if bit32.bxor(1431655765, 252645135) ~= 1515870810 then
+        env_failed = true
+    end
+    if bit32.bxor(255, 255) ~= 0 then
+        env_failed = true
+    end
+    if bit32.band(255, 15) ~= 15 then
+        env_failed = true
+    end
+end
+
+-- 28. Kiem tra `Instance.new("Folder")` (m[66]..m[70]), tao, dat ten, huy cho dung bai.
+local ok_fld, fld = _pcall(function() return Instance.new("Folder") end)
+if not ok_fld or typeof(fld) ~= "Instance" or fld.ClassName ~= "Folder" then
+    env_failed = true
+else
+    _pcall(function() fld.Name = "d6JGhIy" end)
+    _pcall(function() fld.Parent = nil end)
+    if not _pcall(function() fld:Destroy() end) then
+        env_failed = true
+    end
+    local ok_fp, fp = _pcall(function() return fld.Parent end)
+    if ok_fp and fp ~= nil then
+        env_failed = true
+    end
+end
+
+-- 29. Kiem tra bang global chuan va `pcall` / `xpcall` / `select` / `tonumber` / `tostring` (m[71]..m[74]), dung co thay ten ham la tuong zin.
+local std_apis = {
+    a  = assert,
+    e  = error,
+    gm = getmetatable,
+    n  = next,
+    p  = pairs,
+    pc = pcall,
+    rq = rawequal,
+    rg = rawget,
+    rs = rawset,
+    sl = select,
+    sm = setmetatable,
+    tn = tonumber,
+    ts = tostring,
+    ty = type,
+    xp = xpcall,
+    sb = string.byte,
+    sc = string.char,
+    ss = string.sub,
+    ti = table.insert,
+    tr = table.remove,
+    mf = math.floor,
+}
+
+local ran_pcall = false
+local ok_rp = _pcall(function() ran_pcall = true end)
+if not ok_rp or not ran_pcall then
+    env_failed = true
+end
+
+local ok_err, err_msg = _pcall(function() error("LFAT", 0) end)
+if ok_err ~= false or _type(err_msg) ~= "string" or not string.find(err_msg, "LFAT", 1, true) then
+    env_failed = true
+end
+
+local ok_xp, xp_msg = xpcall(
+    function() error("LFAT", 0) end,
+    function(e) return "handled:" .. tostring(e) end
+)
+if ok_xp ~= false or _type(xp_msg) ~= "string" or not string.find(xp_msg, "handled:", 1, true) then
+    env_failed = true
+end
+
+if select("#", "head", nil, "tail") ~= 3 then
+    env_failed = true
+end
+if select(1, 7, 8) ~= 7 then
+    env_failed = true
+end
+if tonumber("10") ~= 10 then
+    env_failed = true
+end
+if tostring(1) ~= "1" then
+    env_failed = true
+end
+if string.char(65) ~= "A" then
+    env_failed = true
+end
+if math.floor(1.9) ~= 1 or math.floor(-1.25) ~= -2 then
+    env_failed = true
+end
+if math.abs(-17) ~= 17 then
+    env_failed = true
+end
+if tonumber("ff", 16) ~= 255 then
+    env_failed = true
+end
+
+if std_apis.n ~= next or std_apis.p ~= pairs or std_apis.sm ~= setmetatable then
+    env_failed = true
+end
+if std_apis.a ~= assert or std_apis.e ~= error or std_apis.pc ~= pcall then
+    env_failed = true
+end
+if std_apis.rg ~= rawget or std_apis.rs ~= rawset or std_apis.sl ~= select then
+    env_failed = true
+end
+if std_apis.ty ~= type or std_apis.ts ~= tostring or std_apis.tn ~= tonumber then
+    env_failed = true
+end
+if string.byte ~= std_apis.sb or string.char ~= std_apis.sc or string.sub ~= std_apis.ss then
+    env_failed = true
+end
+if table.insert ~= std_apis.ti or table.remove ~= std_apis.tr or math.floor ~= std_apis.mf then
+    env_failed = true
+end
+
+-- 30. Tim module cua Lune (m[75]..m[77]), thay la danh dau ngay, khoi gia vo.
+local function check_lune_env()
+    local lune_mods = {
+        "@lune/task",
+        "@lune/net",
+        "@lune/regex",
+        "@lune/luau",
+        "@lune/fs",
+        "@lune/serde",
+        "@lune/stdio",
+        "@lune/datetime",
+        "@lune/roblox",
+        "@lune/process",
+    }
+    local envs = { _G = _G }
+    local ok_e1, e1 = _pcall(function() return _ENV end)
+    if ok_e1 and e1 and e1 ~= _G then
+        envs._ENV = e1
+    end
+    local ok_e2, e2 = _pcall(function()
+        local f = load("return _ENV") or loadstring("return _ENV")
+        if f then return f() end
+        return nil
+    end)
+    if ok_e2 and e2 and e2 ~= _G then
+        envs.fenv = e2
+    end
+    for _, env_tbl in next, envs, nil do
+        for _, mod_name in next, lune_mods, nil do
+            if env_tbl[mod_name] ~= nil then
+                return true
+            end
+        end
+    end
+    for _, mod_name in next, lune_mods, nil do
+        local ok_req, req_res = _pcall(require, mod_name)
+        if ok_req and req_res ~= nil then
+            return true
+        end
+    end
+    return false
+end
+
+if check_lune_env() then
+    env_failed = true
+end
+
+-- 31. Kiem tra cac ham trong thu vien `string`, xu ly chuoi ma cung nga thi het noi.
+if _type(string) ~= "table" then
+    env_failed = true
+else
+    if _type(string.char) ~= "function" or _type(string.byte) ~= "function" or _type(string.sub) ~= "function" then
+        env_failed = true
+    else
+        local s_abc = string.char(65, 66, 67)
+        local s_luau = string.char(76, 117, 97, 117)
+        if string.byte(s_abc, 2) ~= 66 or string.sub(s_luau, 1, 2) ~= string.char(76, 117) then
+            env_failed = true
+        end
+    end
+    if _type(string.rep) ~= "function" or string.rep("x", 3) ~= "xxx" then
+        env_failed = true
+    end
+    if _type(string.reverse) ~= "function" or string.reverse("abc\0") ~= "\0cba" then
+        env_failed = true
+    end
+    if _type(string.format) ~= "function" or string.format("%02x:%s", 15, "ok") ~= "0f:ok" then
+        env_failed = true
+    end
+end
+
+-- 32. Kiem tra cac ham gui HTTP (`request`, `http_request`, `http.request`, `syn.request`, `game.HttpGet`) (m[78]..m[80]), hook vao la bi soi ra ngay.
+local function get_http_funcs()
+    local list = {}
+    if _type(request) == "function" then
+        list[#list + 1] = request
+    end
+    if _type(http_request) == "function" then
+        list[#list + 1] = http_request
+    end
+    if _type(http) == "table" and _type(http.request) == "function" then
+        list[#list + 1] = http.request
+    end
+    if _type(syn) == "table" and _type(syn.request) == "function" then
+        list[#list + 1] = syn.request
+    end
+    local ok_hg, hg = _pcall(function() return game.HttpGet end)
+    if ok_hg and _type(hg) == "function" then
+        list[#list + 1] = hg
+    end
+    return list
+end
+
+local function check_http_hooks()
+    for _, fn in ipairs(get_http_funcs()) do
+        if _type(isfunctionhooked) == "function" then
+            local ok, res = _pcall(isfunctionhooked, fn)
+            if not ok or res == true then
+                return true
+            end
+        end
+        local is_c, is_l
+        if _type(iscclosure) == "function" then
+            local ok, res = _pcall(iscclosure, fn)
+            if ok then is_c = res end
+        end
+        if _type(islclosure) == "function" then
+            local ok, res = _pcall(islclosure, fn)
+            if ok then is_l = res end
+        end
+        if is_l == true or is_c == false then
+            return true
+        end
+        if debug and _type(debug.info) == "function" then
+            local ok, src = _pcall(debug.info, fn, "s")
+            if not ok or src ~= "[C]" then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+if check_http_hooks() then
+    env_failed = true
+end
+
+-- Ket qua cuoi cung (m[81], m[82): qua het thi moi duoc o lai, khong thi moi ra ngoai.
+if env_failed then
+    task.spawn(function()
+        task.wait(math.random(3, 17))
+        _pcall(function()
+            local players = game:GetService("Players")
+            local lp = players.LocalPlayer
+            if lp then
+                lp:Kick(kick_msg)
+            end
+        end)
+    end)
+    error(kick_msg, 0)
+    return
+end
+
+print("test67")

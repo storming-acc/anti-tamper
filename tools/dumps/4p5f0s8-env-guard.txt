@@ -1,0 +1,190 @@
+local function checkOuterEnvironment(...)
+  local environment = _ENV or (getfenv and getfenv()) or _G
+  local proxy = setmetatable({}, {
+    __index = function(_, key)
+      if key == "limitedstack" then
+        return true
+      end
+      return environment[key]
+    end,
+    __newindex = environment,
+  })
+  local bitLibrary = proxy.bit32
+  local arguments = { ... }
+  local targetEnvironment = arguments[4]
+
+  if targetEnvironment ~= nil then
+    local protectedCall = targetEnvironment.pcall
+    local readMetatable = targetEnvironment.getmetatable
+    local raiseError = targetEnvironment.error
+    if protectedCall and readMetatable and raiseError then
+      local ok, metatable = protectedCall(readMetatable, targetEnvironment)
+      local tampered = not ok
+      if not tampered and metatable ~= nil then
+        local readOk, index, newIndex = protectedCall(function()
+          return metatable.__index, metatable.__newindex
+        end)
+        if not readOk then
+          tampered = true
+        elseif index ~= nil then
+          tampered = protectedCall(index, targetEnvironment, "\0") == true
+        end
+        if not tampered and newIndex ~= nil then
+          tampered = protectedCall(newIndex, targetEnvironment, "\0", nil) == true
+        end
+      end
+      if tampered then
+        raiseError("Goofyscator script:(internal): environment tamper", 0)
+      end
+    end
+  end
+
+  local first = arguments[1] or 0
+  local length = arguments[2] or 0
+  local limit = arguments[3] or 0
+  if length <= 0 then
+    return 0
+  end
+  local used = limit >= length and length or limit
+  local raw = "\072\127\241\144\159\198\252\070\198\194\026\139"
+  local a, b, c, d, e, f, g, h = raw:byte(1, 8)
+  a, b, c, d, e, f, g, h = a or 0, b or 0, c or 0, d or 0, e or 0, f or 0, g or 0, h or 0
+
+  local x = bitLibrary.bxor(
+    ((used + 11003 + a) * 151 + first * 821 + length + 49705 + b * 3) % 65536,
+    ((length + 17176 + c) * 195 + first + d) % 65536
+  )
+  local y = bitLibrary.bxor(
+    (x + ((first + 7754 + e) * 91) % 65536) % 65536,
+    (length + 8334 + f) % 65536
+  )
+  return bitLibrary.bxor(
+    (y + used * 387 + 53285 + g) % 65536,
+    (first + used + 5367 + h) % 65536
+  )
+end
+
+local function checkRobloxEnvironment(virtualEnvironment)
+  virtualEnvironment = virtualEnvironment or (getfenv and getfenv()) or _ENV or _G
+  pcall(tonumber, "\n                                                                                                                        \n                                  mmmm                                                                                  \n                                 ##\"\"\"                                             ##                                   \n  m###m##   m####m    m####m   #######   \"##  ###  mm#####m   m#####m   m#####m  #######    m####m    ##m####           \n ##\"  \"##  ##\"  \"##  ##\"  \"##    ##       ##m ##   ##mmmm \"  ##\"    \"   \" mmm##    ##      ##\"  \"##   ##\"               \n ##    ##  ##    ##  ##    ##    ##        ####\"    \"\"\"\"##m  ##        m##\"\"\"##    ##      ##    ##   ##                \n \"##mm###  \"##mm##\"  \"##mm##\"    ##         ###    #mmmmm##  \"##mmmm#  ##mmm###    ##mmm   \"##mm##\"   ##                \n  m\"\"\" ##    \"\"\"\"      \"\"\"\"      \"\"         ##      \"\"\"\"\"\"     \"\"\"\"\"    \"\"\"\" \"\"     \"\"\"\"     \"\"\"\"     \"\"                \n  \"####\"\"                                 ###                                                                           \n                                                                                                                        \n\nhttps://goofyscator.lua.cz/\n")
+  virtualEnvironment.GUF_OBFUSCATED = true
+
+  local function fail(reason)
+    error("Goofantitamper detected you: " .. tostring(reason or "tamper"), 0)
+    GUF_CRASH()
+    for _, _value in typeof do
+    end
+    local recurse
+    recurse = function()
+      recurse()
+    end
+    recurse()
+  end
+
+  local function compare(actual, expected, reason)
+    if actual ~= expected then
+      fail(reason or "Unexpected value " .. tostring(actual))
+    end
+  end
+
+  task.defer(coroutine.yield)
+  game:GetService("TextChatService")
+
+  if not Vector3int16 or not Vector2int16 or vector.create(17468, 1, 1).X ~= Vector2int16.new(6767676, 6767676).X then
+    fail()
+  end
+
+  local brickColor = BrickColor
+  if _VERSION ~= "Luau" and version() == Version() and Version():find("0.") then
+    fail()
+  end
+
+  if elapsedTime == ElapsedTime or brickColor.Random == brickColor.random or workspace ~= Workspace then
+    fail()
+  end
+
+  local palette = brickColor.palette
+  local index = math.random(676767, 999999)
+  local paletteOk, paletteError = pcall(function()
+    palette(index)
+  end)
+  local expectedPaletteError = "palette index out of bounds (" .. index .. ")"
+  if palette(23) == palette(12) or tostring(palette(15)) ~= "Camo" or paletteOk == true or paletteError ~= expectedPaletteError then
+    fail()
+  end
+
+  if not FloatCurveKey or type(FloatCurveKey.new) ~= "function" then
+    fail()
+  end
+  if not Enum or not Enum.KeyInterpolationMode or not Enum.KeyInterpolationMode.Linear then
+    fail()
+  end
+
+  local keyOk, key = pcall(function()
+    return FloatCurveKey.new(0.125, 1337.5, Enum.KeyInterpolationMode.Linear)
+  end)
+  if not keyOk or typeof(key) ~= "FloatCurveKey" then
+    fail()
+  end
+  compare(key.Time, 0.125, "")
+  compare(key.Value, 1337.5, "")
+  compare(key.Interpolation, Enum.KeyInterpolationMode.Linear, "")
+
+  local invalidKeyOk = pcall(function()
+    return FloatCurveKey.new(1, 2, "Linear")
+  end)
+  if invalidKeyOk then
+    fail()
+  end
+
+  local emptyKeyOk = pcall(function()
+    return FloatCurveKey.new()
+  end)
+  if emptyKeyOk then
+    fail()
+  end
+
+  local curveOk, curve = pcall(function()
+    return Instance.new("FloatCurve")
+  end)
+  if not curveOk or typeof(curve) ~= "Instance" or curve.ClassName ~= "FloatCurve" then
+    fail()
+  end
+
+  local setOk, setResult = pcall(function()
+    return curve:SetKeys({ key })
+  end)
+  if not setOk or setResult ~= 1 or curve.Length ~= 1 then
+    fail()
+  end
+
+  local readOk, readKey = pcall(function()
+    return curve:GetKeyAtIndex(1)
+  end)
+  if not readOk or typeof(readKey) ~= "FloatCurveKey" then
+    fail()
+  end
+  compare(readKey.Time, key.Time, "")
+  compare(readKey.Value, key.Value, "")
+  compare(readKey.Interpolation, key.Interpolation, "")
+
+  local keysOk, keys = pcall(function()
+    return curve:GetKeys()
+  end)
+  if not keysOk or type(keys) ~= "table" or #keys ~= 1 or typeof(keys[1]) ~= "FloatCurveKey" then
+    fail()
+  end
+
+  local valueOk, value = pcall(function()
+    return curve:GetValueAtTime(0.125)
+  end)
+  if not valueOk or value ~= 1337.5 then
+    fail()
+  end
+  curve:Destroy()
+end
+
+return {
+  checkOuterEnvironment = checkOuterEnvironment,
+  checkRobloxEnvironment = checkRobloxEnvironment,
+}

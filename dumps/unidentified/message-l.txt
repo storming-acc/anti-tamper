@@ -1,0 +1,229 @@
+local function halt()
+    while true do
+    end
+end
+
+local function checkLibraries()
+    local random = Random
+    if type(random) == "table" and type(random.new) == "function" then
+        local first = random.new(12345)
+        local second = random.new(12345)
+        if first:NextInteger(1, 1000000000) ~= second:NextInteger(1, 1000000000) then
+            error("x")
+        end
+    end
+
+    local bits = bit32
+    if type(bits) == "table" and type(bits.bxor) == "function" then
+        if bits.bxor(1, 3) ~= 2 or bits.lshift(3, 2) ~= 12 or (bits.countrz and bits.countrz(8) ~= 3) then
+            error("x")
+        end
+    end
+
+    local unicode = utf8
+    if type(unicode) == "table" and type(unicode.len) == "function" then
+        if unicode.len("hello") == nil then
+            error("x")
+        end
+    end
+
+    local scheduler = task
+    if type(scheduler) == "table" and type(scheduler.spawn) == "function" then
+        if type(scheduler.defer) ~= "function" or type(scheduler.delay) ~= "function" or type(scheduler.cancel) ~= "function" then
+            error("x")
+        end
+    end
+end
+
+local function checkRoblox()
+    local runService = game:GetService("RunService")
+    if not (runService:IsClient() or runService:IsServer()) then
+        error("x")
+    end
+    if runService:IsClient() == runService:IsServer() then
+        error("x")
+    end
+
+    local mouseBehavior = Enum.MouseBehavior
+    if mouseBehavior == nil or mouseBehavior.Default == nil or mouseBehavior.LockCurrentPosition == nil then
+        error("x")
+    end
+    if mouseBehavior:FromName(mouseBehavior.Default.Name) ~= mouseBehavior.Default then
+        error("x")
+    end
+    if mouseBehavior:FromValue(mouseBehavior.Default.Value) ~= mouseBehavior.Default then
+        error("x")
+    end
+
+    local vector3 = Vector3.new(1, 2, 3)
+    if vector3.X ~= 1 or vector3.Y ~= 2 or vector3.Z ~= 3 then
+        error("x")
+    end
+
+    local vector2 = Vector2.new(2, 4)
+    if vector2.X ~= 2 or vector2.Y ~= 4 then
+        error("x")
+    end
+
+    local dimension = UDim.new(0.5, 10)
+    if dimension.Scale ~= 0.5 or dimension.Offset ~= 10 then
+        error("x")
+    end
+
+    local dimensions = UDim2.new(0.5, 10, 0.25, 20)
+    if dimensions.X.Offset ~= 10 or dimensions.Y.Scale ~= 0.25 then
+        error("x")
+    end
+
+    local screen = Instance.new("ScreenGui")
+    local frame = Instance.new("Frame")
+    screen.Name = ""
+    frame.Name = ""
+    frame.Parent = screen
+
+    if frame.Parent ~= screen then
+        error("x")
+    end
+    if #screen:GetChildren() < 1 then
+        error("x")
+    end
+    if not frame:IsA("Frame") then
+        error("x")
+    end
+
+    local connection = screen.ChildAdded:Connect(function(child)
+        if child ~= frame then
+            conn:Disconnect()
+        end
+    end)
+
+    local clone = frame:Clone()
+    if clone == nil or clone.Name ~= frame.Name then
+        error("x")
+    end
+
+    connection:Disconnect()
+    if connection.Connected then
+        error("x")
+    end
+
+    clone:Destroy()
+    frame:Destroy()
+    screen:Destroy()
+
+    if Path2D ~= nil then
+        local pathScreen = Instance.new("ScreenGui")
+        local pathFrame = Instance.new("Frame")
+        pathFrame.Parent = pathScreen
+
+        local path = Instance.new("Path2D")
+        path.Parent = pathFrame
+        path:SetControlPoints({
+            Path2DControlPoint.new(UDim2.new(0, 0, 0, 0)),
+            Path2DControlPoint.new(UDim2.new(1, 1, 1, 1)),
+        })
+
+        local length = path:GetLength()
+        if type(length) ~= "number" then
+            error("x")
+        end
+
+        pathScreen:Destroy()
+    end
+end
+
+local noiseContribution = 11356
+
+local function checkNoise()
+    local noise = Instance.new("Noise")
+    local seed = noise.Seed
+    if type(seed) ~= "number" then
+        error("x")
+    end
+    if noise.NoiseType == nil then
+        error("x")
+    end
+
+    noise.Seed = 5678
+    if noise.Seed ~= 5678 then
+        error("x")
+    end
+    seed = noise.Seed
+
+    noise.NoiseType = Enum.NoiseType.SimplexGabor
+    if noise.NoiseType.Value ~= 0 then
+        error("x")
+    end
+
+    local sample = noise:SampleDirectional(Vector3.new(1, 2, 3), Vector3.new(1, 0, 0))
+    if type(sample) ~= "number" or sample ~= sample or sample == math.huge or sample == -math.huge then
+        error("x")
+    end
+
+    local repeatedSample = noise:SampleDirectional(Vector3.new(1, 2, 3), Vector3.new(1, 0, 0))
+    if repeatedSample ~= sample then
+        error("x")
+    end
+
+    noise:Destroy()
+    noiseContribution = seed + seed
+end
+
+local key = 50433176
+key = (key * 2001465) % 4294967296
+key = (key + 345133146) % 4294967296
+
+local debugLibrary = debug
+local initialLine
+
+local function tracebackLine()
+    return tonumber(string.match(debugLibrary.traceback(), ":(%d+)[:\r\n]"))
+end
+
+if type(debugLibrary) == "table" and type(debugLibrary.gethook) == "function" then
+    if debugLibrary.gethook() ~= nil then
+        halt()
+    end
+end
+
+if type(debugLibrary) == "table" and type(debugLibrary.traceback) == "function" then
+    initialLine = tracebackLine()
+    if initialLine == nil then
+        halt()
+    end
+else
+    halt()
+end
+
+local librariesValid = pcall(checkLibraries)
+if not librariesValid then
+    halt()
+end
+
+if type(game) == "userdata" then
+    local robloxValid = pcall(checkRoblox)
+    if not robloxValid then
+        halt()
+    end
+
+    local noiseValid = pcall(checkNoise)
+    if not noiseValid then
+        halt()
+    end
+end
+
+key = (key * 1905127) % 4294967296
+key = (key + noiseContribution * 954875) % 4294967296
+key = (key + 1331679137) % 4294967296
+key = (key + 717297679) % 4294967296
+
+if type(debugLibrary) == "table" and type(debugLibrary.traceback) == "function" then
+    local finalLine = tracebackLine()
+    if finalLine == nil or finalLine ~= initialLine then
+        halt()
+    end
+else
+    halt()
+end
+
+return key

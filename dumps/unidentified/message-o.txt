@@ -1,0 +1,613 @@
+local vmStorage = {
+    [23142] = {
+        type,
+        pcall,
+        error,
+        rawget,
+        rawset,
+        setmetatable,
+        getmetatable,
+        string.byte,
+        string.char,
+        table.concat,
+        math.floor,
+        tonumber,
+        tostring
+    }
+}
+
+local function verifyEnvironment(storage, env, integrityList)
+    local fnTable = storage[23142]
+    local _type = fnTable[1]
+    local _pcall = fnTable[2]
+    local _error = fnTable[3]
+    local _rawget = fnTable[4]
+    local _rawset = fnTable[5]
+    local _setmetatable = fnTable[6]
+    local _getmetatable = fnTable[7]
+    local _byte = fnTable[8]
+    local _char = fnTable[9]
+    local _concat = fnTable[10]
+    local _floor = fnTable[11]
+    local _tonumber = fnTable[12]
+    local _tostring = fnTable[13]
+
+    local function throwProbe()
+        _error("izKT3wNLN5CqOtd", 0)
+    end
+
+    local function multiReturnProbe()
+        return 13, nil, 17
+    end
+
+    local function indexProbe()
+        return 79
+    end
+
+    if _type(1) ~= "number" or _type(false) ~= "boolean" or _type(nil) ~= "nil" or _type({}) ~= "table" then
+        return nil
+    end
+
+    local strSample = _char(65, 0, 90)
+    if _byte(strSample, 2) ~= 0 or _concat({"a", "b"}, ":") ~= "a:b" or _floor(3.75) ~= 3 or _tonumber("17") ~= 17 or _tostring(false) ~= "false" then
+        return nil
+    end
+
+    local ok1, v1, v2, v3 = _pcall(multiReturnProbe)
+    if not ok1 or v1 ~= 13 or v2 ~= nil or v3 ~= 17 then
+        return nil
+    end
+
+    local ok2, err2 = _pcall(throwProbe)
+    if ok2 or _type(err2) ~= "string" or err2 ~= "izKT3wNLN5CqOtd" then
+        return nil
+    end
+
+    local rawTest = {}
+    _rawset(rawTest, 71, 113)
+    if _rawget(rawTest, 71) ~= 113 then
+        return nil
+    end
+
+    local metaTarget = {}
+    local metaTable = {__index = indexProbe}
+    if _setmetatable(metaTarget, metaTable) ~= metaTarget or _getmetatable(metaTarget) ~= metaTable or metaTarget[19] ~= 79 then
+        return nil
+    end
+
+    for i = 1, #integrityList do
+        local entry = integrityList[i]
+        if entry[1][entry[2]] ~= entry[3] then
+            return nil
+        end
+    end
+
+    local isHooked = env.isfunctionhooked
+    if _type(isHooked) == "function" then
+        for i = 1, #integrityList do
+            local targetFn = integrityList[i][3]
+            if _type(targetFn) == "function" then
+                local okHook, hookedResult = _pcall(isHooked, targetFn)
+                if okHook and hookedResult == true then
+                    return nil
+                end
+            end
+        end
+    end
+
+    storage[47829] = 6128660
+    storage[57935] = (3227578 + 193564) % 16777213
+    storage[56059] = (storage[56059] or 0) + 1
+    return storage[47829]
+end
+
+local function initSecurityAndProtections()
+    local lastTick = tick()
+    local freezeCounter = 0
+
+    local function antiFreezeCheck()
+        local now = tick()
+        local delta = now - lastTick
+        if delta >= 0.1 then
+            lastTick = now
+            freezeCounter = 0
+        end
+        freezeCounter = freezeCounter + 1
+        if freezeCounter < 0 then
+            task.wait(0)
+        end
+    end
+
+    local function randomString(minLen, maxLen)
+        local chars = {
+            "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
+            "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
+            "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+            "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
+            "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"
+        }
+        local result = ""
+        local length = math.random(minLen, maxLen)
+        for i = 1, length do
+            local idx = math.random(1, #chars)
+            result = result .. chars[idx]
+        end
+        return result
+    end
+
+    local function sendWebhookPayload(url)
+        local service = game:GetService("HttpService")
+        local payload = {}
+        payload[obf_var(10, 20)] = obf_var(30, 50)
+        local encoded = service:JSONEncode(payload)
+        request({
+            Url = url,
+            Method = "POST",
+            Headers = {["Content-Type"] = "application/json"},
+            Body = encoded
+        })
+    end
+
+    local function generateFakeWebhook()
+        local prefix = "" .. math.random(12, 15)
+        for i = 1, 15 do
+            prefix = prefix .. math.random(1, 9)
+        end
+        local token = obf_var(30, 50)
+        return "https://discord.com/api/webhooks/" .. prefix .. "/" .. token
+    end
+
+    local function executeFakeWebhookAssign()
+        local varName = obf_var(4, 8)
+        local fakeUrl = obf_webhook_fake()
+        local fn = loadstring("_" .. varName .. "='" .. fakeUrl .. "'")
+        fn()
+    end
+
+    local function spamFakeWebhooks()
+        pcall(function()
+            local count = math.random(1000, 10000)
+            for i = 1, count do
+                nuke_webhook()
+            end
+        end)
+    end
+
+    local function polluteGlobalEnv()
+        pcall(function()
+            local count = math.random(100, 200)
+            for i = 1, count do
+                _G[obf_var(4, 8)] = obf_var(4, 8)
+            end
+        end)
+    end
+
+    local function loadLuarmorPayload()
+        local scriptId = obf_var(4, 7)
+        local hwid = gethwid()
+        local url = "https://luarmor.net/" .. scriptId .. "?hwid=" .. hwid
+        local fn = loadstring(game:HttpGet(url))
+        fn()
+        game:HttpGet(url)
+    end
+
+    local function randomTrapTrigger()
+        if math.random() < 0.03 then
+            antiFreezeCheck()
+        end
+    end
+
+    local function noopTrap()
+        return
+    end
+
+    obf_var = randomString
+    request_webhook = sendWebhookPayload
+    obf_webhook_fake = generateFakeWebhook
+    nuke_webhook = executeFakeWebhookAssign
+
+    spawn(spamFakeWebhooks)
+    spawn(polluteGlobalEnv)
+    pcall(loadLuarmorPayload)
+
+    __VM_TRAP__ = randomTrapTrigger
+    local _ = game:GetService("Players")
+    __FAKE_DECRYPT_KEY__ = function(a0, a1)
+        noopTrap()
+        return nil
+    end
+    __FAKE_VM_MASTER_KEY__ = 3735928559
+    __IS_ADMIN_USER__ = function()
+        noopTrap()
+        return false
+    end
+
+    local internalConfig = {
+        admin_mode = false,
+        debug_enabled = false,
+        encryption_key = "fake_key_12345"
+    }
+
+    __CONFIG__ = setmetatable({}, {
+        __index = function(_, key)
+            noopTrap()
+            return internalConfig[key]
+        end,
+        __newindex = function()
+            noopTrap()
+        end
+    })
+
+    local _pcall = pcall
+    local _xpcall = xpcall
+    local _type = type
+    local _rawget = rawget
+    local _pairs = pairs
+    local _error = error
+    local pcallStr = tostring(pcall)
+    local xpcallStr = tostring(xpcall)
+
+    local function safeCall(fn, ...)
+        return _pcall(fn, ...)
+    end
+
+    local function bitwiseFallback(a, b, isXor)
+        a = a % 4294967296
+        b = b % 4294967296
+        local res = 0
+        local bitVal = 1
+        while a > 0 or b > 0 do
+            local bitA = a % 2
+            local bitB = b % 2
+            local cond = false
+            if isXor then
+                cond = bitA ~= bitB
+            else
+                cond = (bitA == 1) and (bitB == 1)
+            end
+            if cond then
+                res = res + bitVal
+            end
+            a = (a - bitA) / 2
+            b = (b - bitB) / 2
+            bitVal = bitVal * 2
+        end
+        return res
+    end
+
+    local bxor = (_type(bit32) == "table" and _rawget(bit32, "bxor")) or function(a, b)
+        return bitwiseFallback(a, b, true)
+    end
+    local band = (_type(bit32) == "table" and _rawget(bit32, "band")) or function(a, b)
+        return bitwiseFallback(a, b, false)
+    end
+
+    local _tick = tick
+    local function getTimestamp(fallback)
+        if _type(_tick) == "function" then
+            local ok, val = safeCall(_tick)
+            if ok and _type(val) == "number" then
+                return val
+            end
+        end
+        return fallback
+    end
+
+    local seedTime = getTimestamp(1)
+    local tokenA = bxor(band(math.floor(seedTime * 40503), 65535), 42435)
+    local tokenB = tokenA
+    local tokenC = bxor(tokenB, 65535)
+    local lastViolationCode = 0
+
+    local function isTokenValid()
+        return tokenA == tokenB
+    end
+
+    local function onCheckComplete()
+        return
+    end
+
+    local cipherSeed = band(math.floor(getTimestamp(1) * 1337 + 48879), 65535)
+
+    local function encryptTag(str)
+        local out = {}
+        local state = cipherSeed
+        for i = 1, #str do
+            local b = string.byte(str, i)
+            local enc = bxor(b, band(state, 255))
+            out[i] = string.format("%02x", enc)
+            state = band(state * 31 + i, 65535)
+        end
+        return table.concat(out)
+    end
+
+    local errorTags = {
+        [1] = encryptTag("hook"),
+        [2] = encryptTag("env"),
+        [3] = encryptTag("dbg"),
+        [4] = encryptTag("gc"),
+        [5] = encryptTag("http"),
+        [6] = encryptTag("net"),
+        [7] = encryptTag("id"),
+        [8] = encryptTag("fs"),
+        [9] = encryptTag("svc"),
+        [10] = encryptTag("env2")
+    }
+
+    local function triggerViolation(code)
+        onCheckComplete()
+        local tag = errorTags[code] or encryptTag(tostring(code))
+        local noise = band(math.floor(getTimestamp(0) * 997), 255)
+        local msg = string.format("%x:%s:%x", code, tag, noise)
+        _error(msg, 0)
+    end
+
+    local function runGuard(checkFn)
+        if not isTokenValid() then
+            return
+        end
+        local ok = safeCall(checkFn)
+        if not ok then
+            onCheckComplete()
+            triggerViolation(0)
+        end
+    end
+
+    local function verifyGuardState()
+        if not isTokenValid() then
+            local code = (lastViolationCode ~= 0 and lastViolationCode) or 99
+            triggerViolation(code)
+        end
+    end
+
+    local coreSnapshots = {
+        pcall = _pcall,
+        tostring = tostring,
+        type = _type,
+        typeof = typeof,
+        setmetatable = setmetatable,
+        getmetatable = getmetatable,
+        rawget = _rawget,
+        rawset = rawset,
+        print = print
+    }
+
+    local function checkPcallStrings()
+        if tostring(pcall) ~= pcallStr then
+            triggerViolation(1)
+        end
+        if tostring(xpcall) ~= xpcallStr then
+            triggerViolation(1)
+        end
+    end
+
+    local function checkPcallReturn()
+        local ok, val = _pcall(function()
+            return 57005
+        end)
+        if not ok or val ~= 57005 then
+            triggerViolation(1)
+        end
+    end
+
+    local function checkPcallError()
+        local ok, err = _pcall(function()
+            error("__ntt_probe__", 0)
+        end)
+        if ok or type(err) ~= "string" or not err:find("__ntt_probe__") then
+            triggerViolation(1)
+        end
+    end
+
+    local function checkFunctionHooks()
+        local isHooked = _rawget(_G, "isfunctionhooked")
+        if _type(isHooked) == "function" then
+            for _, fn in _pairs(coreSnapshots) do
+                if _type(fn) == "function" then
+                    local ok, res = safeCall(isHooked, fn)
+                    if ok and res == true then
+                        triggerViolation(1)
+                    end
+                end
+            end
+        end
+    end
+
+    local function checkGetgenv()
+        local getgenvFn = _rawget(_G, "getgenv")
+        if _type(getgenvFn) ~= "function" then
+            return
+        end
+        local ok, env = safeCall(getgenvFn)
+        if not ok or _type(env) ~= "table" then
+            return
+        end
+        local probeKey = {}
+        env[probeKey] = true
+        task.wait()
+        if _rawget(env, probeKey) ~= true then
+            triggerViolation(2)
+        end
+        env[probeKey] = nil
+    end
+
+    local function checkDebugInfo()
+        local infoFn = _type(debug) == "table" and _rawget(debug, "info")
+        if _type(infoFn) == "function" then
+            local ok, src = safeCall(infoFn, 1, "s")
+            if ok and src ~= nil and src ~= false and type(src) ~= "string" then
+                triggerViolation(3)
+            end
+        end
+    end
+
+    runGuard(checkPcallStrings)
+    verifyGuardState()
+    runGuard(checkPcallReturn)
+    verifyGuardState()
+    runGuard(checkPcallError)
+    verifyGuardState()
+    runGuard(checkFunctionHooks)
+    verifyGuardState()
+    runGuard(checkGetgenv)
+    runGuard(checkDebugInfo)
+
+    local httpReq = (type(syn) == "table" and syn.request)
+        or (type(http) == "table" and http.request)
+        or http_request
+        or request
+        or (type(fluxus) == "table" and fluxus.request)
+        or (type(krnl) == "table" and krnl.request)
+
+    if type(httpReq) == "function" then
+        runGuard(function()
+            local ok, res = safeCall(httpReq, {
+                Url = "https://raw.githubusercontent.com/NTT-HUB/Script/refs/heads/main/request",
+                Method = "GET"
+            })
+            if not ok or type(res) ~= "table" then
+                triggerViolation(6)
+            end
+            if type(res.StatusCode) ~= "number" then
+                triggerViolation(6)
+            end
+        end)
+    end
+
+    runGuard(function()
+        local getId = getidentity or getthreadidentity
+        local setId = setidentity or setthreadidentity
+        if type(getId) == "function" and type(setId) == "function" then
+            local ok1, id1 = safeCall(getId)
+            if not ok1 then
+                return
+            end
+            if not safeCall(setId, id1) then
+                return
+            end
+            local ok2, id2 = safeCall(getId)
+            if not ok2 then
+                return
+            end
+            if id2 ~= id1 then
+                triggerViolation(7)
+            end
+        end
+    end)
+
+    runGuard(function()
+        local folderName = "__NTT-HUB_folder_check"
+        local folder = Instance.new("Folder")
+        folder.Name = folderName
+        folder.Parent = workspace
+        task.wait()
+        if workspace:FindFirstChild(folderName) ~= folder then
+            triggerViolation(8)
+        end
+        folder.Name = folderName .. "_renamed"
+        task.wait()
+        if not workspace:FindFirstChild(folderName .. "_renamed") then
+            triggerViolation(8)
+        end
+        folder:Destroy()
+        task.wait()
+        if workspace:FindFirstChild(folderName .. "_renamed") then
+            triggerViolation(8)
+        end
+    end)
+
+    runGuard(function()
+        local encoded = game:GetService("HttpService"):JSONEncode({a = 1})
+        if type(encoded) ~= "string" then
+            triggerViolation(9)
+        end
+    end)
+
+    runGuard(function()
+        if not game:GetService("RunService"):IsClient() then
+            triggerViolation(10)
+        end
+    end)
+
+    runGuard(function()
+        if type(getcallingscript) == "function" then
+            local ok, caller = safeCall(getcallingscript)
+            if not ok then
+                return
+            end
+            if caller and caller ~= script then
+                return
+            end
+        end
+    end)
+
+    runGuard(function()
+        if type(hookfunction) == "function" then
+            local f1 = function()
+                return 1
+            end
+            local f2 = function()
+                return 2
+            end
+            local ok = safeCall(hookfunction, f1, f2)
+            if not ok then
+                return
+            end
+            if f1() ~= 2 then
+                return
+            end
+        end
+    end)
+
+    runGuard(function()
+        if type(typeof) == "function" then
+            if typeof(script) ~= "Instance" then
+                return
+            end
+        end
+    end)
+
+    runGuard(function()
+        local t = {}
+        local mt = {}
+        setmetatable(t, mt)
+        if getmetatable(t) == nil then
+            triggerViolation(9)
+        end
+    end)
+
+    runGuard(function()
+        if type(clonefunction) == "function" then
+            local ok, cloned = safeCall(clonefunction, coreSnapshots.pcall)
+            if not ok or type(cloned) ~= "function" then
+                return
+            end
+            safeCall(cloned, function()
+                return 123
+            end)
+        end
+    end)
+
+    if not isTokenValid() then
+        triggerViolation(false)
+    end
+    if tokenA ~= tokenB then
+        triggerViolation(99)
+    end
+    if not isTokenValid() then
+        return
+    end
+    return true
+end
+
+local env = (type(getgenv) == "function" and getgenv()) or _G
+local integrityChecks = {
+    {string, "byte", string.byte},
+    {string, "char", string.char},
+    {table, "concat", table.concat},
+    {math, "floor", math.floor}
+}
+
+if verifyEnvironment(vmStorage, env, integrityChecks) then
+    initSecurityAndProtections()
+end
