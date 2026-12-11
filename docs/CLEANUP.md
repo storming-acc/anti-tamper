@@ -176,3 +176,45 @@ per-check breakdown. Recent changes:
 - On a bare VM the suite now reports **0 failures**. That is the acceptance
   criterion: a green run means "nothing was tampered with", and an off-platform
   run says so explicitly in the summary rather than pretending to pass.
+
+## 5. Importing the `local-updates` branch
+
+That branch was cut from `3520583`, which predates the reorganisation, so a
+plain diff against `main` shows every file as both moved and changed. The real
+content was isolated by diffing the branch against **its own base**.
+
+It added 114 files. Comparing blob hashes against `main` showed:
+
+| | |
+| --- | --- |
+| byte-identical to something already on `main` | 71 |
+| duplicate of another file within the same drop | 4 |
+| genuinely new content | **39** |
+
+The 71 re-downloads were dropped rather than re-added — that is what all the
+`(1)` / `(2)` / `(3)` name suffixes were.
+
+The 39 new files were renamed to match the existing convention
+`dumps/<obfuscator>/<version>.<ext>` instead of keeping download names.
+Every rename is deterministic from the file's contents: a `DETECT_MESSAGE`, a
+`VERSION` string, or a deobfuscation credit line.
+
+Four of them are **not anti-tamper dumps** and were filed under `tools/dumps/`
+rather than `dumps/`, because `dumps/` is meant to hold deobfuscated
+anti-tamper implementations:
+
+| File | What it actually is |
+| --- | --- |
+| `message-9-lune-emulator.txt` | a Lune-based Roblox API dump emulator |
+| `ig67-obfuscator.zip` | Python source for the `ig67` obfuscator |
+| `obscura_anti_http.py` | Obscura's HTTP/beacon analysis engine |
+| `4p5f0s8-env-guard.txt` | a small `_ENV` guard, no obfuscator attribution |
+
+After the import: **0 duplicate content groups** across the whole repository,
+and all 39 new files parse.
+
+One rename had to avoid a collision: the drop's `message (1).txt` first landed
+on `dumps/unidentified/message-a.txt`, which already held an unrelated file, and
+overwrote it. The original was restored from git and the new file became
+`message-p.txt`. Destination names are now checked against the existing tree,
+not just against each other.

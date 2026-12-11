@@ -20,11 +20,11 @@ Prints `pass` when nothing failed, `dtc` when at least one check failed.
 | [`docs/CLEANUP.md`](docs/CLEANUP.md) | duplicates removed, broken files, with evidence |
 | [`docs/FILEMAP.md`](docs/FILEMAP.md) | where every original filename went |
 | `probes/` | 430 individual DTC probes, grouped by subject (429 runnable; one 1 MB file is over the runner's size cap) |
-| `dumps/` | 76 deobfuscated anti-tamper implementations, by obfuscator |
+| `dumps/` | 110 deobfuscated anti-tamper implementations, across 25 obfuscators |
 | `suites/` | 8 larger hand-written multi-check suites |
 | `tests/` | the identity/game/job-id/rig test suite |
 | `bulk/` | 3 machine-generated mega-collections (excluded from the merge) |
-| `tools/` | obfuscator fingerprint scanner, and the WindUI runner |
+| `tools/` | obfuscator fingerprint scanner, the WindUI runner, and source for tooling that is not an anti-tamper dump |
 | [`scripts.txt`](scripts.txt) | manifest of the 439 scripts, used as an API-free fallback |
 
 ## Running everything: `tools/dtc_runner.lua`

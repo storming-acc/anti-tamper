@@ -1,0 +1,106 @@
+do
+    local dbg = type(debug) == "table" and debug
+    if dbg and type(dbg.gethook) == "function" and dbg.gethook() then
+        local rep = string.rep
+        while true do
+            rep("A", 100000)
+        end
+    end
+
+    local function hang()
+        while true do end
+    end
+
+    local function is_hooked(fn)
+        if type(fn) ~= "function" then
+            return false
+        end
+        if type(iscclosure) == "function" and not iscclosure(fn) then
+            return true
+        end
+        if dbg then
+            if type(dbg.info) == "function" then
+                local ok, src = pcall(dbg.info, fn, "s")
+                if ok and type(src) == "string" and src ~= "[C]" and src ~= "" then
+                    return true
+                end
+            end
+            if type(dbg.getinfo) == "function" then
+                local ok, info = pcall(dbg.getinfo, fn, "S")
+                if ok and type(info) == "table" and info.what ~= "C" then
+                    return true
+                end
+            end
+            if type(dbg.getupvalue) == "function" and type(iscclosure) ~= "function" then
+                local ok, name = pcall(dbg.getupvalue, fn, 1)
+                if ok and name ~= nil then
+                    return true
+                end
+            end
+        end
+        return false
+    end
+
+    local str_lib = type(string) == "table" and string
+    if str_lib and (is_hooked(str_lib.char) or is_hooked(str_lib.byte) or is_hooked(str_lib.dump)) then
+        hang()
+    end
+
+    if is_hooked(setmetatable) or is_hooked(getfenv) or is_hooked(type) or is_hooked(pcall) or is_hooked(pairs) then
+        hang()
+    end
+
+    local seed = 1
+    for _ = 1, 10 do
+        seed = (seed * 1664525 + 1013904223) % 4294967296
+    end
+    local env = (getfenv and getfenv()) or _ENV
+    env._BLK_KEY = math.floor(seed % 256)
+    Idw3oo32adv = true
+end
+
+do
+    if not Idw3oo32adv then
+        error("ANALYSIS OR DEOBFUSCATION IS NOT PERMITTED")
+    end
+
+    local function is_executor_environment()
+        return getgenv ~= nil
+            or getrenv ~= nil
+            or getgc ~= nil
+            or hookfunction ~= nil
+            or islclosure ~= nil
+            or checkcaller ~= nil
+            or identifyexecutor ~= nil
+    end
+
+    if not is_executor_environment() then
+        error("Expected an executor environment")
+    end
+
+    local EncodingService = game:GetService("EncodingService")
+    local buf = buffer.create(7)
+    buffer.writestring(buf, 0, "buluark")
+    local compressed = EncodingService:CompressBuffer(buf, Enum.CompressionAlgorithm.Zstd, 22)
+    local decompressed = EncodingService:DecompressBuffer(compressed, Enum.CompressionAlgorithm.Zstd)
+    if buffer.readstring(decompressed, 0, 7) ~= "buluark" then
+        error("")
+    end
+
+    local function is_tampered_environment()
+        if not rawequal(game, workspace.Parent) then
+            return true
+        end
+        local ok, is_valid = pcall(function()
+            return rawequal(Enum.Material.Plastic.Parent, Enum.Material)
+        end)
+        if ok and is_valid == false then
+            return true
+        end
+        return false
+    end
+
+    if is_tampered_environment() then
+        error("")
+    end
+end

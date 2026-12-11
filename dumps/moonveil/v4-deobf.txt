@@ -1,0 +1,356 @@
+--this file is was deobfuscated by Montaser
+--moonveil anti tamper
+local ENV = getfenv and getfenv() or _G
+local bit = ENV.bit32
+if not bit then
+    local function dmuldiv(a, b, f)
+        local res, bitval = 0, 1
+        local x, y = a, b
+        while x > 0 or y > 0 do
+            local xb, yb = x % 2, y % 2
+            if f(xb, yb) == 1 then res = res + bitval end
+            x, y = (x - xb) / 2, (y - yb) / 2
+            bitval = bitval * 2
+        end
+        return res % 4294967296
+    end
+    bit = {
+        band = function(a, b) return dmuldiv(a % 4294967296, b % 4294967296, function(x, y) return (x == 1 and y == 1) and 1 or 0 end) end,
+        bor  = function(a, b) return dmuldiv(a % 4294967296, b % 4294967296, function(x, y) return (x == 1 or y == 1) and 1 or 0 end) end,
+        bxor = function(a, b) return dmuldiv(a % 4294967296, b % 4294967296, function(x, y) return (x ~= y) and 1 or 0 end) end,
+        bnot = function(a) return 4294967295 - (a % 4294967296) end,
+        lshift = function(a, n) return (a * (2 ^ n)) % 4294967296 end,
+        rshift = function(a, n) return math.floor((a % 4294967296) / (2 ^ n)) end,
+        lrotate = function(a, n)
+            a = a % 4294967296
+            return ((a * (2 ^ n)) % 4294967296 + math.floor(a / (2 ^ (32 - n)))) % 4294967296
+        end,
+    }
+    bit.rrotate = function(a, n) return bit.lrotate(a, 32 - n) end
+end
+
+local band, bor, bxor, bnot = bit.band, bit.bor, bit.bxor, bit.bnot
+
+local function add32(x, y) return (x + y) % 4294967296 end
+
+local SHA256_K = {
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+}
+
+local SHA256_IV = {
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+}
+
+local function sha256PadBytes(msg)
+    local len = #msg
+    local bitlen = len * 8
+    local pad = 64 - ((len + 9) % 64)
+    if pad == 64 then pad = 0 end
+    local hi = math.floor(bitlen / 4294967296) % 4294967296
+    local lo = bitlen % 4294967296
+    return msg .. "\128" .. string.rep("\0", pad) .. string.char(
+        math.floor(hi / 0x1000000) % 256, math.floor(hi / 0x10000) % 256,
+        math.floor(hi / 0x100) % 256, hi % 256,
+        math.floor(lo / 0x1000000) % 256, math.floor(lo / 0x10000) % 256,
+        math.floor(lo / 0x100) % 256, lo % 256)
+end
+
+local function sha256Compress(H, block)
+    local w = {}
+    for i = 0, 15 do
+        local o = i * 4 + 1
+        w[i] = add32(
+            add32(band(string.byte(block, o)     * 0x1000000, 0xFFFFFFFF),
+                  band(string.byte(block, o + 1) * 0x10000,   0xFFFFFFFF)),
+            add32(band(string.byte(block, o + 2) * 0x100,     0xFFFFFFFF),
+                  string.byte(block, o + 3)))
+    end
+    for i = 16, 63 do
+        local s0 = bxor(bit.rrotate(w[i-15], 7), bit.rrotate(w[i-15], 18), bit.rshift(w[i-15], 3))
+        local s1 = bxor(bit.rrotate(w[i-2], 17),  bit.rrotate(w[i-2], 19),  bit.rshift(w[i-2], 10))
+        w[i] = add32(add32(w[i-16], s0), add32(w[i-7], s1))
+    end
+    local a, b, c, d, e, f, g, h = H[1], H[2], H[3], H[4], H[5], H[6], H[7], H[8]
+    for i = 0, 63 do
+        local S1 = bxor(bit.rrotate(e, 6), bit.rrotate(e, 11), bit.rrotate(e, 25))
+        local ch = bxor(band(e, f), band(bnot(e), g))
+        local t1 = add32(add32(add32(h, S1), add32(ch, SHA256_K[i+1])), w[i])
+        local S0 = bxor(bit.rrotate(a, 2), bit.rrotate(a, 13), bit.rrotate(a, 22))
+        local maj = bxor(band(a, b), band(a, c), band(b, c))
+        local t2 = add32(S0, maj)
+        h = g; g = f; f = e
+        e = add32(d, t1)
+        d = c; c = b; b = a
+        a = add32(t1, t2)
+    end
+    H[1] = add32(H[1], a); H[2] = add32(H[2], b); H[3] = add32(H[3], c); H[4] = add32(H[4], d)
+    H[5] = add32(H[5], e); H[6] = add32(H[6], f); H[7] = add32(H[7], g); H[8] = add32(H[8], h)
+end
+
+function sha256(msg)
+    local data = sha256PadBytes(msg)
+    local H = { SHA256_IV[1], SHA256_IV[2], SHA256_IV[3], SHA256_IV[4],
+                SHA256_IV[5], SHA256_IV[6], SHA256_IV[7], SHA256_IV[8] }
+    for offset = 1, #data, 64 do
+        sha256Compress(H, string.sub(data, offset, offset + 63))
+    end
+    return string.format("%08x%08x%08x%08x%08x%08x%08x%08x",
+        H[1], H[2], H[3], H[4], H[5], H[6], H[7], H[8])
+end
+
+local function rotl(x, n) return bit.lrotate(x, n) end
+local function quarterRound(state, ia, ib, ic, id)
+    local a, b, c, d = state[ia], state[ib], state[ic], state[id]
+    a = add32(a, b); d = bxor(d, a); d = rotl(d, 16)
+    c = add32(c, d); b = bxor(b, c); b = rotl(b, 12)
+    a = add32(a, b); d = bxor(d, a); d = rotl(d, 8)
+    c = add32(c, d); b = bxor(b, c); b = rotl(b, 7)
+    state[ia], state[ib], state[ic], state[id] = a, b, c, d
+end
+
+local function chachaBlock(state)
+    local working = {}
+    for i = 1, 16 do working[i] = state[i] end
+    local function columnRound()
+        quarterRound(working, 1, 5, 9, 13)
+        quarterRound(working, 2, 6, 10, 14)
+        quarterRound(working, 3, 7, 11, 15)
+        quarterRound(working, 4, 8, 12, 16)
+    end
+    local function diagonalRound()
+        quarterRound(working, 1, 6, 11, 16)
+        quarterRound(working, 2, 7, 12, 13)
+        quarterRound(working, 3, 8, 9, 14)
+        quarterRound(working, 4, 5, 10, 15)
+    end
+    for _ = 1, 10 do columnRound(); diagonalRound() end
+    for i = 1, 16 do working[i] = add32(working[i], state[i]) end
+    return working
+end
+
+local B85_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~"
+local B85_INDEX = {}
+for i = 1, #B85_ALPHABET do B85_INDEX[string.sub(B85_ALPHABET, i, i)] = i - 1 end
+
+function base85Decode(text)
+    local complete = #text - (#text % 5)
+    local padded = text
+    local rem = #padded % 5
+    if rem ~= 0 then padded = padded .. string.rep(".", 5 - rem) end
+    local out = {}
+    for i = 1, complete, 5 do
+        local value = 0
+        for j = 0, 4 do
+            local ch = string.sub(padded, i + j, i + j)
+            local digit = B85_INDEX[ch]
+            if digit == nil then
+                if ch == "." then digit = 0
+                else return nil, "bad alphabet char at " .. (i + j) end
+            end
+            value = value * 85 + digit
+        end
+        out[#out + 1] = string.char(
+            math.floor(value / 0x1000000) % 256,
+            math.floor(value / 0x10000) % 256,
+            math.floor(value / 0x100) % 256,
+            value % 256)
+    end
+    return table.concat(out)
+end
+
+local PAYLOAD_LITERAL = [==[
+    |1<?+X>>C(1pi`TZe#&2An^a=Kr_12?P-Mn#gfa;5q#oS|3UoOPVeqvIRB|Y*)ou|ToM0LWpHe1V_|gvWn@!yZ*pO0|78PiWp@Dz
+    2LESmVRU0?24nkgZUcY@b98cP|88dpNp5p=VgGJpWdm|$a0&l+Z*psMaA9NrWe8Ajb7^#G-*0XRbZ-R%2Uh!KV+o)$2xDkz|7>J(
+    Wo`swdH-}}4N_rwV`2YubWmY(VQq8&1Y>AnatAsn|0QH9DGCX9Xa8brXKZ72X9v4PWetFDc?1NYbngHObaD&;Vqs(dYXnnidSwJ@
+    ziwu4217;%;AQ_HR6v5ySVxop3f!NPu&^gW{}>6k%BU0}PyePZCp``$KnVXU3P)vhQ)P1hc4=c}AT<)E|0z+*LHzbbY5#O3uAvAE
+    0A>H(>&e=5s>7lG_QCe#sR~zb|8i_(O>bmnZ2ur?k!qd~F0TLQO6x>tqLxAbOkI|0(QP|M|J&r~_uVN@Li-d37vN=XbO=HJZewU~
+    a%E%z{{RGMVQpmrTK@%PWny(_5J|soV{CO~WhG^E{{&`fZe#>vc>iy519Np^3Pb;4ZbNTuY-wcwWd&wzZ*Ot|`)mX)KxhSYVPf}e
+    Wd|fg4s~}?|7CGXby`SqZ2wMrX$5d&VQl|wJqiN>0|Ep8D+4hD2?GiP{}clV0}=xa0RJUA1_9dwE<FDP0vy`|FFiW{2n5>&Fg`j7
+    {|4I!F+T(aAOG73GC%|dAlv^5GeHCgA=?W7G(yb}COy{#{{hzr0oMWn*Z%<l*8>691p)up1_8|sCpOLh4JbCv4k<QM{}@F;A0N39
+    4|g~tA^@N|BqRW!|2rimp*AQIA^#l=IW+>WB})G~3^_6c&nF-M7(>%48%7v$|3D2nIb$;(0RI3J20a!73j_ZK10e$@0|f*B9|I!;
+    7y~2&|1AR$0~-S!1OF2PDFZSCFa!TC0}cZx20!5U00000Km!*5RQ?%+c`XABIVA)C{{%fI1t$hM{|^i~CIpEv2lpKj69oXy9uWZj
+    r~v`IAQJ$VSpPdDF)eQoE+p?t1u{1Xz$XC{`y?F+zy^0L0S5az3?pDPLU}U?|1t$fAt5%H3I7&2_5(MV3Ksu3It>fk0yRVL0T?JD
+    4}b`{5x){KBp#Ry0|5>E0|5*H5+fD>07w51LJAByECrbV4Hh_<2Np5He?USX+EF?Q2f+I=KLny55&!_J{up4)5DYme1v-5S3ji`e
+    0Tm@70RI32tN;K1>Ji`UB03Kt1%WFf_Z0vP2B9h>7XbYa7l1V}Zxb>o)(GGM6Ahq`0Ra^y_ZR?n13)%1N(rkrJ0pN55rHWKzz_cf
+    2_$zf0t-I>9ppDU5f0k||2aqODLM=&NB<N@4o4eC3t0a<Av`z)4knoY4;wuzG(SKr{{##wClEvq4F5SX21gV|4?6!95!(_yOWPCw
+    KS$dXK1_K%{}rz$OFIlXH2(t}Axj{yB0~Q%+CC>1Ko0f)Jq;izAwDqm{X98f06hW&4+H-+00uY#13Ci#%?u(o3^^wQzsL?gDFp%^
+    z$E{53>iNjG&daY000C51wai05&r-KIt2kI0yzH;^*aV1C>a3j00IbQ3kYyH0R-PW0?iF03cx4>zsL_iDFp)xz#;!A4X+kID;Yoc
+    A2>KU;06Lc0Z#)a00IjD3V|mIh36&%77d_aLt`}&{{R3306h=`CI15+10n+;11SFk2LmbtECU1Q20`yI;7tGn1OxpQXCNE{F9R6>
+    zjuT&0Vg>(K|TEpP2dD00umAf|9~b0I2$?&1<%b4B{yP#Uw|<p{Tn;M9u;{y1}E1CL=`EZ1OfsVV80<48z%@s0w6B$1t=paIG`05
+    <NqWH97zm2Fa-bp5(*zHNFo#c8e70i04X;YGXGM!5fD8pD6ju0Og(u%3Ue&~JP|H7+CBse|03EweI^4H3ID54VEtqh^h5tEKn!^>
+    3)(#Yc{U6u4L}uh|0F#TE-rH?JAV-@F##AVBV}R##6>Os5(OVC|La8|HsKu?GX4|+9~BBjLP!t(0YV$xIv*6;Jn!Kn9x@3++YUMH
+    Kp27+d1=8g1bP2C5G^M%B=ke)Fhmgzf*e8`uO;tAHQGWCqWcjl{V`7hDI5SR1P}izcOe21eJ1Pw74{ei7cVq~|26_TOt}#eJ^v~x
+    gf;^^O}YOM5k4v^3^zCb0Sq}d0m4g7|0>!)un`+669025J`pW6+CBe1F9JgQ5-T$A(KJC%egF^z5dSN8AOR8>2pE4aHLwsND;NoY
+    |2``!gf;{`PJRi1KPxK?H#iA^zc&HGOin8afD->4DHC%mKM^hcH3@=4Zyh`)O7{~$MSg(~87LF|MhU<a7zi3KH{Y-kBP$vcU_dRu
+    EU*(KD;pDFLEkMc3^zIxU^xNr!cI^v6JQh`DSs7nEkF@1Hxpw2Md$)WO#lZP{Q*qiGXMn53?KhD*8u=|EdlknJq96IU;zRHAsYVx
+    1YAEd+W{~CJ-H7MD;ySM|1%N+0R#X&1^BUGvSG7e02uoQAKxZQ1~WAi0t_4f203>o0S5#H?<6MyKye@~1h4-XLNhuJ0^0-oHbhF`
+    0UZ;{B>g3DfGq>ULP8+^0wNU3B_%ssJ^v>%JU<d0D=Tl>KspM#z%oD%fd4KY8DldQJ}&?JI066+0E37B0oSYZDcWA3|7WSp|0-AU
+    AOAr<{x(+Tq5S{2>F`L(zpx4aoSc*>cEKCe|Npxcl>I9Z75}LoiASOavuXcDJYn&~uL#orl&+5z9SgYg{}_dUM#x(KdH-+>%-9{6
+    xi$YGO=b+1hD9&`zC_JYV*l7R|CHRXI?XBrkpH0!`G+_1gJ=JqJX8PjXEaLxPYH6Vx)Z^S{|s4G4dgVzx*tbN#6Va
+]==]
+
+local function xorString(input, key)
+    local out = {}
+    for i = 1, #input do
+        out[i] = string.char(bxor(string.byte(input, i), key))
+    end
+    return table.concat(out)
+end
+
+local function decodePLiteral(partA, partB, id)
+    local a = xorString(partA, id % 256)
+    local b = xorString(partB, (id // 256) % 256)
+    return a .. b
+end
+
+local function parsePayload(payload)
+    local names = {}
+    local i = 1
+    local n = #payload
+    local function printableRun(startPos, count)
+        local buf, skipped = {}, 0
+        local j = startPos
+        while #buf < count and j <= n do
+            local b = string.byte(payload, j)
+            if b >= 32 and b <= 126 then
+                buf[#buf + 1] = string.char(b)
+            elseif skipped == 0 then
+                skipped = 1
+            else
+                break
+            end
+            j = j + 1
+        end
+        if #buf < count then return nil, j end
+        return table.concat(buf), j
+    end
+    while i <= n do
+        local len = string.byte(payload, i)
+        if len >= 3 and len <= 31 then
+            local word = printableRun(i + 1, len)
+            if word and word:match("^[%w_%.%%:()%*]+$") then
+                names[#names + 1] = word
+                i = i + len + 2
+            else
+                i = i + 1
+            end
+        else
+            i = i + 1
+        end
+    end
+    local seen, out = {}, {}
+    for _, w in ipairs(names) do
+        if not seen[w] then seen[w] = true; out[#out + 1] = w end
+    end
+    return out
+end
+
+local function probeEnvironment()
+    local parts = {}
+    local ok, gameObj = pcall(function() return ENV.game end)
+    if ok and gameObj then
+        parts[#parts + 1] = "game"
+        local ok2, name = pcall(function() return gameObj.ClassName end)
+        if ok2 and name then parts[#parts + 1] = tostring(name) end
+        local ok3, svc = pcall(function() return gameObj:GetService("ReplicatedStorage") end)
+        if ok3 and svc then
+            parts[#parts + 1] = "ReplicatedStorage"
+            local ok4, children = pcall(function() return #svc:GetChildren() end)
+            if ok4 then parts[#parts + 1] = tostring(children) end
+        end
+    end
+    local d = ENV.debug
+    if type(d) == "table" then
+        parts[#parts + 1] = "debug"
+        parts[#parts + 1] = tostring(d.info ~= nil)
+        parts[#parts + 1] = tostring(d.traceback ~= nil)
+    end
+    parts[#parts + 1] = "bit32"
+    parts[#parts + 1] = tostring(band(0xF0F0, 0x0FF0))
+    return table.concat(parts, "\0")
+end
+
+function antiTamperDigest()
+    return sha256(probeEnvironment())
+end
+
+local function selftest()
+    local failures = 0
+    local function check(name, got, want)
+        if got ~= want then
+            failures = failures + 1
+            print(("FAIL %-24s got=%s want=%s"):format(name, tostring(got), tostring(want)))
+        else
+            print(("ok   %-24s %s"):format(name, tostring(got):sub(1, 24)))
+        end
+    end
+
+    check("sha256('')",  sha256(""),
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+    check("sha256('abc')", sha256("abc"),
+          "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+    check("sha256(1000*a)", sha256(string.rep("a", 1000)),
+          "41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3")
+
+    local flatLiteral = PAYLOAD_LITERAL:gsub("%s+", "")
+    local payload = base85Decode(flatLiteral)
+    check("payload length", payload and #payload, 2228)
+    check("payload has 'bit32'", payload and payload:find("bit32", 1, true) ~= nil, true)
+
+    local s1, s2 = {}, {}
+    for i = 1, 16 do s1[i] = i * 0x11111111 % 0xFFFFFFFF; s2[i] = s1[i] end
+    quarterRound(s1, 1, 5, 9, 13)
+    local function originalQR(st, g, i, k, m)
+        st = {unpack(st)}
+        local na, oa, pa, qa = st[g], st[i], st[k], st[m]
+        na = add32(na, oa); local ea = bxor(qa, na)
+        qa = band(bit.lshift(ea, 16), 0xFFFFFFFF) + bit.rshift(ea, 16)
+        pa = add32(pa, qa); ea = bxor(oa, pa)
+        oa = band(bit.lshift(ea, 12), 0xFFFFFFFF) + bit.rshift(ea, 20)
+        na = add32(na, oa); ea = bxor(qa, na)
+        qa = band(bit.lshift(ea, 8), 0xFFFFFFFF) + bit.rshift(ea, 24)
+        pa = add32(pa, qa); ea = bxor(oa, pa)
+        oa = band(bit.lshift(ea, 7), 0xFFFFFFFF) + bit.rshift(ea, 25)
+        st[g], st[i], st[k], st[m] = na, oa, pa, qa
+        return st
+    end
+    local ref = originalQR(s2, 1, 5, 9, 13)
+    local qrOk = true
+    for i = 1, 16 do if ref[i] ~= s1[i] then qrOk = false break end end
+    check("chacha QR vs original", qrOk, true)
+
+    check("xorString round-trip", xorString(xorString("GetService", 0x5A), 0x5A), "GetService")
+
+    local parsed = parsePayload(payload)
+    local joined = table.concat(parsed, "|")
+    check("payload names>=10", #parsed >= 10, true)
+    check("payload has bit32", joined:find("bit32", 1, true) ~= nil, true)
+    check("payload has new", joined:find("new", 1, true) ~= nil, true)
+    check("payload has debug", joined:find("debug", 1, true) ~= nil, true)
+    check("payload has game", joined:find("game", 1, true) ~= nil, true)
+
+    print(("%d failure(s)"):format(failures))
+    return failures == 0
+end
+
+return {
+    sha256 = sha256,
+    base85Decode = base85Decode,
+    quarterRound = quarterRound,
+    chachaBlock = chachaBlock,
+    add32 = add32,
+    payloadLiteral = PAYLOAD_LITERAL,
+    antiTamperDigest = antiTamperDigest,
+    xorString = xorString,
+    decodePLiteral = decodePLiteral,
+    parsePayload = parsePayload,
+    selftest = selftest,
+}

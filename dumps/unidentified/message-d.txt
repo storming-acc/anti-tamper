@@ -1,0 +1,97 @@
+do
+  local _o = nil
+  local _n = select("#", ...)
+  for _i = 1, _n do
+    local _v = select(_i, ...)
+    if type(_v) == "string" then
+      local _lv = string.lower(_v)
+      if string.find(_lv, "://", 1, true) or string.find(_lv, "pastefy", 1, true) then
+        _o = _v
+        break
+      end
+    end
+  end
+  if _o == nil and type(debug) == "table" and type(debug.info) == "function" then
+    for _lvl = 1, 10 do
+      local _src = debug.info(_lvl, "s")
+      if type(_src) == "string" then
+        local _lsrc = string.lower(_src)
+        if string.find(_lsrc, "://", 1, true) or string.find(_lsrc, "pastefy", 1, true) then
+          _o = _src
+          break
+        end
+      end
+    end
+  end
+  if _o == nil and game ~= nil then
+    local _w = (type(warn) == "function" and warn) or (type(print) == "function" and print)
+    if _w then pcall(_w, "use the loadstring instead") end
+    return
+  end
+end
+
+
+local _ld, _g = ...
+if type(_g) ~= "table" then _g = nil end
+if type(_ld) ~= "function" then
+  _ld = (_g and (_g.loadstring or _g.load)) or loadstring or load
+end
+if type(_ld) ~= "function" then
+  error("Weirdloader check failed", 0)
+end
+
+local _sc = (_g and (_g.setclipboard or _g.toclipboard or (_g.syn and _g.syn.write_clipboard)))
+  or setclipboard or toclipboard
+local function _retaliate(_msg)
+  if type(_sc) == "function" then pcall(_sc, 'error("bro dont hook my loadstring baby")') end
+  error(_msg or "bro dont hook my loadstring baby", 0)
+end
+
+if _sc and (rawequal(_ld, _sc) or _ld == _sc) then
+  _retaliate()
+end
+local _p = (_g and _g.print) or print
+local _w = (_g and _g.warn) or warn
+local _wf = (_g and _g.writefile) or writefile
+local _af = (_g and _g.appendfile) or appendfile
+if (_p and (rawequal(_ld, _p) or _ld == _p)) or
+   (_w and (rawequal(_ld, _w) or _ld == _w)) or
+   (type(_wf) == "function" and (rawequal(_ld, _wf) or _ld == _wf)) or
+   (type(_af) == "function" and (rawequal(_ld, _af) or _ld == _af)) then
+  _retaliate()
+end
+
+-- loader correctness canary: a wrong/faked loader can not compile+run this.
+local _okC, _cFn = pcall(_ld, "return 1597463007")
+if not _okC or type(_cFn) ~= "function" then
+  _retaliate("Weirdloader check failed")
+end
+local _okR, _rVal = pcall(_cFn)
+if not _okR or _rVal ~= 1597463007 then
+  _retaliate("Weirdloader check failed")
+end
+
+-- clipboard mutation probe (hooked loadstring that mirrors source somewhere).
+local _gc = (_g and _g.getclipboard) or getclipboard
+local _c0 = nil
+if type(_gc) == "function" then
+  pcall(function() _c0 = _gc() end)
+end
+
+local _tok = "w_chk_" .. tostring(math.random(100000, 999999)) .. string.rep("x", 128)
+local _cOk, _cFn2 = pcall(_ld, "return '" .. _tok .. "'")
+if not _cOk or type(_cFn2) ~= "function" then
+  _retaliate("Weirdloader check failed")
+end
+local _rOk, _rVal2 = pcall(_cFn2)
+if not _rOk or _rVal2 ~= _tok then
+  _retaliate()
+end
+
+if type(_gc) == "function" then
+  local _c1 = nil
+  pcall(function() _c1 = _gc() end)
+  if _c1 and _c1 ~= _c0 and string.find(tostring(_c1), _tok, 1, true) then
+    _retaliate()
+  end
+end
