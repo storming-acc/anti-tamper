@@ -1,0 +1,1 @@
+local g=game:GetService("GuiService");local a=g:GetInspectMenuEnabled();local ok=pcall(function()g:SetInspectMenuEnabled(false);local b=g:GetInspectMenuEnabled();g:SetInspectMenuEnabled(true);local c=g:GetInspectMenuEnabled();g:SetInspectMenuEnabled(a);return b==false and c==true and g:GetInspectMenuEnabled()==a end);print(ok and"ud"or"dtc")

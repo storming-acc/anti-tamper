@@ -1,0 +1,79 @@
+do
+	local _type = type
+	local _pcall = pcall
+	local _select = select
+	local _tostring = tostring
+	local _tonumber = tonumber
+	local _math = math
+	local _string = string
+	local _table = table
+	local _rawequal = rawequal
+	local _error = error
+	local _xpcall = xpcall
+	local _setmetatable = setmetatable
+	local _getmetatable = getmetatable
+	local function fail()
+		_error("Lessiq Anti-Tamper verification failed", 0)
+	end
+	if _type(_type) ~= "function" or _type(_pcall) ~= "function" or _type(_select) ~= "function" then
+		fail()
+	end
+	if _type(_tostring) ~= "function" or _type(_tonumber) ~= "function" or _type(_error) ~= "function" then
+		fail()
+	end
+	if _type(_math) ~= "table" or _type(_string) ~= "table" or _type(_table) ~= "table" then
+		fail()
+	end
+	if _type(_rawequal) ~= "function" or _type(_xpcall) ~= "function" then
+		fail()
+	end
+	if _type(_setmetatable) ~= "function" or _type(_getmetatable) ~= "function" then
+		fail()
+	end
+	local ok, a, b, c = _pcall(function()
+		return 17, nil, 29
+	end)
+	if not ok or a ~= 17 or b ~= nil or c ~= 29 then
+		fail()
+	end
+	if _select("#", 1, nil, 3) ~= 3 then
+		fail()
+	end
+	if _tostring(12345) ~= "12345" or _tonumber("1f", 16) ~= 31 then
+		fail()
+	end
+	if _math.floor(7.5) ~= 7 then
+		fail()
+	end
+	if _string.upper("lessiq") ~= "LESSIQ" then
+		fail()
+	end
+	local b1, b2 = _string.byte("AB", 1, 2)
+	if b1 ~= 65 or b2 ~= 66 then
+		fail()
+	end
+	if _table.concat({ "L", "Q" }, "") ~= "LQ" then
+		fail()
+	end
+	if _rawequal({}, {}) then
+		fail()
+	end
+	local xok, xerr = _xpcall(function()
+		_error("csEmberPrism", 0)
+	end, function(v)
+		return v
+	end)
+	if xok or xerr ~= "csEmberPrism" then
+		fail()
+	end
+	local sentinel = "csEmberPrism"
+	local mt = {
+		__index = function()
+			return sentinel
+		end,
+	}
+	local obj = _setmetatable({}, mt)
+	if _getmetatable(obj) ~= mt or obj["csNexusLumenPhase"] ~= sentinel then
+		fail()
+	end
+end

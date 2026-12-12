@@ -1,0 +1,1296 @@
+local AntiTamper = {}
+
+function AntiTamper.start()
+	local tableLib = table
+	local mathLib = math
+	local bitLib = bit32 or (type(getfenv) == "function" and getfenv().bit32) or nil
+
+	local guardFlag = { true }
+	local stateA = 4210870685
+	local stateB = 4288233972
+	local mixSaltA = {
+		3821534998,
+		1958770729,
+		3354924059,
+		(0x14C750E9 - 205),
+		1089659961,
+		2536865705,
+		2955711251,
+		(0x22906629 - 30),
+		1533275095,
+		3622144056,
+		2451766357,
+		((0x9ECCB4A * 4) + 1),
+		1388597512,
+		4279675220,
+		2174462922,
+		4024631624,
+		2058396898,
+		3774237286,
+		3502473943,
+		4067681412,
+		3640815640,
+		2588893484,
+		1305868122,
+		(0x199DB641 - 468),
+		1912959418,
+		1001818056,
+		2449028591,
+		1327787151,
+		1857905263,
+		3468974226,
+		3319626457,
+		3690101469,
+		1599669641,
+		1036317458,
+		(914852599 + 0xE2),
+		4007341059,
+		((0x1394E104 * 2) + 0),
+		3508541761,
+		(0x3210AA83 - 185),
+		1187560619,
+		3215022670,
+		2620206719,
+		(0x1A9B9081 - 100),
+		2930482396,
+		((0x27BC829 * 2) + 0),
+		1846547943,
+		4236131083,
+		2796520808,
+		1453362784,
+		3828273389,
+		3408057423,
+		(134272912 + 0x1D0),
+		4268110222,
+		1349299876,
+		2839944512,
+		(0x244B9095 - 459),
+	}
+	local mixSaltB = {
+		1762568274,
+		(0x5457B31 - 267),
+		(0xBF93354 - 439),
+		1582691622,
+		((0x8F3C930 * 2) + 0),
+		(0x3A134CE3 - 230),
+		(0x125C7538 - 27),
+		2328751873,
+		1498555618,
+		((0x7F9F0EB * 2) + 1),
+		(0x16263526 - 321),
+		4278026706,
+		2419398561,
+		2284445810,
+		2354981141,
+		3554197339,
+		2852484234,
+		3690335213,
+		2858600704,
+		3707270216,
+		3700572032,
+		3424018486,
+		3398390611,
+		(0x2F57DE23 - 333),
+		2004273711,
+		4266123821,
+		((0x61EE08F * 3) + 0),
+		(324446802 + 0x10B),
+		2655264570,
+		2029004323,
+		2309721539,
+		2888619874,
+		4041546000,
+		3711606921,
+		1318224058,
+		3810000103,
+		((0xC937C1D * 3) + 0),
+		4107000120,
+		2617226836,
+		3336383040,
+		1307186931,
+		4024212873,
+		3304093285,
+		1342958191,
+		3162392935,
+		1960662569,
+		2628988240,
+		3632907227,
+		2870432148,
+		((0x29ACE5F * 4) + 2),
+		1736496621,
+		3578339026,
+		3417685181,
+		1792348459,
+		2663613516,
+		((0xE67BA25 * 4) + 1),
+	}
+	local failureAccumulator = 0
+	local function recordCheck(condition)
+		if not condition then
+			failureAccumulator = bit32.bxor((failureAccumulator * 1664525 + 1013904223) % 4294967296, 2654435769)
+		end
+	end
+	local probeA = (-141 + 0x144)
+	local probeB = (0xC1 - 165)
+	local probeC = ((0x13 * 3) + 0)
+	local probeWordA = 1588409380
+	local probeWordB = 3674868934
+	local function failProtection(testId)
+		error("V3", 0)
+	end
+	local function withTemporaryInstances(testFunction)
+		local temporaryObjects = {}
+		local function createTemporary(tmp114)
+			local tmp105 = Instance.new(tmp114)
+			temporaryObjects[#temporaryObjects + 1] = tmp105
+			return tmp105
+		end
+		local tmp135, tmp004 = pcall(testFunction, createTemporary, temporaryObjects)
+		for tmp021 = #temporaryObjects, 1, -1 do
+			local tmp050 = pcall(function()
+				temporaryObjects[tmp021]:Destroy()
+			end)
+			if tmp050 ~= true then
+				tmp135 = false
+			end
+		end
+		if tmp135 ~= true then
+			recordCheck(false)
+			return 0
+		end
+		return tmp004
+	end
+	local debugInfo = debug and debug.info
+	local function isNativeFunction(candidateFunction)
+		if debugInfo == nil or type(candidateFunction) ~= "function" then
+			return false
+		end
+		local tmp135, tmp104, tmp033, value1, tmp112 = pcall(debugInfo, candidateFunction, "sla")
+		if not tmp135 then
+			return false
+		end
+		return tmp104 == "[C]" and tmp033 == -1 and value1 == 0 and tmp112 == true
+	end
+	local function checkAndMix(testId, testFunction)
+		local tmp135, tmp111, tmp028 = pcall(function()
+			local tmp031 = table.pack(testFunction())
+			local tmp004 = tmp031[1]
+			if
+				not (
+					tmp031.n == 1
+					and type(tmp004) == "number"
+					and tmp004 == tmp004
+					and tmp004 >= -2147483648
+					and tmp004 <= 4294967295
+					and tmp004 == math.floor(tmp004)
+				)
+			then
+				error("V3", 0)
+			end
+			tmp004 = tmp004 % 4294967296
+			local tmp102 = bit32.bxor(
+				(stateA * 1664525 + tmp004 + failureAccumulator + mixSaltA[testId]) % 4294967296,
+				bit32.lrotate(stateB, 7)
+			)
+			local tmp119 = bit32.bxor(
+				(stateB * 1013905 + (tmp004 * 3) % 4294967296 + failureAccumulator + mixSaltB[testId]) % 4294967296,
+				bit32.rrotate(tmp102, 11)
+			)
+			return tmp102, tmp119
+		end)
+		if
+			tmp135 ~= true
+			or type(tmp111) ~= "number"
+			or tmp111 ~= tmp111
+			or tmp111 < 0
+			or tmp111 > 4294967295
+			or tmp111 ~= math.floor(tmp111)
+			or type(tmp028) ~= "number"
+			or tmp028 ~= tmp028
+			or tmp028 < 0
+			or tmp028 > 4294967295
+			or tmp028 ~= math.floor(tmp028)
+		then
+			failProtection(testId)
+		end
+		stateA = tmp111
+		stateB = tmp028
+	end
+	checkAndMix(1, function()
+		local tmp042 = 0
+		if
+			not (
+				isNativeFunction(print)
+				and isNativeFunction(warn)
+				and isNativeFunction(pcall)
+				and isNativeFunction(xpcall)
+			)
+		then
+			tmp042 = 1337
+		end
+		local value1 = table.pack(pcall(function(tmp054, tmp073)
+			return tmp054, nil, tmp073
+		end, probeA, probeB))
+		recordCheck(
+			value1.n == 4 and value1[1] == true and value1[2] == probeA and value1[3] == nil and value1[4] == probeB
+		)
+		return value1[2] * 3 + value1[4] * 5 + value1.n + tmp042
+	end)
+	checkAndMix(54, function()
+		local tmp037 = 0
+		if
+			not (
+				isNativeFunction(buffer.create)
+				and isNativeFunction(buffer.fromstring)
+				and isNativeFunction(buffer.readu8)
+				and isNativeFunction(buffer.writeu8)
+				and isNativeFunction(buffer.readu32)
+				and isNativeFunction(buffer.writeu32)
+				and isNativeFunction(buffer.readstring)
+				and isNativeFunction(buffer.copy)
+				and isNativeFunction(buffer.fill)
+				and isNativeFunction(buffer.len)
+				and isNativeFunction(bit32.bxor)
+				and isNativeFunction(bit32.band)
+				and isNativeFunction(bit32.rshift)
+				and isNativeFunction(bit32.lrotate)
+				and isNativeFunction(bit32.rrotate)
+				and isNativeFunction(table.freeze)
+				and isNativeFunction(table.create)
+				and isNativeFunction(rawequal)
+				and isNativeFunction(debugInfo)
+			)
+		then
+			tmp037 = tmp037 + 1337
+		end
+		local function tmp059(tmp029)
+			return tmp029
+		end
+		local tmp003, tmp057, tmp020, tmp030, tmp035 = pcall(debugInfo, tmp059, "sla")
+		local tmp019
+		tmp019 = function()
+			return rawequal(debugInfo(1, "f"), tmp019)
+		end
+		if
+			not (
+				tmp003
+				and tmp057 ~= "[C]"
+				and type(tmp020) == "number"
+				and tmp020 > 0
+				and tmp030 == 1
+				and tmp035 == false
+			)
+		then
+			tmp037 = tmp037 + 257
+		end
+		if pcall(debugInfo, -1, "s") or tmp019() ~= true then
+			tmp037 = tmp037 + 509
+		end
+		local tmp140 = {}
+		local tmp068 = function()
+			return _ixa_sbx_k_
+		end
+		local tmp091 = pcall(setfenv, tmp068, { _ixa_sbx_k_ = tmp140 })
+		if not (tmp091 and rawequal(tmp068(), tmp140)) then
+			tmp037 = tmp037 + 761
+		end
+		if
+			pcall(setfenv, buffer.readstring, {})
+			or pcall(setfenv, bit32.bxor, {})
+			or pcall(setfenv, debugInfo, {})
+			or pcall(setfenv, Instance.new, {})
+			or pcall(setfenv, game.GetService, {})
+		then
+			tmp037 = tmp037 + 1021
+		end
+		local tmp120 = pcall(error, "", 0)
+		if tmp120 or getmetatable(buffer) ~= nil or getmetatable(bit32) ~= nil then
+			tmp037 = tmp037 + 149
+		end
+		local tmp098 = table.freeze({ probeA })
+		recordCheck(table.isfrozen(tmp098) and not pcall(function()
+			tmp098[1] = 0
+		end))
+		return tmp098[1] * 7 + probeB * 11 + 29 + tmp037
+	end)
+	checkAndMix(12, function()
+		local value1 = {}
+		local value2 = { __index = { [4] = probeB } }
+		local value3 = setmetatable({ probeA, probeB, probeA + probeB, [5] = value1 }, value2)
+		local value4 = table.clone(value3)
+		recordCheck(
+			not rawequal(value3, value4)
+				and rawequal(value4[5], value1)
+				and rawequal(getmetatable(value4), value2)
+				and value4[1] == probeA
+				and value4[2] == probeB
+				and value4[3] == probeA + probeB
+				and value4[4] == probeB
+		)
+		return value4[1] * 2 + value4[2] * 3 + value4[3] + value4[4]
+	end)
+	local tmp066 = bitLib and bitLib.bor
+		or function(a, b)
+			local tmp117, tmp118 = 0, 1
+			for tmp082 = 1, 32 do
+				local tmp096, tmp084 = a % 2, b % 2
+				if tmp096 == 1 or tmp084 == 1 then
+					tmp117 = tmp117 + tmp118
+				end
+				a, b = mathLib.floor(a / 2), mathLib.floor(b / 2)
+				tmp118 = tmp118 * 2
+			end
+			return mathLib.floor(tmp117)
+		end
+	checkAndMix(50, function()
+		return withTemporaryInstances(function(createTemporary, temporaryObjects)
+			local value1 = createTemporary("Folder")
+			value1:SetAttribute("number", probeA)
+			local value2 = value1:Clone()
+			temporaryObjects[#temporaryObjects + 1] = value2
+			recordCheck(value2 ~= nil and not rawequal(value1, value2))
+			value1:SetAttribute("number", probeB)
+			local value3, value4 = pcall(function()
+				value2.ClassName = "Part"
+			end)
+			local value5 = value2:GetAttribute("number")
+			local tmp032 = value1:GetAttribute("number")
+			local tmp133 = #value2:GetChildren()
+			recordCheck(
+				value3 == false
+					and type(value4) == "string"
+					and value2.ClassName == "Folder"
+					and value5 == probeA
+					and tmp032 == probeB
+					and tmp133 == 0
+			)
+			return value5 * 5 + tmp032 * 7 + tmp133
+		end)
+	end)
+	checkAndMix(29, function()
+		local value1 = utf8.char(probeC, 233, 128642)
+		local value2 = table.pack(utf8.codepoint(value1, 1, #value1))
+		local value3 = utf8.len(value1)
+		local value4, value5 = utf8.len(string.char(255))
+		recordCheck(
+			value2.n == 3
+				and value2[1] == probeC
+				and value2[2] == 233
+				and value2[3] == 128642
+				and value3 == 3
+				and utf8.offset(value1, 3) == 4
+				and value4 == nil
+				and value5 == 1
+		)
+		return value2[1] + value2[2] * 2 + value2[3] + value3
+	end)
+	checkAndMix(11, function()
+		local value1 = string.pack("<i2I2", -probeA, probeB * 257)
+		local value2, value3, value4 = string.unpack("<i2I2", value1)
+		recordCheck(
+			#value1 == 4
+				and value2 == -probeA
+				and value3 == probeB * 257
+				and value4 == 5
+				and string.byte(value1, 1) == (65536 - probeA) % 256
+		)
+		return value2 * 3 + value3 + value4
+	end)
+	local tmp015 = bitLib and bitLib.bxor
+		or function(a, b)
+			local tmp117, tmp118 = 0, 1
+			for tmp082 = 1, 32 do
+				local tmp096, tmp084 = a % 2, b % 2
+				if tmp096 ~= tmp084 then
+					tmp117 = tmp117 + tmp118
+				end
+				a, b = mathLib.floor(a / 2), mathLib.floor(b / 2)
+				tmp118 = tmp118 * 2
+			end
+			return mathLib.floor(tmp117)
+		end
+	local tmp116 = bitLib and bitLib.bnot or function(a)
+		return mathLib.floor(4294967295 - a)
+	end
+	checkAndMix(15, function()
+		local value1 = 0
+		local value2 = {
+			__eq = function(tmp054, tmp073)
+				value1 = value1 + 1
+				return rawget(tmp054, 1) == rawget(tmp073, 1)
+			end,
+			__len = function(tmp054)
+				return rawget(tmp054, 2) + probeB
+			end,
+		}
+		local value3 = setmetatable({ probeA, probeA + 1 }, value2)
+		local value4 = setmetatable({ probeA, probeA + 2 }, value2)
+		recordCheck(value3 == value4 and value1 == 1)
+		local value5 = #value3
+		local tmp032 = #value4
+		recordCheck(value5 == probeA + probeB + 1 and tmp032 == probeA + probeB + 2)
+		return value5 * 2 + tmp032 * 3
+	end)
+	checkAndMix(9, function()
+		local tmp042 = 0
+		if not (isNativeFunction(string.char) and isNativeFunction(table.concat)) then
+			tmp042 = 1337
+		end
+		local value1 = string.char(probeC, 0, probeB, 255)
+		local value2, value3, value4, value5 = string.byte(value1, 1, 4)
+		recordCheck(
+			string.len(value1) == 4
+				and value2 == probeC
+				and value3 == 0
+				and value4 == probeB
+				and value5 == 255
+				and string.sub(value1, 2, 3) == string.char(0, probeB)
+		)
+		return value2 * 65536 + value4 * 256 + value5 + string.len(value1) + tmp042
+	end)
+	checkAndMix(27, function()
+		local tmp042 = 0
+		if type(loadstring) == "function" and not isNativeFunction(loadstring) then
+			tmp042 = 1337
+		end
+		local value1 = bit32.extract(probeWordA, 5, 11)
+		recordCheck(value1 == math.floor(probeWordA / 32) % 2048)
+		return value1 + tmp042
+	end)
+	local tmp107 = bitLib and bitLib.lshift or function(a, n)
+		return mathLib.floor((a * (2 ^ n)) % 4294967296)
+	end
+	checkAndMix(51, function()
+		local tmp113 = 0
+		local tmp108 = task.spawn(function()
+			tmp113 = tmp113 + probeA
+			task.wait(0)
+			tmp113 = tmp113 + 9999
+		end)
+		local tmp062 = task.spawn(function()
+			tmp113 = tmp113 + probeB
+		end)
+		local tmp125 = task.defer(function()
+			tmp113 = tmp113 + 9999
+		end)
+		local tmp001 = task.delay(probeA + 120, function()
+			tmp113 = tmp113 + 9999
+		end)
+		recordCheck(
+			type(tmp108) == "thread"
+				and type(tmp062) == "thread"
+				and type(tmp125) == "thread"
+				and type(tmp001) == "thread"
+		)
+		pcall(task.cancel, tmp108)
+		pcall(task.cancel, tmp125)
+		pcall(task.cancel, tmp001)
+		recordCheck(tmp113 == probeA + probeB)
+		return tmp113 * 3 + probeB
+	end)
+	checkAndMix(39, function()
+		local value1 = Vector3.new(probeA, 2, 3)
+		local value2 = Vector3.new(4, probeB, 6)
+		local value3 = value1:Dot(value2)
+		local value4 = value1:Cross(value2)
+		recordCheck(
+			value3 == probeA * 4 + probeB * 2 + 18
+				and value4.X == 12 - probeB * 3
+				and value4.Y == 12 - probeA * 6
+				and value4.Z == probeA * probeB - 8
+		)
+		return value3 + value4.X * 2 + value4.Y * 3 + value4.Z * 4
+	end)
+	checkAndMix(56, function()
+		local tmp002 = Color3.fromRGB(probeA, probeB * 7, probeC)
+		local tmp081 = tmp002:ToHex()
+		local tmp110 = Color3.fromHSV(0.5, 1, 1)
+		recordCheck(tmp110:ToHex() == "00ffff" and typeof(tmp002) == "Color3")
+		local tmp087 = CFrame.new(probeA, probeB, -probeC) * CFrame.Angles(0, 0, math.pi / 2)
+		local tmp130 = tmp087:Inverse()
+		local tmp027 = tmp087 * tmp130
+		local tmp079, tmp049, tmp008, tmp142, tmp085, tmp132, tmp011, tmp126, tmp055, tmp144, tmp038, tmp145 =
+			tmp027:GetComponents()
+		recordCheck(
+			math.abs(tmp079) < 0.01
+				and math.abs(tmp049) < 0.01
+				and math.abs(tmp008) < 0.01
+				and math.abs(tmp142 - 1) < 0.01
+				and math.abs(tmp126 - 1) < 0.01
+				and math.abs(tmp145 - 1) < 0.01
+		)
+		local tmp077 = tmp087:PointToObjectSpace(Vector3.new(probeA, probeB + 5, -probeC))
+		recordCheck(math.abs(tmp077.X - 5) < 0.02 and math.abs(tmp077.Y) < 0.02 and math.abs(tmp077.Z) < 0.02)
+		local tmp012 = DateTime.fromUnixTimestampMillis((1709164800 + (probeB % 24) * 3600) * 1000):ToUniversalTime()
+		recordCheck(
+			typeof(DateTime) == "table"
+				and tmp012.Year == 2024
+				and tmp012.Month == 2
+				and tmp012.Day == 29
+				and tmp012.Hour == probeB % 24
+				and tmp012.Minute == 0
+				and tmp012.Second == 0
+		)
+		return bit32.bxor(
+			tonumber(tmp081, 16),
+			(tmp012.Year * 10000 + tmp012.Month * 100 + tmp012.Day) * 17
+				+ tmp012.Hour * 31
+				+ math.round(tmp077.X) * 13
+				+ math.round(tmp142) * 7
+				+ math.round(tmp126) * 11
+				+ math.round(tmp145) * 19
+		)
+	end)
+	local tmp045 = bitLib and bitLib.rshift or function(a, n)
+		return mathLib.floor(mathLib.floor(a / (2 ^ n)))
+	end
+	checkAndMix(14, function()
+		local value1 = table.freeze({ probeA, probeB })
+		local value2, value3 = pcall(function()
+			value1[1] = probeA + 1
+		end)
+		local value4 = table.clone(value1)
+		recordCheck(
+			table.isfrozen(value1)
+				and value2 == false
+				and type(value3) == "string"
+				and not table.isfrozen(value4)
+				and value1[1] == probeA
+				and value4[2] == probeB
+		)
+		return value1[1] * 11 + value4[2] * 13
+	end)
+	checkAndMix(35, function()
+		local value1 = vector.create(probeA, probeB, 3)
+		local value2 = vector.create(2, 4, 6)
+		local value3 = (value1 + value2) * 2 - value2
+		recordCheck(value3.x == probeA * 2 + 2 and value3.y == probeB * 2 + 4 and value3.z == 12)
+		return value3.x * 3 + value3.y * 5 + value3.z * 7
+	end)
+	checkAndMix(37, function()
+		local value1 = CFrame.new(1, 2, 3) * CFrame.Angles(0, math.pi / 2, 0)
+		local value2 = value1:PointToWorldSpace(Vector3.new(1, 0, 0))
+		local value3 = math.round(value2.Z * 1000)
+		recordCheck(math.round(value2.X * 1000) == 1000 and math.round(value2.Y * 1000) == 2000 and value3 == 2000)
+		return value3
+	end)
+	local tmp074 = tableLib.unpack or unpack
+	checkAndMix(2, function()
+		local value1 = table.pack(xpcall(function()
+			return probeA, nil, probeB
+		end, function(tmp054)
+			return tmp054
+		end))
+		local value3 = 0
+		local value2, value4 = xpcall(function()
+			error(probeA, 0)
+		end, function(tmp054)
+			value3 = value3 + 1
+			return tmp054 * 2 + probeB
+		end)
+		recordCheck(
+			value1.n == 4
+				and value1[1] == true
+				and value1[2] == probeA
+				and value1[3] == nil
+				and value1[4] == probeB
+				and value2 == false
+				and value3 == 1
+				and value4 == probeA * 2 + probeB
+		)
+		return value1[2] + value1[4] + value4
+	end)
+	checkAndMix(6, function()
+		local value1 = coroutine.wrap(function()
+			local tmp054, tmp073 = pcall(coroutine.yield, probeA + 2)
+			recordCheck(tmp054 == true and tmp073 == probeB)
+			return tmp073 * 2
+		end)
+		local value2 = value1()
+		local value3 = value1(probeB)
+		recordCheck(value2 == probeA + 2 and value3 == probeB * 2)
+		local value4 = coroutine.create(function()
+			coroutine.yield(probeA)
+		end)
+		local value5 = table.pack(coroutine.resume(value4))
+		recordCheck(
+			value5.n == 2 and value5[1] == true and value5[2] == probeA and coroutine.status(value4) == "suspended"
+		)
+		local tmp032 = table.pack(coroutine.close(value4))
+		recordCheck(tmp032[1] == true and coroutine.status(value4) == "dead")
+		return value2 + value3 + value5[2]
+	end)
+	checkAndMix(43, function()
+		return withTemporaryInstances(function(createTemporary)
+			local value1 = createTemporary("Folder")
+			value1:SetAttribute("number", probeA)
+			value1:SetAttribute("other", probeB)
+			local value2 = value1:GetAttributes()
+			recordCheck(value2.number == probeA and value2.other == probeB)
+			value2.number = probeA + 1
+			local value3 = value1:GetAttribute("number")
+			local value4 = value1:GetAttributes().other
+			recordCheck(value3 == probeA and value4 == probeB)
+			return value3 * 2 + value4 * 3
+		end)
+	end)
+
+	checkAndMix(7, function()
+		local value1, value2 = pcall(buffer.readu32, buffer.create(3), 0)
+		local value3, value4 = pcall(bit32.extract, 0, 31, 2)
+		local value5, tmp032 = pcall(table.create, -1)
+		local tmp133, tmp086 = pcall(string.sub, {}, 1)
+		recordCheck(
+			value1 == false
+				and type(value2) == "string"
+				and value3 == false
+				and type(value4) == "string"
+				and value5 == false
+				and type(tmp032) == "string"
+				and tmp133 == false
+				and type(tmp086) == "string"
+		)
+		local tmp089, tmp036 = pcall(math.abs, -probeA)
+		local tmp143, tmp033 = pcall(bit32.extract, 240, 4, 4)
+		recordCheck(tmp089 == true and tmp036 == probeA and tmp143 == true and tmp033 == 15)
+		return tmp036 + tmp033
+	end)
+	checkAndMix(45, function()
+		return withTemporaryInstances(function(createTemporary)
+			local value1 = createTemporary("BindableFunction")
+			value1.OnInvoke = function(tmp054, tmp073)
+				return tmp054 + tmp073, nil, tmp054 * tmp073
+			end
+			local value2 = table.pack(value1:Invoke(probeA, probeB))
+			recordCheck(
+				value2.n == 3 and value2[1] == probeA + probeB and value2[2] == nil and value2[3] == probeA * probeB
+			)
+			return value2[1] * 2 + value2[3]
+		end)
+	end)
+	checkAndMix(53, function()
+		return withTemporaryInstances(function(createTemporary)
+			local tmp024 = 0
+			if
+				not (
+					Path2DControlPoint
+					and UDim2
+					and Vector2
+					and isNativeFunction(Path2DControlPoint.new)
+					and isNativeFunction(UDim2.new)
+					and isNativeFunction(Vector2.new)
+				)
+			then
+				tmp024 = 1337
+			end
+			if not (Path2DControlPoint and UDim2 and Vector2) then
+				recordCheck(false)
+				return 0
+			end
+			local tmp143 = probeB
+			local tmp122 = 16 * tmp143
+			local tmp086 = 12 * tmp143
+			local tmp138 = createTemporary("ScreenGui")
+			local tmp090 = createTemporary("Frame")
+			local tmp053 = createTemporary("Path2D")
+			tmp090.Position = UDim2.new(0, 0, 0, 0)
+			tmp090.Size = UDim2.new(0, tmp122, 0, tmp086)
+			tmp090.Parent = tmp138
+			tmp053.Parent = tmp090
+			local tmp101 = UDim2.new
+			local tmp048 = tmp101(0, 0, 0, 0)
+			local tmp139 = Path2DControlPoint.new(tmp048, tmp048, tmp048)
+			local tmp018 = Path2DControlPoint.new(tmp101(0.25, 0, 0, 0), tmp048, tmp048)
+			local tmp022 = Path2DControlPoint.new(tmp101(0.25, 0, 0.25, 0), tmp048, tmp048)
+			recordCheck(typeof(tmp139) == "Path2DControlPoint" and typeof(tmp022) == "Path2DControlPoint")
+			tmp053["SetControlPoints"](tmp053, { tmp139, tmp018, tmp022 })
+			local tmp088 = tmp053["GetControlPoints"](tmp053)
+			local tmp071 = tmp053["GetLength"](tmp053)
+			recordCheck(
+				type(tmp088) == "table"
+					and #tmp088 == 3
+					and typeof(tmp071) == "number"
+					and tmp071 == tmp071
+					and math.abs(tmp071 - 7 * tmp143) <= 0.5
+			)
+			local tmp043 = tmp090.AbsoluteSize.X
+			local tmp097 = tmp090.AbsoluteSize.Y
+			recordCheck(math.abs(tmp043 - tmp122) <= 0.5 and math.abs(tmp097 - tmp086) <= 0.5)
+			local tmp067 = tmp053["GetPositionOnCurve"](tmp053, 0.25)
+			local tmp034 = tmp053["GetPositionOnCurve"](tmp053, 0.5)
+			local tmp106 = tmp053["GetPositionOnCurveArcLength"](tmp053, 0.5)
+			recordCheck(typeof(tmp067) == "UDim2" and typeof(tmp034) == "UDim2" and typeof(tmp106) == "UDim2")
+			local function tmp010(tmp141)
+				return tmp141.X.Scale * tmp043 + tmp141.X.Offset
+			end
+			local function tmp115(tmp141)
+				return tmp141.Y.Scale * tmp097 + tmp141.Y.Offset
+			end
+			recordCheck(math.abs(tmp010(tmp067) - 2 * tmp143) <= 0.5 and math.abs(tmp115(tmp067)) <= 0.5)
+			recordCheck(math.abs(tmp010(tmp034) - 4 * tmp143) <= 0.5 and math.abs(tmp115(tmp034)) <= 0.5)
+			recordCheck(math.abs(tmp010(tmp106) - 3.5 * tmp143) <= 0.5 and math.abs(tmp115(tmp106)) <= 0.5)
+			local tmp044 = tmp053["GetTangentOnCurve"](tmp053, 0.25)
+			local tmp072 = tmp053["GetTangentOnCurve"](tmp053, 0.75)
+			local tmp064 = tmp053["GetTangentOnCurveArcLength"](tmp053, 0.75)
+			recordCheck(typeof(tmp044) == "Vector2" and typeof(tmp072) == "Vector2" and typeof(tmp064) == "Vector2")
+			local tmp121 = tmp044.Unit
+			local tmp123 = tmp072.Unit
+			local tmp013 = tmp064.Unit
+			recordCheck(math.abs(tmp121.X - 1) <= 0.02 and math.abs(tmp121.Y) <= 0.02)
+			recordCheck(math.abs(tmp123.X) <= 0.02 and math.abs(tmp123.Y - 1) <= 0.02)
+			recordCheck(math.abs(tmp013.X) <= 0.02 and math.abs(tmp013.Y - 1) <= 0.02)
+			return #tmp088 * 101
+				+ math.round(tmp071) * 7
+				+ math.round(tmp010(tmp067)) * 11
+				+ math.round(tmp010(tmp106) * 2) * 13
+				+ math.round(tmp043) * 3
+				+ tmp024
+		end)
+	end)
+	checkAndMix(42, function()
+		local tmp042 = 0
+		if
+			not (
+				isNativeFunction(Instance.new)
+				and isNativeFunction(game.GetService)
+				and isNativeFunction(debug and debug.info)
+			)
+		then
+			tmp042 = 1337
+		end
+		local value1 = game:GetService("HttpService")
+		local value2 = value1:JSONDecode(value1:JSONEncode({
+			number = probeA,
+			boolean = true,
+			string = "abc",
+			array = { probeB, probeA + probeB, probeC },
+		}))
+		recordCheck(
+			type(value2) == "table"
+				and value2.number == probeA
+				and value2.boolean == true
+				and value2.string == "abc"
+				and type(value2.array) == "table"
+				and #value2.array == 3
+				and value2.array[1] == probeB
+				and value2.array[2] == probeA + probeB
+				and value2.array[3] == probeC
+		)
+		return value2.number * #value2.array + tmp042
+	end)
+	checkAndMix(30, function()
+		local value1 = buffer.create(8)
+		buffer.writeu32(value1, 1, probeWordA)
+		local value2 = buffer.readu32(value1, 1)
+		recordCheck(
+			buffer.len(value1) == 8
+				and value2 == probeWordA
+				and buffer.readu8(value1, 1) == probeWordA % 256
+				and buffer.readu8(value1, 2) == math.floor(probeWordA / 256) % 256
+				and buffer.readu8(value1, 3) == math.floor(probeWordA / 65536) % 256
+				and buffer.readu8(value1, 4) == math.floor(probeWordA / 16777216) % 256
+		)
+		return value2
+	end)
+	checkAndMix(55, function()
+		return withTemporaryInstances(function(createTemporary)
+			local tmp137 = Vector3.new(probeA / 7, probeB / 13, probeC / 17)
+			local tmp131 = Vector3.new(probeA / 7, probeB / 13, probeC / 17)
+			recordCheck(rawequal(tmp137, tmp131))
+			local tmp007 = buffer.create(8)
+			buffer.writef64(tmp007, 0, tmp137.X)
+			local tmp040 = buffer.readu32(tmp007, 0)
+			local tmp046 = buffer.readu32(tmp007, 4)
+			buffer.writef64(tmp007, 0, tmp137.Y)
+			local tmp026 = buffer.readu32(tmp007, 0)
+			buffer.writef64(tmp007, 0, tmp137.Z)
+			local tmp146 = buffer.readu32(tmp007, 0)
+			local tmp136 = createTemporary("Folder")
+			local tmp124 = CFrame.new(1, 2, 3)
+			recordCheck(not pcall(function()
+				for _ in tmp136 do
+					break
+				end
+			end))
+			recordCheck(not pcall(function()
+				return #tmp136
+			end))
+			recordCheck(not pcall(rawlen, tmp136))
+			recordCheck(not pcall(function()
+				for _ in tmp124 do
+					break
+				end
+			end))
+			recordCheck(not pcall(function()
+				return #tmp124
+			end))
+			return bit32.bxor(tmp040, tmp046, tmp026, tmp146)
+		end)
+	end)
+	local tmp076 = (bitLib and bitLib.lrotate)
+		or function(x, r)
+			r = r % 32
+			return tmp066(tmp107(x, r), tmp045(x, 32 - r))
+		end
+	checkAndMix(4, function()
+		local value1, value2 = xpcall(function()
+			local value3, value4 = xpcall(function()
+				error({ probeA, probeB }, 0)
+			end, function(...)
+				recordCheck(select("#", ...) == 1)
+				local value5 = ...
+				return value5[1] * 2 + value5[2]
+			end)
+			recordCheck(value3 == false and value4 == probeA * 2 + probeB)
+			error(value4, 0)
+		end, function(tmp054)
+			return tmp054 * 3
+		end)
+		recordCheck(value1 == false and value2 == probeA * 6 + probeB * 3)
+		return value2
+	end)
+	checkAndMix(52, function()
+		return withTemporaryInstances(function(createTemporary)
+			local tmp138 = createTemporary("ScreenGui")
+			local tmp090 = createTemporary("Frame")
+			local tmp053 = createTemporary("Path2D")
+			tmp090.Parent = tmp138
+			tmp053.Parent = tmp090
+			recordCheck(rawequal(tmp090.Parent, tmp138) and rawequal(tmp053.Parent, tmp090))
+			tmp138:Destroy()
+			recordCheck(tmp090.Parent == nil and tmp053.Parent == nil)
+			local tmp078 = createTemporary("Folder")
+			local tmp009 = createTemporary("Folder")
+			recordCheck(#tmp078:GetChildren() == 0)
+			local tmp039 = pcall(function()
+				tmp138.Parent = tmp078
+			end)
+			local tmp128 = pcall(function()
+				tmp090.Parent = tmp078
+			end)
+			local tmp095 = pcall(function()
+				tmp053.Parent = tmp078
+			end)
+			recordCheck(not tmp039 and not tmp128 and not tmp095)
+			local tmp100 = tostring(probeA * 1009 + probeB)
+			tmp009.Name = tmp100
+			tmp009.Parent = tmp078
+			local tmp134 = pcall(function()
+				return tmp078:WaitForChild(tmp100, 0)
+			end)
+			local tmp065, tmp006 = pcall(function()
+				return tmp078:WaitForChild(tmp100, 1)
+			end)
+			recordCheck(not tmp134 and tmp065 and rawequal(tmp006, tmp009))
+			tmp078:Destroy()
+			recordCheck(tmp009.Parent == nil)
+			local tmp014 = pcall(function()
+				tmp009.Parent = createTemporary("Folder")
+			end)
+			recordCheck(not tmp014)
+			local tmp023 = (tmp039 and 19 or 0)
+				+ (tmp128 and 23 or 0)
+				+ (tmp095 and 29 or 0)
+				+ (tmp014 and 31 or 0)
+				+ (tmp134 and 17 or 0)
+				+ (not tmp065 and 37 or 0)
+				+ (not rawequal(tmp006, tmp009) and 41 or 0)
+			return probeA * 5 + probeB * 9 + 17 + tmp023 + (tonumber(tmp006.Name) - (probeA * 1009 + probeB))
+		end)
+	end)
+	checkAndMix(3, function()
+		local value1 = { probeA, probeB }
+		local value2, value3 = pcall(function()
+			error(value1, 0)
+		end)
+		local value4, value5 = xpcall(function()
+			error(value1, 0)
+		end, function(tmp054)
+			recordCheck(rawequal(tmp054, value1))
+			return tmp054[1] + tmp054[2]
+		end)
+		recordCheck(value2 == false and rawequal(value3, value1) and value4 == false and value5 == probeA + probeB)
+		return rawget(value3, 1) * 7 + value5
+	end)
+
+	checkAndMix(28, function()
+		local value1 = bit32.replace(probeWordB, probeB, 8, 8)
+		recordCheck(value1 == probeWordB - (math.floor(probeWordB / 256) % 256) * 256 + probeB * 256)
+		return value1
+	end)
+	checkAndMix(31, function()
+		local value1 = buffer.fromstring(string.char(probeC, probeB, probeA, 255))
+		local value2 = buffer.create(8)
+		buffer.fill(value2, 0, probeC, 4)
+		buffer.copy(value2, 4, value1, 0, 4)
+		local value3 = buffer.readu32(value2, 0)
+		local value4 = buffer.readu32(value2, 4)
+		recordCheck(
+			buffer.len(value2) == 8
+				and value3 == probeC * 16843009
+				and value4 == probeC + probeB * 256 + probeA * 65536 + 4278190080
+				and buffer.readstring(value2, 4, 4) == buffer.tostring(value1)
+		)
+		return bit32.bxor(value3, value4)
+	end)
+	checkAndMix(13, function()
+		local value1 = { probeA, probeB, probeA + probeB, 0 }
+		local value2 = table.move(value1, 1, 3, 2, value1)
+		recordCheck(
+			rawequal(value1, value2)
+				and value2[1] == probeA
+				and value2[2] == probeA
+				and value2[3] == probeB
+				and value2[4] == probeA + probeB
+		)
+		return value2[1] + value2[2] * 2 + value2[3] * 3 + value2[4] * 4
+	end)
+
+	checkAndMix(5, function()
+		local value1 = coroutine.create(function(tmp054)
+			local tmp073 = coroutine.yield(tmp054 + 1, nil, tmp054 * 2)
+			return tmp073 + probeB, nil, tmp073 * 3
+		end)
+		recordCheck(coroutine.status(value1) == "suspended")
+		local value2 = table.pack(coroutine.resume(value1, probeA))
+		recordCheck(
+			value2.n == 4
+				and value2[1] == true
+				and value2[2] == probeA + 1
+				and value2[3] == nil
+				and value2[4] == probeA * 2
+				and coroutine.status(value1) == "suspended"
+		)
+		local value3 = table.pack(coroutine.resume(value1, probeB))
+		recordCheck(
+			value3.n == 4
+				and value3[1] == true
+				and value3[2] == probeB * 2
+				and value3[3] == nil
+				and value3[4] == probeB * 3
+				and coroutine.status(value1) == "dead"
+		)
+		local value4, value5 = coroutine.resume(value1)
+		recordCheck(value4 == false and type(value5) == "string")
+		return value2[2] + value2[4] + value3[2] + value3[4]
+	end)
+	checkAndMix(32, function()
+		local value1 = buffer.fromstring(string.char(probeC, probeB, 1, 2, 3, 4))
+		buffer.copy(value1, 1, value1, 0, 5)
+		recordCheck(buffer.tostring(value1) == string.char(probeC, probeC, probeB, 1, 2, 3))
+		buffer.fill(value1, 4, probeA, 2)
+		recordCheck(buffer.tostring(value1) == string.char(probeC, probeC, probeB, 1, probeA, probeA))
+		local value2 = buffer.readu32(value1, 0)
+		local value3 = buffer.readu16(value1, 4)
+		recordCheck(value2 == probeC * 257 + probeB * 65536 + 16777216 and value3 == probeA * 257)
+		return value2 + value3
+	end)
+
+	checkAndMix(16, function()
+		local value1 = { probeA }
+		local value2 = 0
+		local value3 = 0
+		local value4 = setmetatable({}, {
+			__index = function(tmp054, tmp073)
+				value2 = value2 + 1
+				return value1[tmp073] + probeB
+			end,
+			__newindex = function(tmp054, tmp073, tmp058)
+				value3 = value3 + 1
+				value1[tmp073] = tmp058 * 2
+			end,
+		})
+		recordCheck(rawget(value4, 1) == nil and value2 == 0)
+		local value5 = value4[1]
+		rawset(value4, 2, probeA)
+		recordCheck(value3 == 0)
+		value4[3] = probeB
+		recordCheck(
+			value2 == 1
+				and value3 == 1
+				and value5 == probeA + probeB
+				and rawget(value4, 2) == probeA
+				and value1[3] == probeB * 2
+		)
+		return rawget(value4, 2) * 3 + value1[3] + value5
+	end)
+	checkAndMix(10, function()
+		local value1 = 0
+		local value2, value3 = string.gsub("a1b2c3", "%d", function(tmp054)
+			value1 = value1 + 1
+			return string.char(probeC + tonumber(tmp054))
+		end)
+		recordCheck(
+			value1 == 3
+				and value3 == 3
+				and value2
+					== "a" .. string.char(probeC + 1) .. "b" .. string.char(probeC + 2) .. "c" .. string.char(
+						probeC + 3
+					)
+		)
+		return string.byte(value2, 2) + string.byte(value2, 4) * 2 + string.byte(value2, 6) * 3 + value3
+	end)
+
+	local weakGuardFlag = setmetatable({ guardFlag }, { __mode = "v" })
+	local function startRuntimeMonitor()
+		local getType = type
+		local sameValue = rawequal
+		local protectedCall = pcall
+		local raiseError = error
+		local monitorStarted, monitorSeedA, monitorSeedB, monitorConnection = protectedCall(function()
+			local debugLibrary = debug
+			local getDebugInfo = debugLibrary and debugLibrary.info
+			if getType(getDebugInfo) ~= "function" then
+				raiseError("V3", 0)
+			end
+			local verifyDebugStack
+			verifyDebugStack = function()
+				local tmp051 = getDebugInfo(1, "f")
+				local tmp103 = getDebugInfo(verifyDebugStack, "s")
+				if not sameValue(tmp051, verifyDebugStack) or tmp103 == "[C]" then
+					raiseError("V3", 0)
+				end
+				local tmp080 = protectedCall(getDebugInfo, -1, "s")
+				if tmp080 then
+					raiseError("V3", 0)
+				end
+			end
+			verifyDebugStack()
+			local function captureFunctions()
+				local currentFunctions = {}
+				currentFunctions[1] = os and os.clock
+				currentFunctions[2] = table and table.insert
+				currentFunctions[3] = table and table.concat
+				currentFunctions[4] = string and string.byte
+				currentFunctions[5] = string and string.char
+				currentFunctions[6] = math and math.floor
+				currentFunctions[7] = debugLibrary and debugLibrary.info
+				currentFunctions[8] = getfenv
+				currentFunctions[9] = pcall
+				currentFunctions[10] = xpcall
+				currentFunctions[11] = typeof
+				currentFunctions[12] = Instance and Instance.new
+				currentFunctions[13] = game and game.GetService
+				currentFunctions[14] = task and task.wait
+				currentFunctions[15] = task and task.spawn
+				currentFunctions[16] = coroutine and coroutine.yield
+				currentFunctions[17] = print
+				currentFunctions[18] = warn
+				currentFunctions[19] = rawequal
+				currentFunctions[20] = buffer and buffer.readu8
+				currentFunctions[21] = buffer and buffer.readu32
+				currentFunctions[22] = buffer and buffer.readstring
+				currentFunctions[23] = bit32 and bit32.bxor
+				currentFunctions[24] = table and table.freeze
+				return currentFunctions
+			end
+			local originalFunctions = captureFunctions()
+			local originalConstructors = {
+				Instance and Instance.new,
+				game and game.GetService,
+				CFrame and CFrame.new,
+				Vector3 and Vector3.new,
+				UDim2 and UDim2.new,
+				Vector2 and Vector2.new,
+				Path2DControlPoint and Path2DControlPoint.new,
+			}
+			local runService = game:GetService("RunService")
+			local heartbeatConnection
+			local elapsedTime = 0
+			local function invalidateAndDisconnect()
+				local tmp109 = weakGuardFlag[1]
+				if tmp109 then
+					tmp109[1] = false
+				end
+				stateA = 4294967296
+				stateB = 4294967296
+				if heartbeatConnection then
+					protectedCall(function()
+						heartbeatConnection:Disconnect()
+					end)
+				end
+				heartbeatConnection = nil
+				originalFunctions = nil
+				originalConstructors = nil
+			end
+			local function failAndDisconnect()
+				invalidateAndDisconnect()
+				raiseError("", 0)
+				local tmp092 = (nil)()
+			end
+			local function failRuntimeTypeCheck()
+				raiseError("", 0)
+				local tmp092 = (nil)()
+			end
+			local function verifyFunctions()
+				local tmp129 = captureFunctions()
+				for tmp060 = 1, 24 do
+					local tmp047 = originalFunctions[tmp060]
+					if tmp047 ~= nil then
+						if not sameValue(tmp129[tmp060], tmp047) then
+							failAndDisconnect()
+						end
+						if getDebugInfo then
+							local tmp069, tmp070 = protectedCall(getDebugInfo, tmp047, "s")
+							if not tmp069 or tmp070 ~= "[C]" then
+								failAndDisconnect()
+							end
+						end
+					end
+				end
+			end
+			local function verifyConstructors()
+				local tmp025 = {
+					Instance and Instance.new,
+					game and game.GetService,
+					CFrame and CFrame.new,
+					Vector3 and Vector3.new,
+					UDim2 and UDim2.new,
+					Vector2 and Vector2.new,
+					Path2DControlPoint and Path2DControlPoint.new,
+				}
+				for tmp061 = 1, 7 do
+					local tmp051 = originalConstructors[tmp061]
+					if not sameValue(tmp051, tmp025[tmp061]) then
+						failAndDisconnect()
+					end
+					if tmp051 ~= nil and getDebugInfo then
+						local tmp016, tmp056 = protectedCall(getDebugInfo, tmp051, "s")
+						if not tmp016 or tmp056 ~= "[C]" then
+							failAndDisconnect()
+						end
+					end
+				end
+			end
+			local function verifyRuntimeTypes()
+				local tmp094 = Instance.new("Folder")
+				local tmp005 = getType(tmp094)
+				tmp094:Destroy()
+				if tmp005 ~= "userdata" then
+					failRuntimeTypeCheck()
+				end
+				local tmp093 = CFrame.new()
+				if getType(tmp093) ~= "userdata" then
+					failRuntimeTypeCheck()
+				end
+				local tmp052 = getType(Vector3.new())
+				if tmp052 ~= "userdata" and tmp052 ~= "vector" then
+					failRuntimeTypeCheck()
+				end
+				if not sameValue(Vector3.new(1, 2, 3), Vector3.new(1, 2, 3)) then
+					failRuntimeTypeCheck()
+				end
+				if
+					typeof(tmp094) ~= "Instance"
+					or typeof(tmp093) ~= "CFrame"
+					or typeof(Vector3.new()) ~= "Vector3"
+					or typeof(game) ~= "Instance"
+				then
+					failRuntimeTypeCheck()
+				end
+				local tmp075 = Enum and Enum["HashAlgorithm"]
+				local tmp017 = tmp075 and tmp075["Sha256"]
+				if tmp017 then
+					if typeof(tmp017) ~= "EnumItem" or tmp017.Name ~= "Sha256" then
+						failRuntimeTypeCheck()
+					end
+				end
+			end
+			verifyFunctions()
+			verifyConstructors()
+			verifyRuntimeTypes()
+			heartbeatConnection = runService.Heartbeat:Connect(function(tmp063)
+				if heartbeatConnection == nil then
+					return
+				end
+				if weakGuardFlag[1] == nil then
+					heartbeatConnection:Disconnect()
+					heartbeatConnection = nil
+					return
+				end
+				elapsedTime = elapsedTime + tmp063
+				if elapsedTime < 1 then
+					return
+				end
+				elapsedTime = 0
+				local tmp083, tmp099 = protectedCall(function()
+					verifyFunctions()
+					verifyConstructors()
+					verifyRuntimeTypes()
+				end)
+				if not tmp083 then
+					protectedCall(invalidateAndDisconnect)
+					warn("DETECT")
+				end
+			end)
+			if not (heartbeatConnection ~= nil and typeof(heartbeatConnection) == "RBXScriptConnection") then
+				failAndDisconnect()
+			end
+			local derivedSeedA = 3015579738
+			local derivedSeedB = (444028354 + 0xE2)
+			local seedIndices = { 2, 3, 4, 5, 6, 9, 10, 16 }
+			for tmp127 = 1, 8 do
+				local tmp041 = seedIndices[tmp127]
+				if getType(originalFunctions[tmp041]) ~= "function" then
+					failAndDisconnect()
+				end
+				derivedSeedA = (derivedSeedA * 1664525 + tmp041 * 918273) % 4294967296
+				derivedSeedB = (derivedSeedB * 1013905 + tmp041 * 771199) % 4294967296
+			end
+			derivedSeedA = (derivedSeedA * 1664525 + 777111) % 4294967296
+			derivedSeedB = (derivedSeedB * 1013905 + 333777) % 4294967296
+			return derivedSeedA, derivedSeedB, heartbeatConnection
+		end)
+		if not monitorStarted or getType(monitorSeedA) ~= "number" then
+			raiseError("V3", 0)
+		end
+		return monitorSeedA, monitorSeedB, monitorConnection
+	end
+
+	local monitorA, monitorB, connection = startRuntimeMonitor()
+	local mixedStateA = bit32.bxor(stateA, monitorA)
+	local mixedStateB = bit32.bxor(stateB, monitorB)
+	if
+		mixedStateA > 4294967295
+		or mixedStateB > 4294967295
+		or failureAccumulator ~= 0
+		or stateA ~= 338614895
+		or stateB ~= 2817589092
+		or monitorA ~= 2397918364
+		or monitorB ~= 2291160238
+	then
+		guardFlag[1] = false
+		if connection then
+			connection:Disconnect()
+		end
+		error("V3: environment checks failed", 0)
+	end
+
+	local handle = {}
+	function handle.isAlive()
+		return guardFlag[1] == true
+	end
+	function handle.assertAlive()
+		if not handle.isAlive() then
+			error("V3: monitor reported tampering", 0)
+		end
+	end
+	function handle.stop()
+		guardFlag[1] = false
+		if connection then
+			connection:Disconnect()
+			connection = nil
+		end
+	end
+	return handle
+end
+
+local started, result = pcall(AntiTamper.start)
+if started then
+	AntiTamper.guard = result
+	print("PASS")
+else
+	warn("DETECT")
+end
+
+return AntiTamper

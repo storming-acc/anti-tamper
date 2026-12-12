@@ -1,0 +1,801 @@
+local function checkEnvironmentGuard(n, a)
+    local envFn, getfenvRef
+    if n and a and n * a ~= 0 then
+        if (n * 336 + a) % 5184760 == 1879020 then
+            envFn, getfenvRef = getfenv(), getfenv
+        end
+    end
+    return envFn, getfenvRef
+end
+
+local function bootstrapApis(rawBlob, envGuardFn)
+    local magic = 65536
+    local env, getfenvRef = envGuardFn(magic * 5 + 447818, 549692)
+    if not env then
+        return nil
+    end
+
+    local debugLib = env["debug"]
+    local debugInfo = debugLib and debugLib["info"]
+    local typeFn = env["type"]
+    local rawgetFn = env["rawget"]
+
+    local tableLib = env["table"]
+    local tableCreate = (typeFn(tableLib) == "table") and rawgetFn(tableLib, "create")
+    local bufferLib = env["buffer"]
+    local bufferReadU32 = (typeFn(bufferLib) == "table") and rawgetFn(bufferLib, "readu32")
+    local stringLib = env["string"]
+    local stringSub = (typeFn(stringLib) == "table") and rawgetFn(stringLib, "sub")
+
+    local watched = {
+        typeFn,
+        rawgetFn,
+        getfenvRef,
+        tableCreate,
+        bufferReadU32,
+        stringSub,
+    }
+
+    local valid = debugInfo ~= nil and typeFn(debugInfo) == "function"
+    if valid then
+        local order = magic * 2 - 42893
+        while order > 0 do
+            local idx = order % 8
+            order = (order - idx) / 8
+            local fn = watched[idx]
+            if not fn or typeFn(fn) ~= "function" then
+                valid = false
+            else
+                local src, line = debugInfo(fn, "sl")
+                valid = valid and src ~= nil and #src == 3 and stringSub(src, 2, 2) == "C" and line == -1
+            end
+        end
+    end
+
+    return valid
+end
+
+local function deriveStage2Keys(blob, F4, F40, F22)
+    local d = table.create(8, 0)
+
+    local function probeCoroutineAndMetatable()
+        local coroLib = coroutine
+        local coroWrap = coroLib and coroLib.wrap
+        local tostringFn = tostring
+
+        local t, H, QHash, N, p = 0, 0, 0, 0, 0
+        local wrapIsC, tostringIsC = 0, 0
+
+        if coroWrap and type(coroWrap) == "function" then
+            local src, line = debug.info(coroWrap, "sl")
+            if src == "[C]" and line == -1 then
+                wrapIsC = 1
+            end
+        end
+
+        if tostringFn and type(tostringFn) == "function" then
+            local src, line = debug.info(tostringFn, "sl")
+            if src == "[C]" and line == -1 then
+                tostringIsC = 1
+            end
+        end
+
+        if coroWrap then
+            local overflowFn
+            overflowFn = function(depth)
+                t = depth
+                return coroWrap(overflowFn)(depth + 1)
+            end
+            local ok, err = pcall(overflowFn, 1)
+            if not ok and err ~= nil then
+                local tail = string.sub(tostring(err), -16)
+                local h = 67010999
+                for i = 1, #tail do
+                    h = (h * 2353 + string.byte(tail, i)) % F4
+                end
+                QHash = h
+            end
+
+            local mt = {}
+            mt.__index = function(tbl, key)
+                H = H + 1
+                return tbl[key]
+            end
+            local proxy = setmetatable({}, mt)
+            pcall(function()
+                return proxy[F40]
+            end)
+
+            if t >= 146 and t <= 200 and tostringFn then
+                local probeFn
+                probeFn = function(depth)
+                    if depth <= 0 then
+                        return tostringFn(522005)
+                    end
+                    return coroWrap(probeFn)(depth - 1)
+                end
+                local ok2, res = pcall(probeFn, t - 1)
+                if ok2 and type(res) == "string" then
+                    for i = 1, #res do
+                        N = N + string.byte(res, i)
+                    end
+                end
+                local ok3 = pcall(probeFn, t)
+                if not ok3 then
+                    p = 1
+                end
+            end
+        end
+
+        local depthInRange = (t >= 146 and t <= 200) and 1 or 0
+        local s = 97712701
+        local R, S = 71721, 162608
+        s = (s * R + S + (t - H) * 25565) % F4
+        s = (s * R + S + depthInRange * 58827 + wrapIsC * 40961 + tostringIsC * 16447) % F4
+        s = (s * R + S + (QHash % F40)) % F4
+        s = (s * R + S + N * 56037) % F4
+        s = (s * R + S + p * 1875) % F4
+        return bit32.bxor(s, 131714293) % F4
+    end
+
+    local function probeStandardLibraries()
+        local mod = F4 // 4
+        local QHash, S, N = 9238329, 3057, 31967
+        local s, R, h = 24380613, 127755, 131868
+        local pFrozen, pNoMt, pAllC = 6357, 13261, 6057
+
+        local function auditLib(lib, h1, h2, h3)
+            local isFrozenFlag = (lib and table.isfrozen(lib)) and pFrozen or 0
+            local noMtFlag = (lib and getmetatable(lib) == nil) and pNoMt or 0
+            local nonC, xorAcc, sumAcc = 0, 0, 0
+            if lib then
+                local k, v = next(lib)
+                for _ = 1, 96 do
+                    if not k then
+                        break
+                    end
+                    if type(v) == "function" then
+                        local src, line = debug.info(v, "sl")
+                        if src ~= "[C]" or line ~= -1 then
+                            nonC = nonC + 1
+                        end
+                    end
+                    local kh = QHash
+                    for i = 1, #k do
+                        kh = (bit32.bxor(kh, string.byte(k, i)) * S + N) % mod
+                    end
+                    if kh == h1 or kh == h2 or kh == h3 then
+                        xorAcc = bit32.bxor(xorAcc, kh)
+                        sumAcc = (sumAcc + kh) % mod
+                    end
+                    k, v = next(lib, k)
+                end
+            end
+            local allCFlag = (lib and nonC == 0) and pAllC or 0
+            s = (s * R + h + (bit32.bxor(xorAcc, sumAcc) % F40) + isFrozenFlag + noMtFlag + allCFlag) % F4
+        end
+
+        auditLib(bit32, 64363569, 14115839, 56443269)
+        auditLib(string, 17661821, 64677932, 33935000)
+        auditLib(os, 53580641, 1243986, 12135852)
+        auditLib(table, 48311560, 20454152, 58638283)
+
+        local ok, err = pcall(tostring)
+        local errLen = (not ok and type(err) == "string") and #err or 0
+        s = (s * R + h + errLen * 2645) % F4
+        return bit32.bxor(s, 146687123) % F4
+    end
+
+    local vProbe = probeCoroutineAndMetatable()
+    local mProbe = probeStandardLibraries()
+    return vProbe, mProbe, d
+end
+
+local WATCHED_APIS = {
+    { "table", "create" },
+    { "table", "concat" },
+    { "coroutine", "wrap" },
+    { "coroutine", "resume" },
+    { "", "getmetatable" },
+    { "coroutine", "status" },
+    { "string", "byte" },
+    { "math", "sinh" },
+    { "math", "max" },
+    { "table", "isfrozen" },
+    { "", "pcall" },
+    { "table", "clear" },
+    { "", "print" },
+    { "bit32", "bxor" },
+    { "string", "sub" },
+    { "math", "cosh" },
+    { "table", "move" },
+    { "bit32", "bnot" },
+    { "", "debug" },
+    { "math", "rad" },
+    { "table", "unpack" },
+    { "math", "asin" },
+    { "coroutine", "create" },
+    { "buffer", "readi32" },
+    { "buffer", "readu8" },
+    { "math", "sign" },
+    { "math", "sin" },
+    { "buffer", "tostring" },
+    { "buffer", "len" },
+    { "bit32", "rshift" },
+    { "", "tostring" },
+    { "bit32", "lrotate" },
+}
+
+local API_MODE = {
+    [1] = 1, [2] = 2, [3] = 2, [4] = 1, [5] = 1, [6] = 1, [7] = 1, [8] = 1,
+    [9] = 1, [10] = 1, [11] = 1, [12] = 1, [14] = 1, [15] = 1, [16] = 1, [17] = 1,
+    [18] = 1, [20] = 1, [21] = 2, [22] = 1, [23] = 1, [24] = 1, [25] = 1, [26] = 1,
+    [27] = 1, [28] = 1, [29] = 1, [30] = 1, [31] = 1, [32] = 1,
+}
+
+local function buildEnvironmentGuard(F, Q, W)
+    if not table.isfrozen(Q) then
+        table.freeze(Q)
+    end
+    if not table.isfrozen(Q) or getmetatable(Q) ~= nil then
+        return false
+    end
+
+    F[30], F[33] = debug.info(F[21], "ls")
+
+    local function checkFunctionMeta(fn, expectedArity, s1, s2, s3, s4)
+        local line, arity, isVararg, fnRef = debug.info(fn, "las")
+        local errMask = 0
+        if arity ~= expectedArity then
+            errMask = bit32.bor(errMask, s1)
+        end
+        if isVararg ~= false then
+            errMask = bit32.bor(errMask, s2)
+        end
+        if not rawequal(fnRef, F[33]) then
+            errMask = bit32.bor(errMask, s3)
+        end
+        if line ~= F[30] then
+            errMask = bit32.bor(errMask, s4)
+        end
+        return errMask
+    end
+
+    local metaErrors = bit32.bor(
+        checkFunctionMeta(F[21], 0, 20504335, 225819669, 57073265, 229196067),
+        checkFunctionMeta(W.G, 2, 30935483, 220262625, 219010253, 260764639),
+        checkFunctionMeta(W.D, 5, 153376423, 20274669, 196486761, 119333851)
+    )
+
+    local f5Delta = bit32.bxor(F[5], 927218)
+    F[12] = bit32.bxor(91521409, f5Delta)
+    F[28] = bit32.bxor(126610669, f5Delta)
+    F[36] = bit32.bxor(33293147, F[12])
+    if metaErrors ~= 0 then
+        F[16] = F[16] + 2
+    end
+    F[27] = bit32.bxor(91521968, F[12])
+    F[17] = bit32.bxor(126610953, F[28])
+    F[34] = bit32.bxor(76054717, F[36])
+
+    F[16] = 59355392
+    F[32] = 116064355
+
+    local env = Q[9]
+    local envMt = getmetatable(env)
+    local deltaA, deltaB = 2, 768
+
+    local debugTbl = env["debug"]
+    local debugInfoFn = (debugTbl and type(debugTbl) == "table") and rawget(debugTbl, "info") or nil
+    if not debugInfoFn or type(debugInfoFn) ~= "function" then
+        F[16] = F[16] + deltaA
+    end
+
+    local envIndex = (envMt == nil) and env or (type(envMt) == "table" and rawget(envMt, "__index") or nil)
+    if envMt ~= nil and (envIndex == nil or type(envIndex) ~= "table") then
+        F[32] = F[32] + deltaB
+    end
+    if envIndex == nil or not rawequal(getmetatable(envIndex), nil) or (getfenv ~= nil and not rawequal(getfenv(0), env)) then
+        F[16] = F[16] + deltaA
+    end
+
+    local function resolveApi(idx)
+        local entry = WATCHED_APIS[idx]
+        local ns, key = entry[1], entry[2]
+        if #ns == 0 then
+            return env, (envMt == nil and rawget(env, key) or env[key]), ns, key
+        end
+        local container = env[ns]
+        if container ~= nil and type(container) == "table" then
+            return container, rawget(container, key), ns, key
+        end
+        return container, nil, ns, key
+    end
+
+    local baseline = {}
+    for idx = 1, 32 do
+        local container, apiFn, ns, key = resolveApi(idx)
+        baseline[idx] = apiFn
+        local mode = API_MODE[idx]
+
+        if envMt ~= nil and envIndex ~= nil and type(envIndex) == "table" then
+            local targetKey = (#ns == 0) and key or ns
+            local rawEnvVal = rawget(env, targetKey)
+            if rawEnvVal ~= nil and envIndex[targetKey] ~= nil and not rawequal(rawEnvVal, envIndex[targetKey]) then
+                F[32] = F[32] + deltaB
+            end
+        end
+
+        if mode and #ns > 0 and container ~= nil and getmetatable(container) ~= nil then
+            F[32] = F[32] + deltaB
+        end
+
+        if mode == 1 then
+            if apiFn == nil or type(apiFn) ~= "function" or not debugInfoFn or not rawequal(debugInfoFn(apiFn, "s"), "[C]") then
+                F[16] = F[16] + deltaA
+            end
+        elseif mode == 2 then
+            if container == nil or not table.isfrozen(container) then
+                F[32] = F[32] + deltaB
+            elseif apiFn ~= nil and type(apiFn) == "function" then
+                if not debugInfoFn or not rawequal(debugInfoFn(apiFn, "s"), "[C]") then
+                    F[16] = F[16] + deltaA
+                end
+            end
+        elseif apiFn ~= nil and type(apiFn) == "function" and debugInfoFn then
+            local present = false
+            if #ns > 0 then
+                present = container ~= nil and table.isfrozen(container)
+            elseif envIndex ~= nil and type(envIndex) == "table" then
+                present = table.isfrozen(envIndex) and envIndex[key] ~= nil
+            end
+            if present and not rawequal(debugInfoFn(apiFn, "s"), "[C]") then
+                F[16] = F[16] + deltaA
+            end
+        end
+    end
+
+    F[14] = { baseline, env, envMt, WATCHED_APIS }
+    table.freeze(F[14])
+    if not rawequal(getmetatable(F[14]), nil) or not table.isfrozen(F[14]) then
+        F[32] = F[32] + deltaB
+    end
+
+    F[31] = function(apiIdx, expectedVal, actualVal, auxTable)
+        local _, apiFn = resolveApi(apiIdx)
+        if not rawequal(getmetatable(F[14]), nil) or not rawequal(apiFn, baseline[apiIdx]) then
+            return false
+        end
+        if (auxTable and not table.isfrozen(auxTable)) or not table.isfrozen(F[14]) then
+            return false
+        end
+        if not (getfenv == nil or rawequal(getfenv(0), env)) then
+            return false
+        end
+        if debugInfoFn and API_MODE[apiIdx] then
+            if apiFn ~= nil and type(apiFn) == "function" then
+                if not rawequal(debugInfoFn(apiFn, "s"), "[C]") then
+                    return false
+                end
+            elseif API_MODE[apiIdx] ~= 2 then
+                return false
+            end
+        end
+        if not rawequal(expectedVal, actualVal) or (F[16] + F[32]) ~= 175419747 then
+            return false
+        end
+        if not rawequal(envMt, getmetatable(env)) then
+            return false
+        end
+        return true
+    end
+
+    return true
+end
+
+local function verifyPrototypeAndSlice(F, W, sliceIdx, proto, chunkMeta)
+    local bitXor = bit32.bxor
+    local bitOr = bit32.bor
+    local bitLRot = bit32.lrotate
+    local readU32 = buffer.readu32
+
+    local tamperFlags = 0
+    local sliceHash = 0
+
+    local selfLine, selfArity, selfVararg, selfSource, selfFn = debug.info(1, "lasf")
+    if not rawequal(selfFn, W.O) or not rawequal(selfSource, F[33]) or selfVararg ~= false or selfLine ~= F[30] or selfArity ~= 3 then
+        tamperFlags = bitOr(tamperFlags, 111144087)
+    end
+
+    if sliceIdx and sliceIdx >= 1 then
+        local totalInsns = #proto[17] // 4
+        local startIdx = (sliceIdx - 1) * 16 + 1
+        local endIdx = sliceIdx * 16
+        if endIdx > totalInsns then
+            endIdx = totalInsns
+        end
+
+        local constTagMap = proto[16]
+        local constBuf = proto[8]
+        local keyA = proto[1]
+        local keyB = proto[22]
+        local constXor = proto[20]
+        local constCheckTable = proto[30]
+        if F[9] then
+            keyA = bitXor(keyA, F[23])
+            keyB = bitXor(keyB, F[26])
+        end
+
+        local slot1 = constTagMap and constTagMap[1]
+        local slot2 = constTagMap and constTagMap[2]
+        local slot3 = constTagMap and constTagMap[3]
+        local slot4 = constTagMap and constTagMap[4]
+
+        local function mixConstant(acc, kIdx, val, rotA, rotB)
+            if kIdx and constBuf then
+                local off = (kIdx - 1) * 12
+                local w0 = readU32(constBuf, off + 4)
+                local w1 = readU32(constBuf, off)
+                local w2 = readU32(constBuf, off + 8)
+                acc = bitXor(acc, bitLRot(w0, rotA), bitLRot(w1, rotB), bitLRot(w2, 14), (kIdx * 62041) % F[22])
+
+                local masked = bitXor(w2, constXor)
+                local aux = 0
+                if masked ~= 0 then
+                    local entry = constCheckTable and rawget(constCheckTable, masked)
+                    if not entry then
+                        tamperFlags = bitOr(tamperFlags, 195918405)
+                        return acc
+                    end
+                    aux = bitXor(entry, 2022328699)
+                end
+
+                local K = 4105154573
+                local m = bitXor(keyA, (kIdx * 3471) % F[22], aux, 4066465271)
+                local f = bitXor(bitLRot(bitXor(keyB, aux), 11) + K, 0)
+                m = bitXor(bit32.rrotate(m, 8) + f, K)
+                f = bitXor(bitLRot(f, 3), m)
+                m = bitXor(bit32.rrotate(m, 8) + f, 380962599)
+                f = bitXor(bitLRot(f, 3), m)
+                local maskLo = bitXor(m + f, bit32.rrotate(m, 13))
+                m = bitXor(bit32.rrotate(m, 8) + f, K)
+                f = bitXor(bitLRot(f, 3), m)
+                local maskHi = bitXor(m + f, bit32.rrotate(f, 13))
+
+                local lo = bitXor(w0, maskLo)
+                local hi = bitXor(w1, maskHi)
+                local sign = hi >= 2 ^ 31 and -1 or 1
+                local exp = (hi // 2 ^ 20) % 2048
+                local frac = (hi % 2 ^ 20) * 2 ^ 32 + lo
+                local decoded
+                if exp == 0 then
+                    decoded = frac == 0 and (sign * 0) or (sign * (frac * 2 ^ -52) * 2 ^ -1022)
+                elseif exp == 2047 then
+                    decoded = frac == 0 and (sign / 0) or (0 / 0)
+                else
+                    decoded = sign * (1 + frac * 2 ^ -52) * 2 ^ (exp - 1023)
+                end
+                if (val ~= decoded and not (val ~= val and decoded ~= decoded)) or (val == 0 and decoded == 0 and (1 / val) ~= (1 / decoded)) then
+                    tamperFlags = bitOr(tamperFlags, 196257505)
+                end
+                return acc
+            else
+                if val == true then
+                    acc = bitXor(acc, bitLRot(191579503, rotA))
+                elseif val == false then
+                    acc = bitXor(acc, bitLRot(107131907, rotA))
+                elseif type(val) == "number" then
+                    if val == val and val >= -(F[4] - 1) and val <= (F[4] - 1) and (val % 1) == 0 then
+                        acc = bitXor(acc, bitLRot(val < 0 and (val + F[22]) or val, rotA), 123528057)
+                    else
+                        tamperFlags = bitOr(tamperFlags, 115256511)
+                    end
+                elseif val ~= nil and type(val) ~= "table" then
+                    tamperFlags = bitOr(tamperFlags, 87610131)
+                end
+                return acc
+            end
+        end
+
+        sliceHash = 346483549
+        for i = startIdx, endIdx do
+            local insnHash = bitXor(
+                (i * 25087) % F[22],
+                bitLRot(proto[17][i * 4 - 1], 29),
+                bitLRot(proto[17][i * 4 - 2], 26),
+                bitLRot(proto[17][i * 4 - 3], 18),
+                bitLRot(proto[17][i * 4], 23)
+            )
+            if proto[5] then
+                insnHash = bitXor(insnHash, bitLRot(proto[5][i], 17))
+            end
+
+            local k1, v1 = slot1 and rawget(slot1, i), rawget(proto[11], i)
+            if k1 or v1 ~= nil then
+                insnHash = mixConstant(insnHash, k1, v1, 10, 8)
+            end
+            local k2, v2 = slot2 and rawget(slot2, i), rawget(proto[15], i)
+            if k2 or v2 ~= nil then
+                insnHash = mixConstant(insnHash, k2, v2, 12, 22)
+            end
+            local k3, v3 = slot3 and rawget(slot3, i), rawget(proto[3], i)
+            if k3 or v3 ~= nil then
+                insnHash = mixConstant(insnHash, k3, v3, 2, 15)
+            end
+            local k4, v4 = slot4 and rawget(slot4, i), rawget(proto[26], i)
+            if k4 or v4 ~= nil then
+                insnHash = mixConstant(insnHash, k4, v4, 16, 20)
+            end
+            sliceHash = bitXor(bitLRot(sliceHash, 21), insnHash)
+        end
+    end
+
+    if chunkMeta then
+        local src, line, arity, isVararg = debug.info(proto[4], "sla")
+        if not isVararg or arity ~= 3 or line ~= F[30] or not rawequal(src, F[33]) then
+            tamperFlags = bitOr(tamperFlags, 163042403)
+        end
+
+        local guardedTbl = proto[27]
+        local guardedMt = getmetatable(guardedTbl)
+        local idxFn = guardedMt and rawget(guardedMt, "__index")
+        if not guardedMt or not table.isfrozen(guardedTbl) or not table.isfrozen(guardedMt) or type(idxFn) ~= "function" then
+            tamperFlags = bitOr(tamperFlags, 136225763)
+        else
+            local iArity, iVararg, iSrc, iLine = debug.info(idxFn, "asl")
+            if iArity ~= 2 or iLine ~= F[30] or not rawequal(iSrc, F[33]) or iVararg ~= false then
+                tamperFlags = bitOr(tamperFlags, 136225763)
+            end
+        end
+
+        if chunkMeta[31] and chunkMeta[43] and chunkMeta[42] then
+            if chunkMeta[31] > 0 and chunkMeta[43] > 0 and chunkMeta[42] >= chunkMeta[43] then
+                local subProto = chunkMeta[44] and chunkMeta[44][chunkMeta[31]]
+                if subProto and subProto[5] ~= nil then
+                    local acc = 0
+                    for idx = chunkMeta[43], chunkMeta[42] do
+                        local base = idx * 4
+                        acc = bitXor(
+                            acc,
+                            bitLRot(chunkMeta[41][base], 25),
+                            (idx * 51063 + 142160155) % F[22],
+                            bitLRot(chunkMeta[41][base - 2], 5),
+                            bitLRot(chunkMeta[41][base - 3], 27),
+                            bitLRot(chunkMeta[41][base - 1], 19)
+                        )
+                    end
+                    if acc ~= subProto[5] then
+                        tamperFlags = bitOr(tamperFlags, 150424133)
+                    end
+                else
+                    tamperFlags = bitOr(tamperFlags, 156382945)
+                end
+            end
+        end
+
+        local dispatchTbl = proto[12]
+        if not dispatchTbl or not table.isfrozen(dispatchTbl) then
+            tamperFlags = bitOr(tamperFlags, 104997681)
+        else
+            local expectedHandlers = {
+                { 55584, 5 },
+                { 55377, 4 },
+                { 19862, 3 },
+                { 987, 6 },
+                { 9306, -3 },
+            }
+            for i = 1, 5 do
+                local key, expected = expectedHandlers[i][1], expectedHandlers[i][2]
+                local hSrc, hArity, hVararg, hLine = debug.info(rawget(dispatchTbl, key), "sal")
+                if hArity ~= (expected < 0 and -expected or expected) or not rawequal(hSrc, F[33]) or hVararg ~= (expected < 0) or hLine ~= F[30] then
+                    tamperFlags = bitOr(tamperFlags, 125820111)
+                    break
+                end
+            end
+        end
+    end
+
+    return bitXor(sliceHash, tamperFlags)
+end
+
+local function verifyRuntimeCallStack(F, W, proto, apiSnapshot, fnTable, fnKey, callerExpectedArity, callerFn)
+    local maskA, maskB, stateHash = 0, 0, 196366861
+
+    local s4, l4, a4, v4, f4 = debug.info(4, "flas")
+    if l4 == F[30] and rawequal(f4, F[33]) and rawequal(s4, apiSnapshot[32]) and v4 and a4 == 0 then
+        stateHash = (stateHash * 103623 + 9507 + 63906) % F[4]
+    else
+        maskB = bit32.bor(maskB, 96549889)
+        stateHash = (stateHash * 103623 + 9507 + 25109) % F[4]
+    end
+
+    local s1, l1, f1, a1, v1 = debug.info(1, "slfa")
+    if v1 == false and rawequal(s1, F[33]) and l1 == F[30] and a1 == 8 and rawequal(f1, W.J) then
+        stateHash = (stateHash * 76601 + 67751 + 36670) % F[4]
+    else
+        maskA = bit32.bor(maskA, 139140041)
+        stateHash = (stateHash * 76601 + 67751 + 49465) % F[4]
+    end
+
+    local a2, v2, f2, s2, l2 = debug.info(2, "afsl")
+    if v2 == false and rawequal(s2, F[33]) and l2 == F[30] and rawequal(f2, callerFn) and a2 == callerExpectedArity then
+        stateHash = (stateHash * 128157 + 106875 + 40450) % F[4]
+    else
+        maskA = bit32.bor(maskA, 68150967)
+        stateHash = (stateHash * 128157 + 106875 + 40933) % F[4]
+    end
+
+    local l3, s3, a3, f3, v3 = debug.info(3, "lsfa")
+    if rawequal(f3, fnTable[fnKey]) and v3 == false and l3 == F[30] and rawequal(s3, F[33]) and a3 == 2 then
+        stateHash = (stateHash * 97849 + 42927 + 9534) % F[4]
+    else
+        maskA = bit32.bor(maskA, 118068395)
+        stateHash = (stateHash * 97849 + 42927 + 54481) % F[4]
+    end
+
+    if not table.isfrozen(proto[17]) then
+        maskB = bit32.bor(maskB, 134429025)
+    end
+
+    local sliceChecksums = proto[10]
+    if sliceChecksums and #sliceChecksums > 0 then
+        local oLine, oSrc, oArity, oVararg = debug.info(W.O, "lsa")
+        if oVararg ~= false or oArity ~= 3 or oLine ~= F[30] or not rawequal(oSrc, F[33]) then
+            maskB = bit32.bor(maskB, 124319757)
+        end
+        local sliceIdx = 1
+        local actualHash = verifyPrototypeAndSlice(F, W, sliceIdx, proto, apiSnapshot)
+        local expectedHash = bit32.bxor(sliceChecksums[sliceIdx], (proto[28] * 44901 + sliceIdx * 54563) % F[22])
+        if actualHash == expectedHash and maskB == 0 then
+            stateHash = (stateHash * 125395 + 76151 + 24838) % F[4]
+        else
+            maskB = bit32.bor(maskB, 105616971)
+            stateHash = (stateHash * 125395 + 76151 + 61777) % F[4]
+        end
+    else
+        maskB = bit32.bor(maskB, 157356321)
+    end
+
+    return maskA, maskB, stateHash
+end
+
+local function checkVmInlineGuards(F, W, envRef, selfFn, proto, poisonFn)
+    local guardD = bit32.bxor(F[16] or 59355392, F[32] or 116064355, 90354019)
+    if not rawequal(getmetatable(F[14]), nil) or not rawequal(rawget(_G, ""), nil) then
+        guardD = bit32.bor(guardD, 284449655)
+    end
+    if not rawequal(envRef, rawget) or type(buffer.fromstring) ~= "function" then
+        guardD = bit32.bor(guardD, 284449655)
+    end
+
+    local a, v, s, l = debug.info(selfFn, "als")
+    local guardU = 30086213
+    if v ~= false or not rawequal(s, F[33]) or l ~= F[30] or a ~= 4 then
+        guardU = bit32.bxor(guardU, 214316809)
+    end
+
+    if bit32.bxor(F[16] or 59355392, F[32] or 116064355, 90354019) ~= 0 or not rawequal(getmetatable(F[14]), nil) or not table.isfrozen(F[14]) then
+        guardD = bit32.bor(guardD, 457996287)
+    end
+
+    if not rawequal(string.byte, F[15]["byte"]) then
+        guardD = bit32.bor(guardD, 391566926)
+    end
+
+    if guardD ~= 0 then
+        local insnBuf = proto[18]
+        if insnBuf then
+            local H = 4943566 * 89 - 6
+            local len = buffer.len(insnBuf)
+            for off = 0, len - 4, 4 do
+                H = (H * (24743 * 73 + 10) + (751522050 - 63)) % F[22]
+                buffer.writeu32(insnBuf, off, H)
+            end
+            local rem = len % 4
+            if rem > 0 then
+                buffer.fill(insnBuf, len - rem, H % 256, rem)
+            end
+        end
+        if poisonFn then
+            poisonFn()
+        end
+        local dead = false
+        dead()
+    end
+end
+
+local function probeLoaderCoroutineAndKeys(F)
+    local depth = 0
+    local overflow
+    overflow = function(d)
+        depth = d
+        return overflow(d + 1) + 0
+    end
+
+    local ok, err = pcall(coroutine.wrap, function()
+        pcall(overflow, 1)
+    end)
+    if ok and err ~= nil then
+        pcall(coroutine.resume, err)
+    end
+
+    local validDepth = (depth >= 19894 and depth <= 20010) and 1 or 0
+
+    local dbg = rawget(_G, "debug")
+    local dbgInfo = (type(dbg) == "table") and dbg["info"] or nil
+    local okTostr, tostrErr = pcall(tostring)
+    local seedStr = (not okTostr and type(tostrErr) == "string") and tostrErr or "info"
+    local isCDebug = (not okTostr) and (dbg == nil or (dbgInfo ~= nil and rawequal(dbgInfo(pcall, "s"), "[C]")))
+
+    local p = 184887725
+    for i = 1, #seedStr do
+        p = (p * 41465 + string.byte(seedStr, i)) % F[4]
+    end
+    F[18] = bit32.bxor(p, isCDebug and 2838192871 or 301433255)
+
+    return validDepth, F[18]
+end
+
+local function tamperInstructionAndHash(insnArray, idx, newW1, newW2, newW3, newW4, protoMap, protoId)
+    local oldW1 = insnArray[idx * 4 - 1]
+    local oldW2 = insnArray[idx * 4 - 2]
+    local oldW3 = insnArray[idx * 4 - 3]
+    local oldW4 = insnArray[idx * 4]
+    insnArray[idx * 4 - 1] = newW1
+    insnArray[idx * 4 - 2] = newW2
+    insnArray[idx * 4 - 3] = newW3
+    insnArray[idx * 4] = newW4
+    local entry = protoMap and protoMap[protoId]
+    if entry and entry[5] ~= nil then
+        local oldHash = bit32.bxor(oldW1, oldW2, oldW3, oldW4)
+        local newHash = bit32.bxor(newW1, newW2, newW3, newW4)
+        entry[5] = bit32.bxor(entry[5], oldHash, newHash)
+    end
+end
+
+local function tamperResponse(seedA, seedB, printMode, returnMode, auxStr)
+    local prefixes = { "irlimx", "ufsufsefequx", "utultv", "ume " }
+    local d = bit32.lrotate(bit32.bxor(seedA, 112195759, printMode * 5157), 7)
+    local L = bit32.lrotate(bit32.bxor(seedB, 158459957, #auxStr * 29507), 15)
+    local state = {}
+    for i = 1, 8 do
+        state[i] = bit32.bxor(d, L + i * 6009) % 131071
+    end
+    local r = bit32.bxor(d, L) % 131071
+    r = (r + state[1] + state[2] + state[3] + state[4]) % 131071
+
+    if printMode == 1 or printMode == 2 or printMode == 3 then
+        local env = _G
+        if env ~= nil then
+            local printFn = rawget(env, "print")
+            if type(printFn) == "function" then
+                pcall(printFn, prefixes[(r % 4) + 1] .. " " .. tostring(r))
+            end
+        end
+    end
+
+    if returnMode <= 0 then
+        return nil
+    elseif returnMode == 1 then
+        return r
+    elseif returnMode == 2 then
+        return prefixes[(r % 4) + 1] .. " " .. tostring(r)
+    elseif returnMode == 3 then
+        return { gynn6v = (r + 3) % 131071, s6x41xb = prefixes[((r + 1) % 4) + 1] }
+    else
+        return (r % 2) == 0
+    end
+end
+
+return {
+    checkEnvironmentGuard = checkEnvironmentGuard,
+    bootstrapApis = bootstrapApis,
+    deriveStage2Keys = deriveStage2Keys,
+    buildEnvironmentGuard = buildEnvironmentGuard,
+    verifyPrototypeAndSlice = verifyPrototypeAndSlice,
+    verifyRuntimeCallStack = verifyRuntimeCallStack,
+    checkVmInlineGuards = checkVmInlineGuards,
+    probeLoaderCoroutineAndKeys = probeLoaderCoroutineAndKeys,
+    tamperInstructionAndHash = tamperInstructionAndHash,
+    tamperResponse = tamperResponse,
+}

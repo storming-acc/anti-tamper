@@ -1,0 +1,771 @@
+local sealToken = "ba1770879"
+
+local _type = type
+local _select = select
+local _pcall = pcall
+local _xpcall = xpcall
+local _error = error
+local _rawget = rawget
+local _rawset = rawset
+local _rawequal = rawequal
+local _setmetatable = setmetatable
+local _getmetatable = getmetatable
+local _tostring = tostring
+local _tonumber = tonumber
+local _getfenv = getfenv
+local _string = string
+local _table = table
+local _math = math
+local _byte = _string.byte
+local _char = _string.char
+local _sub = _string.sub
+local _gsub = _string.gsub
+local _find = _string.find
+local _concat = _table.concat
+local _floor = _math.floor
+local _unpack = unpack or _table.unpack
+local _debug = debug
+local _clock = os and os.clock
+
+local nativeWatchlist = {
+    _type, _select, _pcall, _xpcall, _error,
+    _rawget, _rawset, _rawequal, _setmetatable, _getmetatable,
+    _tostring, _tonumber, _byte, _char, _sub,
+    _gsub, _concat, _floor, _unpack,
+}
+
+local getinfoFlag = (_debug and _debug.getinfo) and "S" or "s"
+
+local function getFuncSource(fn, getinfo)
+    if not getinfo then
+        return nil
+    end
+    local ok, info = _pcall(getinfo, fn, getinfoFlag)
+    if not ok then
+        return nil
+    end
+    if _type(info) == "table" then
+        if info.what == "C" then
+            return "[C]"
+        end
+        return info.short_src or ""
+    end
+    if _type(info) == "string" then
+        return info
+    end
+    return nil
+end
+
+local function checkNativeGlobals(getinfo)
+    if not getinfo then
+        return 0
+    end
+    local bad = 0
+    for i = 1, #nativeWatchlist do
+        if getFuncSource(nativeWatchlist[i], getinfo) ~= "[C]" then
+            bad = bad + 1
+        end
+    end
+    return bad
+end
+
+local function checkDebugHook()
+    if not _debug then
+        return 0
+    end
+    local gethook = _debug.gethook
+    if gethook == nil then
+        return 0
+    end
+    local ok, fn, mask = _pcall(gethook)
+    if not ok then
+        return 1
+    end
+    if fn ~= nil or (mask ~= nil and mask ~= "" and mask ~= 0) then
+        return 2
+    end
+    return 0
+end
+
+local function checkGlobalIdentity()
+    local bad = 0
+    if _type ~= type then bad = bad + 1 end
+    if _select ~= select then bad = bad + 1 end
+    if _pcall ~= pcall then bad = bad + 1 end
+    if _tostring ~= tostring then bad = bad + 1 end
+    if _tonumber ~= tonumber then bad = bad + 1 end
+    if _debug ~= debug then bad = bad + 1 end
+    return bad
+end
+
+local suspiciousSources = {
+    "envlog",
+    "harness",
+    "devirt",
+    "deobfusc",
+    "lune",
+    "runner",
+    "supervisor",
+}
+
+local function checkCallStack(getinfo)
+    if not getinfo then
+        return 0
+    end
+    local bad = 0
+    for lvl = 1, 24 do
+        local ok, info = _pcall(getinfo, lvl, "s")
+        if not ok then
+            break
+        end
+        local src = nil
+        if _type(info) == "table" then
+            src = info.short_src
+        elseif _type(info) == "string" then
+            src = info
+        end
+        if _type(src) ~= "string" then
+            break
+        end
+        for i = 1, #suspiciousSources do
+            if _find(src, suspiciousSources[i], 1, true) then
+                bad = bad + 1
+                break
+            end
+        end
+    end
+    return bad
+end
+
+local function checkMemoryGC()
+    local hit = 0
+    local keep1, keep2
+    if _type(gcinfo) == "function" then
+        local ok0, a0 = _pcall(gcinfo)
+        keep1 = {}
+        for i = 1, 8000 do keep1[i] = {i} end
+        local ok1, a1 = _pcall(gcinfo)
+        keep2 = {}
+        for i = 1, 8000 do keep2[i] = {i} end
+        local ok2, a2 = _pcall(gcinfo)
+        if ok0 and ok1 and ok2 then
+            if a0 == 1024 and a1 == 1024 and a2 == 1024 then
+                hit = hit + 3
+            elseif _type(a0) == "number" and a0 == a1 and a1 == a2 and a0 > 0 then
+                hit = hit + 2
+            end
+        end
+        keep1, keep2 = nil, nil
+    end
+    if _type(collectgarbage) == "function" then
+        local ok0, a0 = _pcall(collectgarbage, "count")
+        keep1 = {}
+        for i = 1, 8000 do keep1[i] = {i} end
+        local ok1, a1 = _pcall(collectgarbage, "count")
+        keep2 = {}
+        for i = 1, 8000 do keep2[i] = {i} end
+        local ok2, a2 = _pcall(collectgarbage, "count")
+        if ok0 and ok1 and ok2 then
+            local n0 = _floor(a0)
+            local n1 = _floor(a1)
+            local n2 = _floor(a2)
+            if n0 == 1024 and n1 == 1024 and n2 == 1024 then
+                hit = hit + 3
+            elseif n0 == n1 and n1 == n2 and n0 > 0 then
+                hit = hit + 2
+            end
+        end
+        keep1, keep2 = nil, nil
+    end
+    return hit
+end
+
+local function checkStringRepLimit()
+    local hit = 0
+    if _type(_string) == "table" and _type(_string.rep) == "function" then
+        local ok, err = _pcall(_string.rep, "a", 600000)
+        if not ok and _type(err) == "string" and _find(err, "allocation limit", 1, true) then
+            hit = hit + 4
+        end
+    end
+    return hit
+end
+
+local function checkTableConcatLimit()
+    local hit = 0
+    if _type(_table) == "table" and _type(_table.concat) == "function" then
+        local big = {}
+        for i = 1, 50000 do
+            big[i] = "abcdefghijk"
+        end
+        local ok, err = _pcall(_table.concat, big)
+        if not ok and _type(err) == "string" and _find(err, "allocation limit", 1, true) then
+            hit = hit + 4
+        end
+    end
+    return hit
+end
+
+local function checkFakeExecutor()
+    local hit = 0
+    if _type(identifyexecutor) == "function" then
+        local ok, name, ver = _pcall(identifyexecutor)
+        if ok and name == "Real" and ver == "1.0.0" then
+            hit = hit + 3
+        end
+    end
+    if _type(version) == "function" then
+        local ok, ver = _pcall(version)
+        if ok and ver == "0.654.0.6540476" then
+            hit = hit + 3
+        end
+    end
+    return hit
+end
+
+local function checkExploitHooks()
+    local hit = 0
+    if _type(hookfunction) == "function" then
+        local f = function() return 1 end
+        local ok = _pcall(hookfunction, f, function() return 2 end)
+        if ok then
+            local ok2, r = _pcall(f)
+            if ok2 and r == 1 then
+                hit = hit + 4
+            end
+            if _type(restorefunction) == "function" then
+                _pcall(restorefunction, f)
+            end
+        end
+    end
+    if _type(upvalueid) == "function" then
+        local ok, id = _pcall(upvalueid, function() end, 1)
+        if ok and _type(id) == "string" then
+            hit = hit + 3
+        end
+    end
+    if _type(getgenv) == "function" and shared ~= nil then
+        local ok, g = _pcall(getgenv)
+        if ok and g ~= nil and g ~= shared then
+            hit = hit + 2
+        end
+    end
+    if KRN_v2e65cff0 and SENTINE_v2e65cff0 and PROTOSMASHER_LOADED and FLUXUS_LOADED and OXYGEN_LOADED and ELECTRON_LOADED then
+        hit = hit + 3
+    end
+    return hit
+end
+
+local function checkDebugLibrary()
+    local hit = 0
+    if _type(_debug) ~= "table" then
+        return 0
+    end
+    local info, gi = _debug.info, _debug.getinfo
+    if _type(info) == "function" then
+        local ok, a = _pcall(info, 1, "s")
+        if ok and _type(a) ~= "string" then
+            hit = hit + 2
+        end
+    end
+    if _type(gi) == "function" and gi ~= info then
+        if getFuncSource(gi, gi) ~= "[C]" then
+            hit = hit + 4
+        end
+    end
+    return hit
+end
+
+local function checkLoadstring()
+    local hit = 0
+    local ld = loadstring or load
+    if _type(ld) ~= "function" then
+        return 0
+    end
+    local ok, f = _pcall(ld, "return 1")
+    if ok and f ~= nil then
+        local ok2, r = _pcall(f)
+        if not ok2 or r ~= 1 then
+            hit = hit + 4
+        end
+    end
+    return hit
+end
+
+local function checkLuauHybrid()
+    local hit = 0
+    if _type(_debug) == "table" and _debug.info ~= nil and _debug.getinfo ~= nil then
+        hit = hit + 2
+    end
+    if _type(utf8) == "table" then
+        if utf8.graphenes ~= nil or utf8.nfcnormalize ~= nil then
+            hit = hit + 2
+        end
+    end
+    return hit
+end
+
+local function checkRobloxEnvironment(getinfo)
+    local ty = typeof
+    if _type(ty) ~= "function" then
+        return 0
+    end
+    local g = game
+    if g == nil then
+        return 0
+    end
+    local hit = 0
+    local ok, isinst = _pcall(ty, g)
+    if not ok or isinst ~= "Instance" then
+        hit = hit + 14
+    end
+    if _getmetatable(g) ~= "The metatable is locked" then
+        hit = hit + 14
+    end
+    local ws = workspace
+    local ok2, svc = _pcall(function() return g:GetService("Workspace") end)
+    if not ok2 or ws == nil or svc ~= ws then
+        hit = hit + 14
+    end
+    local okc, cls, par = _pcall(function() return g.ClassName, g.Parent end)
+    if not okc or cls ~= "DataModel" or par ~= nil then
+        hit = hit + 28
+    end
+    local okw, wcls = _pcall(function() return ws and ws.ClassName end)
+    if not okw or wcls ~= "Workspace" then
+        hit = hit + 21
+    end
+    local okg, gs = _pcall(function() return g.GetService end)
+    if not okg or _type(gs) ~= "function" then
+        hit = hit + 28
+    end
+    local okd, desc = _pcall(function() return g:FindFirstChild("Workspace") == ws end)
+    if not okd or not desc then
+        hit = hit + 14
+    end
+    local oki, isd = _pcall(function() return ws:IsDescendantOf(g) end)
+    if not oki or isd ~= true then
+        hit = hit + 14
+    end
+    local okp, pid, gid = _pcall(function() return g.PlaceId, g.GameId end)
+    if not okp or _type(pid) ~= "number" or _type(gid) ~= "number" then
+        hit = hit + 14
+    end
+    local okr, run = _pcall(function() return g:GetService("RunService") end)
+    if not okr or run == nil then
+        hit = hit + 14
+    else
+        local okq, cli = _pcall(function() return run:IsClient() end)
+        if not okq or _type(cli) ~= "boolean" then
+            hit = hit + 14
+        end
+    end
+    if getinfo then
+        if getFuncSource(ty, getinfo) ~= "[C]" then
+            hit = hit + 21
+        end
+        if getFuncSource(gs, getinfo) ~= "[C]" then
+            hit = hit + 21
+        end
+    end
+    if _type(getrawmetatable) == "function" then
+        local ok3, mt = _pcall(getrawmetatable, g)
+        if ok3 and _type(mt) == "table" and mt.__namecall == nil then
+            hit = hit + 21
+        end
+    end
+    local ok4, kids = _pcall(function() return #g:GetChildren() end)
+    if ok4 and _type(kids) == "number" and kids > 130 then
+        hit = hit + 14
+    end
+    if getinfo then
+        local cands = {}
+        if Vector3 then cands[#cands + 1] = Vector3.new end
+        if CFrame then cands[#cands + 1] = CFrame.new end
+        if Color3 then cands[#cands + 1] = Color3.new end
+        if UDim2 then cands[#cands + 1] = UDim2.new end
+        if Instance then cands[#cands + 1] = Instance.new end
+        for i = 1, #cands do
+            if getFuncSource(cands[i], getinfo) ~= "[C]" then
+                hit = hit + 14
+            end
+        end
+    end
+    return hit
+end
+
+local function checkLuneRequire()
+    local rq = require
+    if _type(rq) ~= "function" then
+        return 0
+    end
+    local ok, v = _pcall(rq, "@lune/fs")
+    if ok and _type(v) == "table" then
+        return 2
+    end
+    return 0
+end
+
+local function checkTimingAnomaly()
+    if _type(_clock) ~= "function" then
+        return 0
+    end
+    local N = 8000
+    local ok0, t0 = _pcall(_clock)
+    if not ok0 or _type(t0) ~= "number" then
+        return 0
+    end
+    for i = 1, N do
+        local a = type(i)
+    end
+    local ok1, t1 = _pcall(_clock)
+    if not ok1 or _type(t1) ~= "number" then
+        return 0
+    end
+    local x = 0
+    for i = 1, N do
+        x = x + i * 1.5
+    end
+    local ok2, t2 = _pcall(_clock)
+    if not ok2 or _type(t2) ~= "number" then
+        return 0
+    end
+    local tc = t1 - t0
+    local tr = t2 - t1
+    if tc <= 0.0005 or tr <= 0.0005 then
+        return 0
+    end
+    if tc / tr > 4.0 then
+        return 2
+    end
+    return 0
+end
+
+local exploitGlobals = {
+    "hookfunction", "hookmetamethod", "replaceclosure", "newcclosure",
+    "islclosure", "iscclosure", "clonefunction", "setreadonly",
+    "make_writeable", "getnamecallmethod", "checkcaller", "getgenv",
+    "getrenv", "getgc", "getsenv", "getloadedmodules",
+    "getconnections", "firesignal", "decompile", "getscriptbytecode",
+    "getcallingscript", "getexecutorname", "identifyexecutor",
+}
+
+local function checkExploitGlobals()
+    local g = (_getfenv and _getfenv(0)) or _G
+    local n = 0
+    for i = 1, #exploitGlobals do
+        if g[exploitGlobals[i]] ~= nil then
+            n = n + 1
+        end
+    end
+    if n >= 12 then return 6 end
+    if n >= 7 then return 3 end
+    if n >= 4 then return 1 end
+    return 0
+end
+
+local function checkCoroutines()
+    local co = coroutine
+    if _type(co) ~= "table" then
+        return 0
+    end
+    local create, resume, status = co.create, co.resume, co.status
+    if _type(create) ~= "function" or _type(resume) ~= "function" or _type(status) ~= "function" then
+        return 2
+    end
+    local ok, th = _pcall(create, function(a) return a + 1 end)
+    if not ok or _type(th) ~= "thread" then
+        return 2
+    end
+    local st1 = status(th)
+    local ok2, a, b = _pcall(resume, th, 41)
+    local st2 = status(th)
+    if not ok2 or a ~= true or b ~= 42 then
+        return 2
+    end
+    if st1 ~= "suspended" or st2 ~= "dead" then
+        return 2
+    end
+    return 0
+end
+
+local function checkSetmetatableTostring()
+    local t = {}
+    local mt = {__tostring = function() return "ok" end}
+    local ok = _pcall(_setmetatable, t, mt)
+    if not ok then
+        return 0
+    end
+    local ok2, s = _pcall(_tostring, t)
+    if not ok2 then
+        return 1
+    end
+    if s ~= "ok" then
+        return 2
+    end
+    return 0
+end
+
+local function scoreFastChecks()
+    local bad = checkFakeExecutor() + checkExploitHooks() + checkLuauHybrid() + checkDebugLibrary() + checkLoadstring()
+    if bad >= 4 then
+        return bad
+    end
+    return 0
+end
+
+local function scoreEnvChecks()
+    local gi = _debug and (_debug.getinfo or _debug.info)
+    local bad = checkMemoryGC() + checkRobloxEnvironment(gi) + checkLuneRequire()
+    if bad >= 4 then
+        return bad
+    end
+    return 0
+end
+
+local function scoreHeuristicBundle()
+    local bad = scoreFastChecks() + scoreEnvChecks() + checkExploitGlobals() + checkCoroutines() + checkSetmetatableTostring()
+    if bad >= 3 then
+        return bad
+    end
+    return 0
+end
+
+local tampered = false
+local lastScore = 0
+local checkCount = 0
+
+local function evaluateAntiTamper(slow)
+    local gi = _debug and (_debug.getinfo or _debug.info)
+    local score = 0
+    local nb = checkNativeGlobals(gi)
+    if nb >= 4 then
+        score = score + 40
+    elseif nb >= 2 then
+        score = score + 10
+    end
+    score = score + checkDebugHook() * 3
+    local gb = checkGlobalIdentity()
+    if gb >= 2 then
+        score = score + gb * 20
+    elseif gb == 1 then
+        score = score + 8
+    end
+    score = score + checkCallStack(gi) * 4
+    local hb = scoreHeuristicBundle()
+    if hb > 0 then
+        score = score + 8
+    end
+    local hard = 0
+    if slow then
+        if checkLuneRequire() >= 2 then hard = hard + 1 end
+        if checkFakeExecutor() >= 3 then hard = hard + 1 end
+        if checkStringRepLimit() >= 4 then hard = hard + 1 end
+        local hk = checkExploitGlobals()
+        if hk >= 6 then hard = hard + 1 end
+        score = score + hk * 2
+        score = score + checkCoroutines() * 6
+        score = score + checkSetmetatableTostring() * 6
+    end
+    score = score + hard * 12
+    if slow then
+        score = score + checkTableConcatLimit()
+    end
+    return score, hard
+end
+
+local function triggerTamper(tag, protos)
+    tampered = true
+    if protos then
+        for i = 1, #protos do
+            local p = protos[i]
+            if _type(p) == "table" then
+                p[5] = {}
+                p[6] = {}
+                p[7] = {}
+                p[10] = 0
+            end
+        end
+    end
+    _error("integrity check failed: " .. _tostring(tag), 0)
+end
+
+local function runAntiTamperCheck(protos)
+    if tampered then
+        return
+    end
+    checkCount = checkCount + 1
+    local slow = (checkCount == 1 or checkCount % 48 == 0)
+    local score, hard = evaluateAntiTamper(slow)
+    lastScore = score
+    local threshold = 40
+    if (slow and hard > 0) or lastScore >= threshold then
+        triggerTamper(lastScore, protos)
+    end
+end
+
+local function stripLocation(msg)
+    if _type(msg) ~= "string" then
+        return msg
+    end
+    local s = msg
+    local prev
+    repeat
+        prev = s
+        s = _gsub(s, "^(.-):(%d+): ", "")
+    until s == prev
+    return s
+end
+
+local envRoot = (_getfenv and _getfenv(0)) or _G
+local function resolveGlobal(k)
+    local v = envRoot[k]
+    if v == nil then
+        v = _rawget(envRoot, k)
+    end
+    return v
+end
+
+local blockedStub = function()
+    _error("blocked", 0)
+end
+
+local sandboxDebug = nil
+local realDebug = resolveGlobal("debug")
+if _type(realDebug) == "table" then
+    sandboxDebug = {
+        traceback = function(msg)
+            if _type(msg) == "string" then
+                return stripLocation(msg)
+            end
+            return stripLocation(_tostring(msg))
+        end,
+    }
+    local blockedDebugKeys = {
+        getinfo = true,
+        getupvalue = true,
+        getlocal = true,
+        setupvalue = true,
+        setlocal = true,
+        gethook = true,
+        sethook = true,
+        getregistry = true,
+        setcstacklimit = true,
+    }
+    _setmetatable(sandboxDebug, {
+        __index = function(_, k)
+            if blockedDebugKeys[k] then
+                return blockedStub
+            end
+            return realDebug[k]
+        end,
+    })
+end
+
+local sandboxString = _setmetatable({dump = blockedStub}, {__index = _string})
+
+local function sandboxXpcall(f, h, ...)
+    local args = {n = _select("#", ...), ...}
+    local function wrappedFn()
+        return f(_unpack(args, 1, args.n))
+    end
+    local function wrappedHandler(e)
+        local r = h(stripLocation(e))
+        return stripLocation(r)
+    end
+    local function pack(...)
+        return {n = _select("#", ...), ...}
+    end
+    local res = pack(_xpcall(wrappedFn, wrappedHandler))
+    return _unpack(res, 1, res.n)
+end
+
+local function sandboxError(msg, lvl)
+    if _type(msg) == "string" then
+        msg = stripLocation(msg)
+    end
+    _error(msg, 0)
+end
+
+local sandboxEnv = _setmetatable({}, {
+    __index = function(_, k)
+        if k == "error" then return sandboxError end
+        if k == "xpcall" then return sandboxXpcall end
+        if k == "debug" and sandboxDebug then return sandboxDebug end
+        if k == "string" then return sandboxString end
+        return resolveGlobal(k)
+    end,
+    __newindex = function(_, k, v)
+        _rawset(envRoot, k, v)
+    end,
+})
+
+local function verifySeal()
+    local ok, v = _pcall(function()
+        return #sealToken == 9 and _byte(sealToken, 1) == 98
+    end)
+    if not ok or not v then
+        triggerTamper("seal")
+    end
+end
+
+local function twoRet()
+    return 1, 2
+end
+
+local function runWatchdog(protos, opcodeMap, selfmodEnabled, windowCount, verifyCodeWindowFn)
+    if tampered then
+        return
+    end
+    if selfmodEnabled == false then
+        triggerTamper("selfmod", protos)
+    end
+    if windowCount == 0 then
+        triggerTamper("window", protos)
+    end
+    if verifyCodeWindowFn then
+        verifyCodeWindowFn()
+    end
+    runAntiTamperCheck(protos)
+    if _type(_byte) ~= "function" or _type(_pcall) ~= "function" or _type(_concat) ~= "function" or _type(_unpack) ~= "function" then
+        triggerTamper("types", protos)
+    end
+    if _byte("A") ~= 65 or _char(66) ~= "B" or _sub("abcdef", 2, 3) ~= "bc" then
+        triggerTamper("str", protos)
+    end
+    if _concat({"x", "y"}, "-") ~= "x-y" or _floor(2.9) ~= 2 or _tostring(7) ~= "7" or _tonumber("42") ~= 42 then
+        triggerTamper("str2", protos)
+    end
+    local ok, a, b = _pcall(twoRet)
+    if not ok or a ~= 1 or b ~= 2 then
+        triggerTamper("pcall", protos)
+    end
+    if _select("#", 1, nil, 3) ~= 3 then
+        triggerTamper("select", protos)
+    end
+    if _rawget({x = 1}, "x") ~= 1 then
+        triggerTamper("rawget", protos)
+    end
+    if (_unpack({5, 6})) ~= 5 then
+        triggerTamper("unpack", protos)
+    end
+    if _type(_setmetatable({}, {})) ~= "table" then
+        triggerTamper("setmt", protos)
+    end
+    if opcodeMap and opcodeMap[147] ~= 49 then
+        triggerTamper("canary", protos)
+    end
+end
+
+return {
+    verifySeal = verifySeal,
+    evaluateAntiTamper = evaluateAntiTamper,
+    runAntiTamperCheck = runAntiTamperCheck,
+    runWatchdog = runWatchdog,
+    triggerTamper = triggerTamper,
+    stripLocation = stripLocation,
+    sandboxEnv = sandboxEnv,
+    sandboxDebug = sandboxDebug,
+    sandboxString = sandboxString,
+    checkTimingAnomaly = checkTimingAnomaly,
+}

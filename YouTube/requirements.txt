@@ -1,0 +1,9 @@
+# HTTP client (with connection pooling, retries)
+requests>=2.31.0
+urllib3>=2.0.0
+
+# YouTube transcript fetching
+youtube-transcript-api>=1.0.0
+
+# .env file loader
+python-dotenv>=1.0.0

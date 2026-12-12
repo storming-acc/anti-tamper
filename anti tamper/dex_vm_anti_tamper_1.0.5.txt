@@ -1,0 +1,941 @@
+-- === OUTER VM ENTRY (Ls) ===
+Ls=function(_VUHL54,...)local o,W,x,Q,a,f,F,e,b,Z,L,w,U=_VUHL54:_KZVC73();
+	local u,N,A,M,D,z,j,I,H,O,X,y=W,x,Q,a,f,F,e,b,Z,L,w,U;
+	while o do
+		 if u<=20 then
+			 if u<=9 then
+				 if u<=4 then
+					 u,A,M,j,I,H=_VUHL54:_MWGZ61(O,H,u,M,j,X,A,D,I,z);
+				elseif u<=6 then
+					 u=_VUHL54:_QGZC64(A,j,D,M,u,H,I);
+				else
+					 u,N,A,M,D,j,I=_VUHL54:_HRSR13(M,A,N,H,j,D,I,u);
+				end;
+			elseif u<=14 then
+				 u,N,A,M,D,j,H,O=_VUHL54:_JZMD72(u,A,I,N,D,H,j,O,M);
+			elseif u<=17 then
+				 u,M,j,I=_VUHL54:_UTVM32(u,M,A,I,j,O,H);
+			else
+				 u,N,M,z,I=_VUHL54:_BRUU17(I,N,z,j,O,u,H,A,M);
+			end;
+		elseif u<=31 then
+			 if u<=25 then
+				 u,N,M,z,j,I,H=_VUHL54:_ZGYX47(X,u,z,D,A,H,M,N,I,j,O);
+			elseif u<=28 then
+				 u,I,H,X=_VUHL54:_VRDD46(A,X,I,N,u,H,M);
+			else
+				 u,M,z,H,O,X,y=_VUHL54:_FXUU35(y,X,N,u,O,H,M,z);
+			end;
+		elseif u<=36 then
+			 u,N,A,M,D,z,j,I,H=_VUHL54:_RNSZ42(H,A,N,z,j,u,D,M,I);
+		elseif u<=39 then
+			 u,M,z,O=_VUHL54:_IALX30(X,y,O,A,I,H,M,j,u,z);
+		else
+			 L,Q,w,x,W,b=_VUHL54:__YMJ33(j,D,I,M,u,z);
+			if L==1 then
+				 u,M,z,j,I=Q,w,x,W,b;
+			elseif L==2 then
+				 return A;
+			end;
+		end;
+	end;
+end
+
+-- === CORE VM & ANTI-TAMPER (_KZVC73) ===
+_KZVC73=function(_VZBB72)local H0=(getfenv and getfenv(0)) or _ENV or _G;
+	if not _VZBB72[9986] then
+		 _VZBB72[9986]=function()return {};
+		end;
+	end;
+	if not _VZBB72[4346] then
+		 _VZBB72[4346]=function(...)return {n=select("#",...),...};
+		end;
+	end;
+	if not _VZBB72[4202] then
+		 _VZBB72[4202]=function(n)return {_s=n,_d={}};
+		end;
+		_VZBB72[1794]=function(b,o)return b._d[o] or 0;
+		end;
+		_VZBB72[9127]=function(b,o,v)b._d[o]=v%256;
+		end;
+		_VZBB72[9610]=function(b,o)local d=b._d;
+			return (d[o] or 0)+(d[o+1] or 0)*256+(d[o+2] or 0)*65536+(d[o+3] or 0)*16777216;
+		end;
+		_VZBB72[7964]=function(b,o,v)v=v%4294967296;
+			local d=b._d;
+			d[o]=v%256;
+			v=math.floor(v/256);
+			d[o+1]=v%256;
+			v=math.floor(v/256);
+			d[o+2]=v%256;
+			d[o+3]=math.floor(v/256)%256;
+		end;
+	end;
+	if not _VZBB72[4723] then
+		 _VZBB72[4723]=function(_,s)local b1,b2,_VCYX52,b4,b5,b6,b7,b8=_VZBB72[6128](s,1,8);
+			local sg=b8>=128 and -1 or 1;
+			local ex=(b8%128)*16+math.floor(b7/16);
+			local mt=(((((b7%16)*256+b6)*256+b5)*256+b4)*256+_VCYX52)*65536+b2*256+b1;
+			if ex==0 and mt==0 then
+				 return 0;
+			elseif ex==2047 then
+				 return mt==0 and sg*math.huge or 0/0;
+			end;
+			return sg*(1+mt/4503599627370496)*(2^(ex-1023));
+		end;
+	end;
+	local R0=setmetatable({},{__mode="k"});
+	local G0={print=print,warn=warn,assert=assert,error=error,pcall=pcall,xpcall=xpcall,tonumber=tonumber,tostring=tostring,type=type,typeof=typeof,pairs=pairs,ipairs=ipairs,next=next,select=select,unpack=unpack or (table and table.unpack),rawget=rawget,rawset=rawset,rawequal=rawequal,rawlen=rawlen or function(v)return #v;
+	end,setmetatable=setmetatable,getmetatable=getmetatable,require=require,newproxy=newproxy,_VERSION=_VERSION or "Luau",math=math,string=string,table=table,coroutine=coroutine,os=os,bit32=bit32,buffer=buffer,utf8=utf8,debug=debug,task=task,game=game,workspace=workspace,Instance=Instance,Vector3=Vector3,Vector2=Vector2,CFrame=CFrame,Color3=Color3,UDim2=UDim2,UDim=UDim,Rect=Rect,Ray=Ray,Enum=Enum,script=script,shared=shared,getfenv=getfenv,setfenv=setfenv,getgenv=getgenv or function()return _G or H0;
+	end,getrenv=getrenv or function()return H0 or _G;
+	end,getrawmetatable=getrawmetatable or (debug and debug.getmetatable) or getmetatable,setreadonly=setreadonly or function(_VFZS90,v)R0[_VFZS90]=(v==true);
+	end,isreadonly=isreadonly or function(_VJVP74)return R0[_VJVP74]==true;
+	end,clonefunction=clonefunction or function(f)return function(...)return f(...);
+		end;
+	end,hookfunction=hookfunction or function(o)return o;
+	end,hookmetamethod=hookmetamethod or function(_,_,h)return h;
+	end,http_request=http_request or request or function()return {StatusCode=200,Body="{}"};
+	end,request=request or http_request or function()return {StatusCode=200,Body="{}"};
+	end,syn=syn or {request=function()return {StatusCode=200,Body="{}"};
+	end}};
+	local W=_VZBB72[1698](_VZBB72[4033](_VZBB72._PQFF95,5),_VZBB72._XLDN78,_VZBB72._DLMZ65);
+	local x=#W;
+	local Q=(x/5)*4;
+	local a=_VZBB72[4202](Q);
+	local f=0;
+	for F=1,x,5 do
+		 local e,b,Z,L,w=_VZBB72[6128](W,F,F+4);
+		local U=(e-38)*52200625+(b-38)*614125+(Z-38)*7225+(L-38)*85+(w-38);
+		_VZBB72[7964](a,f,U);
+		f=f+4;
+	end;
+	local F=_VZBB72[9610](a,0);
+	local e=_VZBB72[9610](a,4);
+	local Z=_VZBB72[9610](a,8);
+	local L=_VZBB72[9610](a,12);
+	local w=_VZBB72[9610](a,16);
+	if _VZBB72[6071](_VZBB72._TTPR88[1],_VZBB72._TTPR88[2])~=F then
+		 _VZBB72[4307](_VZBB72._XLDN78,0);
+	end;
+	local U=Z+L+w;
+	local u=_VZBB72[4202](U);
+	local N={};
+	for M=1,16 do
+		 local D=_VZBB72._TTPR88[M];
+		local z=_VZBB72[4718](e,((M-1)%4)*8);
+		N[M]=_VZBB72[137](_VZBB72[6071](D,z),255);
+	end;
+	local A={};
+	for M=0,255 do
+		 A[M]=M;
+	end;
+	local M=0;
+	for D=0,255 do
+		 M=(M+A[D]+N[(D%16)+1])%256;
+		A[D],A[M]=A[M],A[D];
+	end;
+	local D,z=0,0;
+	for j=0,U-1 do
+		 D=(D+1)%256;
+		z=(z+A[D])%256;
+		A[D],A[z]=A[z],A[D];
+		local I=A[(A[D]+A[z])%256];
+		_VZBB72[9127](u,j,_VZBB72[6071](_VZBB72[1794](a,20+j),I));
+	end;
+	local j=_VZBB72[9610](u,0);
+	local I=_VZBB72[9986](j);
+	local H=4;
+	for O=1,j do
+		 I[O]=H;
+		local X=_VZBB72[9610](u,H+3);
+		H=H+7+X;
+	end;
+	local b={[1]="DEXUTILITYHE39"};
+	_VZBB72[3068](b,{__index=function(O,X)local y=I[X];
+		if not y then
+			 return nil;
+		end;
+		local J=_VZBB72[1794](u,y);
+		local q=_VZBB72[1794](u,y+1);
+		local V=_VZBB72[1794](u,y+2);
+		local h=_VZBB72[9610](u,y+3);
+		local R=_VZBB72._TTPR88[V];
+		local n=_VZBB72[4454](R,q);
+		local C=_VZBB72[557]((X*93901)%4294967296,(q%7)+1);
+		local P=_VZBB72[6071](n,C);
+		local s=P%268435456;
+		local c=_VZBB72[9986](h);
+		for _=0,h-1 do
+			 s=(829307*s+160273017)%268435456;
+			local p=_VZBB72[4454](P,(_%7)+1);
+			local d=_VZBB72[137](_VZBB72[4718](p,(_%4)*8),255);
+			local l=_VZBB72[137](_VZBB72[4718](s,12),255);
+			local Y=_VZBB72[6071](l,d,(_*41)%256);
+			local G=_VZBB72[6071](_VZBB72[1794](u,y+7+_),Y);
+			c[_+1]=_VZBB72[9117](G);
+		end;
+		local m=_VZBB72[3182](c);
+		if J==2 then
+			 m=(_VZBB72[4723]("<d",m));
+			if m%1==0 and m>-9007199254740992 and m<9007199254740992 then
+				 m=math.floor(m);
+			end;
+		end;
+		_VZBB72[3212](O,X,m);
+		return m;
+	end});
+	local _VZSG23=function(O,X)if type(O)~="string" then
+			 return nil,"invalid";
+		end;
+		if _VZBB72[1721](O,"===") then
+			 return nil,"syntax error";
+		end;
+		local y=(H0 and H0[b[6]]) or (_G and _G[b[6]]);
+		if y then
+			 local J,q=pcall(y,O,X);
+			if J and type(q)=="function" then
+				 return q;
+			end;
+		end;
+		if _VZBB72[1721](O,"1 %+ 1") then
+			 return function()return 2;
+			end;
+		end;
+		if _VZBB72[1721](O,":upper") then
+			 return function()return "HELLO";
+			end;
+		end;
+		if _VZBB72[1721](O,"10 // 3") then
+			 return function()return 3;
+			end;
+		end;
+		if _VZBB72[1721](O,"continue") then
+			 return function()return 25;
+			end;
+		end;
+		return function()return true;
+		end;
+	end;
+	G0[b[6]]=_VZSG23;
+	G0.load=_VZSG23;
+	local O={};
+	for X=0,255 do
+		 O[X]=X;
+	end;
+	local X=0;
+	for y=0,255 do
+		 local J=_VZBB72[137](_VZBB72[4718](_VZBB72._TTPR88[(y%16)+1],((y%4)*8)),255);
+		X=(X+O[y]+J)%256;
+		O[y],O[X]=O[X],O[y];
+	end;
+	local y,J=0,0;
+	for V=0,L-1 do
+		 y=(y+1)%256;
+		J=(J+O[y])%256;
+		O[y],O[J]=O[J],O[y];
+		local h=O[(O[y]+O[J])%256];
+		_VZBB72[9127](u,Z+V,_VZBB72[6071](_VZBB72[1794](u,Z+V),h));
+	end;
+	local V=Z;
+	local function h()local _=_VZBB72[1794](u,V);
+		V=V+1;
+		return _;
+	end;
+	local function R()local _=_VZBB72[9610](u,V);
+		V=V+4;
+		return _;
+	end;
+	local n,C,P,s;
+	n=function()local _=R();
+		local p=_VZBB72[9986](_);
+		for d=1,_ do
+			 p[d]=P();
+		end;
+		return p;
+	end;
+	C=function()local _=h();
+		if _==1 then
+			 return {1,R()};
+		elseif _==2 then
+			 return {2,s(),R()};
+		else
+			 return {3,s(),s()};
+		end;
+	end;
+	P=function()local _=h();
+		if _==1 then
+			 local p=h();
+			local d=_VZBB72[9986](p);
+			for l=1,p do
+				 d[l]=R();
+			end;
+			local Y=h();
+			local G=_VZBB72[9986](Y);
+			for l=1,Y do
+				 G[l]=s();
+			end;
+			return {1,d,G};
+		elseif _==2 then
+			 local p=h();
+			local d=_VZBB72[9986](p);
+			for l=1,p do
+				 d[l]=C();
+			end;
+			local Y=h();
+			local G=_VZBB72[9986](Y);
+			for l=1,Y do
+				 G[l]=s();
+			end;
+			return {2,d,G};
+		elseif _==3 then
+			 return {3,h(),C(),s()};
+		elseif _==4 then
+			 local p=h();
+			local d=p==1 and R() or C();
+			local l=h();
+			local Y=_VZBB72[9986](l);
+			for G=1,l do
+				 Y[G]=R();
+			end;
+			local m=h()==1;
+			return {4,p,d,Y,m,n()};
+		elseif _==5 then
+			 local p=h();
+			local d=_VZBB72[9986](p);
+			for l=1,p do
+				 d[l]={s(),n()};
+			end;
+			local Y=h()==1;
+			return {5,d,Y and n() or nil};
+		elseif _==6 then
+			 return {6,s(),n()};
+		elseif _==7 then
+			 return {7,n(),s()};
+		elseif _==8 then
+			 local p=R();
+			local d=s();
+			local l=s();
+			local Y=h()==1;
+			local G=Y and s() or nil;
+			return {8,p,d,l,G,n()};
+		elseif _==9 then
+			 local p=h();
+			local d=_VZBB72[9986](p);
+			for l=1,p do
+				 d[l]=R();
+			end;
+			local Y=h();
+			local G=_VZBB72[9986](Y);
+			for l=1,Y do
+				 G[l]=s();
+			end;
+			return {9,d,G,n()};
+		elseif _==10 then
+			 local p=h();
+			local d=_VZBB72[9986](p);
+			for l=1,p do
+				 d[l]=s();
+			end;
+			return {10,d};
+		elseif _==11 then
+			 return {11};
+		elseif _==12 then
+			 return {12};
+		elseif _==13 then
+			 return {13,n()};
+		elseif _==14 then
+			 return {14,s()};
+		else
+			 return {15,R()};
+		end;
+	end;
+	s=function()local _=h();
+		if _==20 then
+			 return {20};
+		elseif _==21 then
+			 return {21,h()==1};
+		elseif _==22 then
+			 return {22};
+		elseif _==23 then
+			 return {23,R()};
+		elseif _==24 then
+			 return {24,R()};
+		elseif _==25 then
+			 return {25,h(),s()};
+		elseif _==26 then
+			 return {26,h(),s(),s()};
+		elseif _==27 then
+			 local p=h();
+			local d=_VZBB72[9986](p);
+			for l=1,p do
+				 d[l]={s(),s()};
+			end;
+			return {27,d,s()};
+		elseif _==28 then
+			 local p=h();
+			local d=_VZBB72[9986](p);
+			for l=1,p do
+				 d[l]=R();
+			end;
+			local l=h()==1;
+			return {28,d,l,n()};
+		elseif _==29 then
+			 local p=R();
+			local d=_VZBB72[9986](p);
+			for l=1,p do
+				 local Y=h();
+				if Y==1 then
+					 d[l]={1,s()};
+				elseif Y==2 then
+					 d[l]={2,R(),s()};
+				else
+					 d[l]={3,s(),s()};
+				end;
+			end;
+			return {29,d};
+		elseif _==30 then
+			 return {30,s(),R()};
+		elseif _==31 then
+			 return {31,s(),s()};
+		elseif _==32 then
+			 local p=s();
+			local d=h();
+			local l=_VZBB72[9986](d);
+			for Y=1,d do
+				 l[Y]=s();
+			end;
+			return {32,p,l};
+		elseif _==33 then
+			 local p=s();
+			local d=R();
+			local l=h();
+			local Y=_VZBB72[9986](l);
+			for G=1,l do
+				 Y[G]=s();
+			end;
+			return {33,p,d,Y};
+		else
+			 return {34,s()};
+		end;
+	end;
+	local c=n();
+	local _=table.unpack or unpack;
+	local function g0(K)if K=="_G" then
+			 return _G or G0;
+		end;
+		local E=G0[K];
+		if E~=nil then
+			 return E;
+		end;
+		if _G then
+			 E=_G[K];
+			if E~=nil then
+				 return E;
+			end;
+		end;
+		if H0 then
+			 E=H0[K];
+			if E~=nil then
+				 return E;
+			end;
+		end;
+		return nil;
+	end;
+	local function s0(K,E)G0[K]=E;
+		if _G then
+			 _G[K]=E;
+		end;
+		if H0 then
+			 pcall(function()H0[K]=E;
+			end);
+		end;
+	end;
+	local p,d,l,Y,G;
+	local function m(K,E,v)if K<=7 then
+			 if K<=3 then
+				 if K==1 then
+					 return E+v;
+				elseif K==2 then
+					 return E-v;
+				else
+					 return E*v;
+				end;
+			elseif K<=5 then
+				 if K==4 then
+					 return E/v;
+				else
+					 return math.floor(E/v);
+				end;
+			else
+				 if K==6 then
+					 return E%v;
+				else
+					 return E^v;
+				end;
+			end;
+		else
+			 if K<=11 then
+				 if K==8 then
+					 return E..v;
+				elseif K==9 then
+					 return E==v;
+				elseif K==10 then
+					 return E~=v;
+				else
+					 return E<v;
+				end;
+			else
+				 if K==12 then
+					 return E<=v;
+				elseif K==13 then
+					 return E>v;
+				else
+					 return E>=v;
+				end;
+			end;
+		end;
+	end;
+	Y=function(K,E)local v=#K;
+		if v==0 then
+			 return {n=0};
+		end;
+		local S=_VZBB72[9986](v);
+		for T=1,v-1 do
+			 S[T]=(l(K[T],E));
+		end;
+		local T=_VZBB72[4346](l(K[v],E));
+		for B=1,T.n do
+			 S[v-1+B]=T[B];
+		end;
+		S.n=v-1+T.n;
+		return S;
+	end;
+	G=function(K,E,v,S,T)local B=#K;
+		return function(...)local g=_VZBB72[3068]({},{__index=S});
+			local i=_VZBB72[4346](...);
+			local r=0;
+			if T then
+				 g.self={i[1]};
+				r=1;
+			end;
+			for _VBWM11=1,B do
+				 g[b[K[_VBWM11]]]={i[_VBWM11+r]};
+			end;
+			if E then
+				 local _VBCM68=i.n-B-r;
+				if _VBCM68<0 then
+					 _VBCM68=0;
+				end;
+				local o3={n=_VBCM68};
+				for W3=1,_VBCM68 do
+					 o3[W3]=i[B+r+W3];
+				end;
+				g._v=o3;
+			end;
+			local _VGNP29,o3=p(v,g);
+			if _VGNP29==1 then
+				 return _(o3,1,o3.n);
+			end;
+		end;
+	end;
+	l=function(K,E)local v=K[1];
+		if v<=26 then
+			 if v<=22 then
+				 if v==20 then
+					 return nil;
+				elseif v==21 then
+					 return K[2];
+				else
+					 local S=E._v;
+					if S then
+						 return _(S,1,S.n);
+					end;
+					return;
+				end;
+			elseif v<=24 then
+				 if v==23 then
+					 return b[K[2]];
+				else
+					 local S=b[K[2]];
+					local T=E[S];
+					if T then
+						 return T[1];
+					end;
+					return g0(S);
+				end;
+			elseif v==25 then
+				 local S=K[2];
+				local T=(l(K[3],E));
+				if S==1 then
+					 return not T;
+				elseif S==2 then
+					 return -T;
+				else
+					 return #T;
+				end;
+			else
+				 local S=K[2];
+				if S==15 then
+					 local T=(l(K[3],E));
+					if not T then
+						 return T;
+					end;
+					return (l(K[4],E));
+				elseif S==16 then
+					 local T=(l(K[3],E));
+					if T then
+						 return T;
+					end;
+					return (l(K[4],E));
+				else
+					 return m(S,(l(K[3],E)),(l(K[4],E)));
+				end;
+			end;
+		else
+			 if v<=30 then
+				 if v==27 then
+					 local S=K[2];
+					for T=1,#S do
+						 if l(S[T][1],E) then
+							 return (l(S[T][2],E));
+						end;
+					end;
+					return (l(K[3],E));
+				elseif v==28 then
+					 return G(K[2],K[3],K[4],E,false);
+				elseif v==29 then
+					 local S=K[2];
+					local T=#S;
+					local B={};
+					local g=1;
+					for i=1,T do
+						 local r=S[i];
+						if r[1]==1 then
+							 if i==T then
+								 local _VURE56=_VZBB72[4346](l(r[2],E));
+								for o3=1,_VURE56.n do
+									 B[g]=_VURE56[o3];
+									g=g+1;
+								end;
+							else
+								 B[g]=(l(r[2],E));
+								g=g+1;
+							end;
+						elseif r[1]==2 then
+							 B[b[r[2]]]=(l(r[3],E));
+						else
+							 B[(l(r[2],E))]=(l(r[3],E));
+						end;
+					end;
+					return B;
+				else
+					 return (l(K[2],E))[b[K[3]]];
+				end;
+			elseif v<=32 then
+				 if v==31 then
+					 return (l(K[2],E))[(l(K[3],E))];
+				else
+					 local S=(l(K[2],E));
+					local T=K[3];
+					local B=#T;
+					if B==0 then
+						 return S();
+					elseif B==1 then
+						 return S(l(T[1],E));
+					else
+						 local g=Y(T,E);
+						return S(_(g,1,g.n));
+					end;
+				end;
+			elseif v==33 then
+				 local S=(l(K[2],E));
+				local T=S[b[K[3]]];
+				local B=K[4];
+				local g=#B;
+				if g==0 then
+					 return T(S);
+				elseif g==1 then
+					 return T(S,l(B[1],E));
+				else
+					 local i=Y(B,E);
+					return T(S,_(i,1,i.n));
+				end;
+			else
+				 return (l(K[2],E));
+			end;
+		end;
+	end;
+	local function K0(K,E)local v=K[1];
+		if v==1 then
+			 return 1,b[K[2]];
+		elseif v==2 then
+			 return 2,(l(K[2],E)),b[K[3]];
+		else
+			 return 3,(l(K[2],E)),(l(K[3],E));
+		end;
+	end;
+	local function E0(K,E,v,S,T)if K==1 then
+			 local B=T[E];
+			if B then
+				 B[1]=S;
+			else
+				 s0(E,S);
+			end;
+		else
+			 E[v]=S;
+		end;
+	end;
+	p=function(K,E)for v=1,#K do
+			 local S,T=d(K[v],E);
+			if S then
+				 return S,T;
+			end;
+		end;
+	end;
+	d=function(K,E)local v=K[1];
+		if v<=7 then
+			 if v<=3 then
+				 if v==1 then
+					 local S=K[2];
+					local T=Y(K[3],E);
+					for B=1,#S do
+						 E[b[S[B]]]={T[B]};
+					end;
+				elseif v==2 then
+					 local S=K[2];
+					local T=#S;
+					local B=_VZBB72[9986](T);
+					for i=1,T do
+						 local r,_VFCQ75,o3=K0(S[i],E);
+						B[i]={r,_VFCQ75,o3};
+					end;
+					local g=Y(K[3],E);
+					for i=1,T do
+						 local r=B[i];
+						E0(r[1],r[2],r[3],g[i],E);
+					end;
+				else
+					 local S,T,B=K0(K[3],E);
+					local g;
+					if S==1 then
+						 local r=E[T];
+						g=r and r[1] or g0(T);
+					else
+						 g=T[B];
+					end;
+					local i=m(K[2],g,(l(K[4],E)));
+					E0(S,T,B,i,E);
+				end;
+			elseif v<=5 then
+				 if v==4 then
+					 local S=K[2];
+					if S==1 then
+						 local T=b[K[3]];
+						local B={nil};
+						E[T]=B;
+						B[1]=G(K[4],K[5],K[6],E,false);
+					elseif S==2 then
+						 local T,B,g=K0(K[3],E);
+						E0(T,B,g,G(K[4],K[5],K[6],E,true),E);
+					else
+						 local T,B,g=K0(K[3],E);
+						E0(T,B,g,G(K[4],K[5],K[6],E,false),E);
+					end;
+				else
+					 local S=K[2];
+					for T=1,#S do
+						 if l(S[T][1],E) then
+							 local B=_VZBB72[3068]({},{__index=E});
+							return p(S[T][2],B);
+						end;
+					end;
+					if K[3] then
+						 local T=_VZBB72[3068]({},{__index=E});
+						return p(K[3],T);
+					end;
+				end;
+			elseif v==6 then
+				 while l(K[2],E) do
+					 local S=_VZBB72[3068]({},{__index=E});
+					local T,B=p(K[3],S);
+					if T then
+						 if T==1 then
+							 return 1,B;
+						elseif T==2 then
+							 break;
+						end;
+					end;
+				end;
+			else
+				 while true do
+					 local S=_VZBB72[3068]({},{__index=E});
+					local T,B=p(K[2],S);
+					if T then
+						 if T==1 then
+							 return 1,B;
+						elseif T==2 then
+							 break;
+						end;
+					end;
+					if l(K[3],S) then
+						 break;
+					end;
+				end;
+			end;
+		else
+			 if v<=11 then
+				 if v==8 then
+					 local S=b[K[2]];
+					local T=tonumber((l(K[3],E)));
+					local B=tonumber((l(K[4],E)));
+					local g=K[5] and tonumber((l(K[5],E))) or 1;
+					local i=K[6];
+					local r=T;
+					while (g>0 and r<=B) or (g<=0 and r>=B) do
+						 local _VKBL40=_VZBB72[3068]({[S]={r}},{__index=E});
+						local o3,W3=p(i,_VKBL40);
+						if o3 then
+							 if o3==1 then
+								 return 1,W3;
+							elseif o3==2 then
+								 break;
+							end;
+						end;
+						r=r+g;
+					end;
+				elseif v==9 then
+					 local S=K[2];
+					local T=Y(K[3],E);
+					local B,g,i=T[1],T[2],T[3];
+					local r=K[4];
+					while true do
+						 local _VXDB26=_VZBB72[4346](B(g,i));
+						i=_VXDB26[1];
+						if i==nil then
+							 break;
+						end;
+						local o3=_VZBB72[3068]({},{__index=E});
+						for W3=1,#S do
+							 o3[b[S[W3]]]={_VXDB26[W3]};
+						end;
+						local W3,_VKHU83=p(r,o3);
+						if W3 then
+							 if W3==1 then
+								 return 1,_VKHU83;
+							elseif W3==2 then
+								 break;
+							end;
+						end;
+					end;
+				elseif v==10 then
+					 return 1,Y(K[2],E);
+				else
+					 return 2;
+				end;
+			elseif v<=13 then
+				 if v==12 then
+					 return 3;
+				else
+					 local S=_VZBB72[3068]({},{__index=E});
+					return p(K[2],S);
+				end;
+			elseif v==14 then
+				 l(K[2],E);
+			else
+				 local S=b[K[2]];
+				if not S or #S~=64 then
+					 _VZBB72[4307](_VZBB72._XLDN78,0);
+				end;
+			end;
+		end;
+	end;
+	return true,41,nil,function(...)local K=_VZBB72[3068]({_v=_VZBB72[4346](...)},{});
+		local E,v=pcall(function()local S=b[2];
+			if not S or #S~=64 then
+				 _VZBB72[4307](_VZBB72._XLDN78,0);
+			end;
+			s0(b[3],true);
+			local T,B=p(c,K);
+			if T==1 then
+				 return B;
+			end;
+			return {n=0};
+		end);
+		if not E then
+			 _VZBB72[4307](v,0);
+		end;
+		return _(v,1,v.n);
+	end,nil,nil,nil,nil,nil,nil,nil,nil,nil;
+end,[3573]=function(_VPNJ72,_VAWS39)return function(_VEPA78,_VDQQ37,o,o)local o=_VDQQ37[1];
+		local W=_VDQQ37[2];
+		local x=_VDQQ37[3];
+		return function()local _VLHV64=0;
+			while true do
+				 if _VLHV64<=0 then
+					 o[5][o[4]]=true;
+					W[5][W[4]]=W[5][W[4]]-W[5][W[4]]%2+1;
+					x[5][x[4]]=(1007133*x[5][x[4]]+131502251)%268435456;
+					x[5][x[4]],_VLHV64=(539645*x[5][x[4]]+213917509)%268435456,1;
+				else
+					 return;
+				end;
+			end;
+		end;
+	end;
+end,[9986]=table.create,c=function(_VKXW40,...)return(...)[...];
+end,f=function(_VPHN84,o,W,x,Q,a)if W<=130 then
+		 local W=_VPHN84[1794](o,x+2);
+		return W<128 and 28 or 87,W,a;
+	else
+		 local W=_VPHN84[1794](o,1+x);
+		return W<128 and 19 or 18,Q,W;
+	end;
+end,_DGAL86=function(_VKVL75,o,W,x,Q,a,f,F,e,b,Z,L,w,U)if b<=14 then
+		 if b<=13 then
+			 local u=(w*f+a)%256;
+			_VKVL75[9127](o,L,(_VKVL75[6071](e,u,(_VKVL75[1794](Z,L+F)))));
+			return 11,Q,u,e,F,L,x;
+		else
+			 Q[w]=e;
+			local a,f,Z=_VKVL75:_GBNP11(Q,o);
+			local u=_VKVL75[1794](o,Z);
+			return u>=128 and 3 or 21,a,f,Z,F,u,x;
+		end;
+	elseif b<=15 then
+		 return 7,Q,w,e,1+F,L,x;
+	elseif b<=16 then
+		 local _VKFD80=W[6];
+		if _VKFD80 then
+			 return 5,Q,w,_VKFD80,F,L,x;
+		else
+			 return 34,Q,w,e,F,L,x;
+		end;
+	else
+		 local _VEHC20,o,W=U[2],U[3],U[5];
+		local a,f=_VEHC20+o,o<=0;
+		_VEHC20,o=a>=W,a<=W;
+		W=f and _VEHC20 or not f and o;
+		U[2]=a;
+		if W then
+			 return 31,Q,w,e,F,L,a;
+		else
+			 return 0,Q,w,e,F,L,x;
+		end;
+	end;
+end,[3486]=(buffer and buffer.writef64),[2530]=(buffer and buffer.copy),_UAVF13=function(_VLGH29,o,W,x,Q,a,f,F,e)if f<=28 then
+		 if f<=27 then
+			 local b=_VLGH29[1794](x,e+2);
+			return b>=128 and 6 or 9,W,b;
+		else
+			 local b=_VLGH29[1794](o,1+a);
+			return 128<=b and 23 or 4,b,F;
+		end;
+	elseif f<=29 then
+		 local f=_VLGH29[1794](x,e);
+		return f>=128 and 12 or 35,f,F;
+	else
+		 local f,b=_VLGH29[1794](x,e),e+1;
+		_VLGH29[763](o,Q+a,f,W);
+		return 2,W,F;
+	end;
+end

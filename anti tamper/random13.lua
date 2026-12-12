@@ -1,0 +1,1 @@
+ if not game or type(game)~='userdata' then print'dtc'else print'pass'end
