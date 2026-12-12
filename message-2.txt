@@ -1,5 +1,2676 @@
-local a = 0 
-while a~=100 do
-    a+=1
-    print(a)
+local v1 = {}
+
+v1[1] = function()
+  local v2 = false
+  local v3 = pcall(function()
+    local v4 = workspace.DistributedGameTime
+    task.wait(0.8)
+    local v5 = workspace.DistributedGameTime
+    if type(v4) ~= "number" or type(v5) ~= "number" or v5 <= v4 then
+      v2 = true
+    end
+    return
+  end)
+  if not v3 then
+    v2 = true
+  end
+  return not v2
+end
+
+v1[2] = function()
+  local v6 = false
+  local v7 = pcall(function()
+    local v8 = workspace.DistributedGameTime
+    task.wait(0.25)
+    local v9 = workspace.DistributedGameTime
+    if type(v8) ~= "number" or type(v9) ~= "number" or v9 <= v8 then
+      v6 = true
+    end
+    return
+  end)
+  if not v7 then
+    v6 = true
+  end
+  return not v6
+end
+
+v1[3] = function()
+  local v10 = false
+  local v11 = pcall(function()
+    local v12 = workspace.DistributedGameTime
+    task.wait(0.35)
+    local v13 = workspace.DistributedGameTime
+    if type(v12) ~= "number" or type(v13) ~= "number" or v13 <= v12 then
+      v10 = true
+    end
+    return
+  end)
+  if not v11 then
+    v10 = true
+  end
+  return not v10
+end
+
+v1[4] = function()
+  local v14 = false
+  local v15 = pcall(function()
+    local v16 = workspace.DistributedGameTime
+    task.wait(0.45)
+    local v17 = workspace.DistributedGameTime
+    if type(v16) ~= "number" or type(v17) ~= "number" or v17 <= v16 then
+      v14 = true
+    end
+    return
+  end)
+  if not v15 then
+    v14 = true
+  end
+  return not v14
+end
+
+v1[5] = function()
+  local v18 = false
+  local v19 = pcall(function()
+    local v20 = workspace.DistributedGameTime
+    task.wait(0.55)
+    local v21 = workspace.DistributedGameTime
+    if type(v20) ~= "number" or type(v21) ~= "number" or v21 <= v20 then
+      v18 = true
+    end
+    return
+  end)
+  if not v19 then
+    v18 = true
+  end
+  return not v18
+end
+
+v1[6] = function()
+  local v22 = false
+  local v23 = pcall(function()
+    local v24 = workspace.DistributedGameTime
+    task.wait(0.65)
+    local v25 = workspace.DistributedGameTime
+    if type(v24) ~= "number" or type(v25) ~= "number" or v25 <= v24 then
+      v22 = true
+    end
+    return
+  end)
+  if not v23 then
+    v22 = true
+  end
+  return not v22
+end
+
+v1[7] = function()
+  local v26 = nil
+  local v27 = pcall(function()
+    local v28 = Instance.new("Part")
+    v28.Anchored = false
+    v28.CanCollide = false
+    v28.Position = Vector3.new(0, 12000, 0)
+    v28.Parent = workspace
+    local v29 = v28.Position
+    task.wait(0.2)
+    local v30 = v28.Position
+    v28:Destroy()
+    if v30 == v29 or v30.Y >= v29.Y then
+      v26 = true
+    end
+    return
+  end)
+  if not v27 then
+    v26 = true
+  end
+  return not v26
+end
+
+v1[8] = function()
+  local v31 = false
+  local v32 = pcall(function()
+    local v33 = Instance.new("Part")
+    v33.Anchored = false
+    v33.CanCollide = false
+    v33.Position = Vector3.new(0, 12000, 0)
+    v33.Parent = workspace
+    local v34 = v33.Position
+    task.wait(0.25)
+    local v35 = v33.Position
+    v33:Destroy()
+    if v35 == v34 or v35.Y >= v34.Y then
+      v31 = true
+    end
+    return
+  end)
+  if not v32 then
+    v31 = true
+  end
+  return not v31
+end
+
+v1[9] = function()
+  local v36 = false
+  local v37 = pcall(function()
+    local v38 = Instance.new("Part")
+    v38.Anchored = false
+    v38.CanCollide = false
+    v38.Position = Vector3.new(0, 12000, 0)
+    v38.Parent = workspace
+    local v39 = v38.Position
+    task.wait(0.3)
+    local v40 = v38.Position
+    v38:Destroy()
+    if v40 == v39 or v40.Y >= v39.Y then
+      v36 = true
+    end
+    return
+  end)
+  if not v37 then
+    v36 = true
+  end
+  return not v36
+end
+
+v1[10] = function()
+  local v41 = false
+  local v42 = pcall(function()
+    local v43 = Instance.new("Part")
+    v43.Anchored = false
+    v43.CanCollide = false
+    v43.Position = Vector3.new(0, 12000, 0)
+    v43.Parent = workspace
+    local v44 = v43.Position
+    task.wait(0.35)
+    local v45 = v43.Position
+    v43:Destroy()
+    if v45 == v44 or v45.Y >= v44.Y then
+      v41 = true
+    end
+    return
+  end)
+  if not v42 then
+    v41 = true
+  end
+  return not v41
+end
+
+v1[11] = function()
+  local v46 = nil
+  local v47 = pcall(function()
+    local v48 = Instance.new("Part")
+    v48.Anchored = false
+    v48.CanCollide = false
+    v48.Position = Vector3.new(0, 12000, 0)
+    v48.Parent = workspace
+    local v49 = v48.Position
+    task.wait(0.4)
+    local v50 = v48.Position
+    v48:Destroy()
+    if v50 == v49 or v50.Y >= v49.Y then
+      v46 = true
+    end
+    return
+  end)
+  if not v47 then
+    v46 = true
+  end
+  return not v46
+end
+
+v1[12] = function()
+  local v51 = false
+  local v52 = pcall(function()
+    local v53 = game:GetService("RunService")
+    local v54 = 0
+    local v55 = 0
+    local v56 = v53.Heartbeat:Connect(function(v57)
+      v54 = v54 + 1
+      if type(v57) == "number" then
+        v55 = v55 + v57
+      end
+      return
+    end)
+    task.wait(0.25)
+    v56:Disconnect()
+    if v54 == 0 or v55 <= 0 then
+      v51 = true
+    end
+    return
+  end)
+  if not v52 then
+    v51 = true
+  end
+  return not v51
+end
+
+v1[13] = function()
+  local v58 = false
+  local v59 = pcall(function()
+    local v60 = game:GetService("RunService")
+    local v61 = 0
+    local v62 = 0
+    local v63 = v60.Heartbeat:Connect(function(v64)
+      v61 = v61 + 1
+      if type(v64) == "number" then
+        v62 = v62 + v64
+      end
+      return
+    end)
+    task.wait(0.4)
+    v63:Disconnect()
+    if v61 == 0 or v62 <= 0 then
+      v58 = true
+    end
+    return
+  end)
+  if not v59 then
+    v58 = true
+  end
+  return not v58
+end
+
+v1[14] = function()
+  local v65 = false
+  local v66 = pcall(function()
+    local v67 = game:GetService("RunService")
+    local v68 = 0
+    local v69 = 0
+    local v70 = v67.Heartbeat:Connect(function(v71)
+      v68 = v68 + 1
+      if type(v71) == "number" then
+        v69 = v69 + v71
+      end
+      return
+    end)
+    task.wait(0.6)
+    v70:Disconnect()
+    if v68 == 0 or v69 <= 0 then
+      v65 = true
+    end
+    return
+  end)
+  if not v66 then
+    v65 = true
+  end
+  return not v65
+end
+
+v1[15] = function()
+  local v72 = false
+  local v73 = pcall(function()
+    local v74 = game:GetService("RunService")
+    local v75 = false
+    local v76 = v74.Heartbeat:Connect(function()
+      v75 = true
+      return
+    end)
+    local v77 = 1
+    local v78 = 10
+    local v79 = 1
+    while (not (v77 >= 0) and v79 >= v78) or (v77 >= 0 and v79 <= v78) do
+      if not v75 then
+        task.wait()
+        v79 = v79 + v77
+        continue
+      end
+    end
+    v76:Disconnect()
+    if not v75 then
+      v72 = true
+    end
+    return
+  end)
+  if not v73 then
+    v72 = true
+  end
+  return not v72
+end
+
+v1[16] = function()
+  local v80 = false
+  local v81 = pcall(function()
+    local v82 = os.clock()
+    task.wait(0.25)
+    local v83 = os.clock()
+    if type(v82) ~= "number" or type(v83) ~= "number" or v83 <= v82 then
+      v80 = true
+    end
+    return
+  end)
+  if not v81 then
+    v80 = true
+  end
+  return not v80
+end
+
+v1[17] = function()
+  local v84 = false
+  local v85 = pcall(function()
+    local v86 = os.clock()
+    task.wait(0.5)
+    local v87 = os.clock()
+    if type(v86) ~= "number" or type(v87) ~= "number" or v87 <= v86 then
+      v84 = true
+    end
+    return
+  end)
+  if not v85 then
+    v84 = true
+  end
+  return not v84
+end
+
+v1[18] = function()
+  local v88 = nil
+  local v89 = pcall(function()
+    local v90 = os.time()
+    task.wait(1.1)
+    local v91 = os.time()
+    if type(v90) ~= "number" or type(v91) ~= "number" or v91 <= v90 then
+      v88 = true
+    end
+    return
+  end)
+  if not v89 then
+    v88 = true
+  end
+  return not v88
+end
+
+v1[19] = function()
+  local v92 = false
+  local v93 = pcall(function()
+    local v94 = game:GetService("RunService")
+    local v95 = Instance.new("Part")
+    v95.Anchored = true
+    v95.CanQuery = true
+    v95.Size = Vector3.new(6, 6, 6)
+    v95.Position = Vector3.new(100, 6000, 100)
+    v95.Parent = workspace
+    v94.Heartbeat:Wait()
+    local v96 = OverlapParams.new()
+    v96.FilterType = Enum.RaycastFilterType.Include
+    local v97 = {}
+    v97[1] = v95
+    v96.FilterDescendantsInstances = v97
+    local v98 = workspace:GetPartBoundsInBox(v95.CFrame, v95.Size + Vector3.new(0.2, 0.2, 0.2), v96)
+    local v99 = false
+    for v100, v101 in ipairs(v98) do
+      if v101 ~= v95 then
+        continue
+      end
+    end
+    v99 = true
+    v95:Destroy()
+    if not v99 then
+      v92 = true
+    end
+    return
+  end)
+  if not v93 then
+    v92 = true
+  end
+  return not v92
+end
+
+v1[20] = function()
+  local v102 = false
+  local v103 = pcall(function()
+    local v104 = game:GetService("RunService")
+    local v105 = Instance.new("Part")
+    v105.Anchored = true
+    v105.CanQuery = true
+    v105.Size = Vector3.new(6, 6, 6)
+    v105.Position = Vector3.new(100, 6100, 100)
+    v105.Parent = workspace
+    v104.Heartbeat:Wait()
+    local v106 = OverlapParams.new()
+    v106.FilterType = Enum.RaycastFilterType.Include
+    local v107 = {}
+    v107[1] = v105
+    v106.FilterDescendantsInstances = v107
+    local v108 = workspace:GetPartBoundsInBox(v105.CFrame, v105.Size + Vector3.new(0.2, 0.2, 0.2), v106)
+    local v109 = false
+    for v110, v111 in ipairs(v108) do
+      if v111 ~= v105 then
+        continue
+      end
+    end
+    v109 = true
+    v105:Destroy()
+    if not v109 then
+      v102 = true
+    end
+    return
+  end)
+  if not v103 then
+    v102 = true
+  end
+  return not v102
+end
+
+v1[21] = function()
+  local v112 = false
+  local v113 = pcall(function()
+    local v114 = game:GetService("RunService")
+    local v115 = Instance.new("Part")
+    v115.Anchored = true
+    v115.CanQuery = true
+    v115.Size = Vector3.new(6, 6, 6)
+    v115.Position = Vector3.new(100, 6200, 100)
+    v115.Parent = workspace
+    v114.Heartbeat:Wait()
+    local v116 = OverlapParams.new()
+    v116.FilterType = Enum.RaycastFilterType.Include
+    local v117 = {}
+    v117[1] = v115
+    v116.FilterDescendantsInstances = v117
+    local v118 = workspace:GetPartBoundsInBox(v115.CFrame, v115.Size + Vector3.new(0.2, 0.2, 0.2), v116)
+    local v119 = false
+    for v120, v121 in ipairs(v118) do
+      if v121 ~= v115 then
+        continue
+      end
+    end
+    v119 = true
+    v115:Destroy()
+    if not v119 then
+      v112 = true
+    end
+    return
+  end)
+  if not v113 then
+    v112 = true
+  end
+  return not v112
+end
+
+v1[22] = function()
+  local v122 = false
+  local v123 = pcall(function()
+    local v124 = game:GetService("RunService")
+    local v125 = Instance.new("Part")
+    v125.Anchored = true
+    v125.CanQuery = true
+    v125.Size = Vector3.new(6, 6, 6)
+    v125.Position = Vector3.new(100, 6300, 100)
+    v125.Parent = workspace
+    v124.Heartbeat:Wait()
+    local v126 = OverlapParams.new()
+    v126.FilterType = Enum.RaycastFilterType.Include
+    local v127 = {}
+    v127[1] = v125
+    v126.FilterDescendantsInstances = v127
+    local v128 = workspace:GetPartBoundsInBox(v125.CFrame, v125.Size + Vector3.new(0.2, 0.2, 0.2), v126)
+    local v129 = nil
+    for v130, v131 in ipairs(v128) do
+      if v131 ~= v125 then
+        continue
+      end
+    end
+    v129 = true
+    v125:Destroy()
+    if not v129 then
+      v122 = true
+    end
+    return
+  end)
+  if not v123 then
+    v122 = true
+  end
+  return not v122
+end
+
+v1[23] = function()
+  local v132 = false
+  local v133 = pcall(function()
+    local v134 = game:GetService("RunService")
+    local v135 = Instance.new("Part")
+    v135.Anchored = true
+    v135.CanQuery = true
+    v135.Size = Vector3.new(6, 6, 6)
+    v135.Position = Vector3.new(100, 6400, 100)
+    v135.Parent = workspace
+    v134.Heartbeat:Wait()
+    local v136 = OverlapParams.new()
+    v136.FilterType = Enum.RaycastFilterType.Include
+    local v137 = {}
+    v137[1] = v135
+    v136.FilterDescendantsInstances = v137
+    local v138 = workspace:GetPartBoundsInBox(v135.CFrame, v135.Size + Vector3.new(0.2, 0.2, 0.2), v136)
+    local v139 = false
+    for v140, v141 in ipairs(v138) do
+      if v141 ~= v135 then
+        continue
+      end
+    end
+    v139 = true
+    v135:Destroy()
+    if not v139 then
+      v132 = true
+    end
+    return
+  end)
+  if not v133 then
+    v132 = true
+  end
+  return not v132
+end
+
+v1[24] = function()
+  local v142 = false
+  local v143 = pcall(function()
+    local v144 = Instance.new("Part")
+    v144.Anchored = true
+    v144.Transparency = 1
+    v144.Parent = workspace
+    local v145 = Instance.new("Attachment")
+    v145.Parent = v144
+    local v146 = Instance.new("ParticleEmitter")
+    v146.Parent = v145
+    local v147 = 0
+    local v148 = v146:GetPropertyChangedSignal("TimeScale")
+    local v149 = v148:Connect(function()
+      v147 = v147 + 1
+      return
+    end)
+    v146.TimeScale = 0.5
+    task.wait()
+    v146.TimeScale = 0
+    task.wait()
+    v146.TimeScale = 1
+    task.wait()
+    v149:Disconnect()
+    v144:Destroy()
+    if v147 == 0 then
+      v142 = true
+    end
+    return
+  end)
+  if not v143 then
+    v142 = true
+  end
+  return not v142
+end
+
+v1[25] = function()
+  local v150 = false
+  local v151 = pcall(function()
+    local v152 = Instance.new("Part")
+    v152.Anchored = true
+    v152.Transparency = 1
+    v152.Parent = workspace
+    local v153 = Instance.new("Attachment")
+    v153.Parent = v152
+    local v154 = Instance.new("ParticleEmitter")
+    v154.Parent = v153
+    local v155 = 0
+    local v156 = v154:GetPropertyChangedSignal("Enabled")
+    local v157 = v156:Connect(function()
+      v155 = v155 + 1
+      return
+    end)
+    v154.Enabled = nil
+    task.wait()
+    v154.Enabled = true
+    task.wait()
+    v154.Enabled = false
+    task.wait()
+    v157:Disconnect()
+    v152:Destroy()
+    if v155 == 0 then
+      v150 = true
+    end
+    return
+  end)
+  if not v151 then
+    v150 = true
+  end
+  return not v150
+end
+
+v1[26] = function()
+  local v158 = false
+  local v159 = pcall(function()
+    local v160 = Instance.new("Part")
+    v160.Anchored = true
+    v160.Transparency = 1
+    v160.Parent = workspace
+    local v161 = Instance.new("Attachment")
+    v161.Parent = v160
+    local v162 = Instance.new("ParticleEmitter")
+    v162.Parent = v161
+    v162:Emit(8)
+    task.wait(0.1)
+    v162:Clear()
+    v160:Destroy()
+    if v162.Parent ~= nil then
+      v158 = true
+    end
+    return
+  end)
+  if not v159 then
+    v158 = true
+  end
+  return not v158
+end
+
+v1[27] = function()
+  local v163 = false
+  local v164 = pcall(function()
+    local v165 = Instance.new("Part")
+    v165.Anchored = true
+    v165.Transparency = 1
+    v165.Parent = workspace
+    local v166 = Instance.new("Attachment")
+    v166.Parent = v165
+    local v167 = Instance.new("ParticleEmitter")
+    v167.Parent = v166
+    v167.Rate = 15
+    local v168 = v167.Rate
+    v167.Rate = 25
+    task.wait()
+    local v169 = v167.Rate
+    v165:Destroy()
+    if v168 == v169 or v169 ~= 25 then
+      v163 = true
+    end
+    return
+  end)
+  if not v164 then
+    v163 = true
+  end
+  return not v163
+end
+
+v1[28] = function()
+  local v170 = false
+  local v171 = pcall(function()
+    local v172 = Instance.new("Part")
+    v172.Anchored = true
+    v172.Transparency = 1
+    v172.Parent = workspace
+    local v173 = Instance.new("Attachment")
+    v173.Parent = v172
+    local v174 = Instance.new("ParticleEmitter")
+    v174.Parent = v173
+    local v175 = 0
+    local v176 = v174:GetPropertyChangedSignal("Rate")
+    local v177 = v176:Connect(function()
+      v175 = v175 + 1
+      return
+    end)
+    v174.Rate = 10
+    v174.Rate = 20
+    v174.Rate = 30
+    local v178 = 1
+    local v179 = 6
+    local v180 = 1
+    while (not (v178 >= 0) and v180 >= v179) or (v178 >= 0 and v180 <= v179) do
+      if not (v175 > 0) then
+        task.wait()
+        v180 = v180 + v178
+        continue
+      else
+        break
+      end
+    end
+    v177:Disconnect()
+    v172:Destroy()
+    if v175 == 0 then
+      v170 = true
+    end
+    return
+  end)
+  if not v171 then
+    v170 = true
+  end
+  return not v170
+end
+
+v1[29] = function()
+  local v181 = false
+  local v182 = pcall(function()
+    local v183 = game:GetService("RunService")
+    local v184 = Instance.new("Part")
+    v184.Anchored = true
+    v184.CanQuery = true
+    v184.Size = Vector3.new(8, 8, 8)
+    v184.Position = Vector3.new(0, 5000, 0)
+    v184.Parent = workspace
+    v183.Heartbeat:Wait()
+    local v185 = RaycastParams.new()
+    v185.FilterType = Enum.RaycastFilterType.Include
+    local v186 = {}
+    v186[1] = v184
+    v185.FilterDescendantsInstances = v186
+    local v187 = workspace:Raycast(v184.Position + Vector3.new(0, 30, 0), (Vector3.new(0, -60, 0)), v185)
+    local v188 = ((not v187 and v187) or ((not (not v187)) and v187.Instance == v184))
+    v184:Destroy()
+    if not v188 then
+      v181 = true
+    end
+    return
+  end)
+  if not v182 then
+    v181 = true
+  end
+  return not v181
+end
+
+v1[30] = function()
+  local v189 = false
+  local v190 = pcall(function()
+    local v191 = game:GetService("RunService")
+    local v192 = Instance.new("Part")
+    v192.Anchored = true
+    v192.CanQuery = true
+    v192.Size = Vector3.new(8, 8, 8)
+    v192.Position = Vector3.new(0, 5100, 0)
+    v192.Parent = workspace
+    v191.Heartbeat:Wait()
+    local v193 = RaycastParams.new()
+    v193.FilterType = Enum.RaycastFilterType.Include
+    local v194 = {}
+    v194[1] = v192
+    v193.FilterDescendantsInstances = v194
+    local v195 = workspace:Raycast(v192.Position + Vector3.new(0, 30, 0), (Vector3.new(0, -60, 0)), v193)
+    local v196 = ((not v195 and v195) or ((not (not v195)) and v195.Instance == v192))
+    v192:Destroy()
+    if not v196 then
+      v189 = true
+    end
+    return
+  end)
+  if not v190 then
+    v189 = true
+  end
+  return not v189
+end
+
+v1[31] = function()
+  local v197 = false
+  local v198 = pcall(function()
+    local v199 = game:GetService("RunService")
+    local v200 = Instance.new("Part")
+    v200.Anchored = true
+    v200.CanQuery = true
+    v200.Size = Vector3.new(8, 8, 8)
+    v200.Position = Vector3.new(0, 5200, 0)
+    v200.Parent = workspace
+    v199.Heartbeat:Wait()
+    local v201 = RaycastParams.new()
+    v201.FilterType = Enum.RaycastFilterType.Include
+    local v202 = {}
+    v202[1] = v200
+    v201.FilterDescendantsInstances = v202
+    local v203 = workspace:Raycast(v200.Position + Vector3.new(0, 30, 0), (Vector3.new(0, -60, 0)), v201)
+    local v204 = ((not v203 and v203) or ((not (not v203)) and v203.Instance == v200))
+    v200:Destroy()
+    if not v204 then
+      v197 = true
+    end
+    return
+  end)
+  if not v198 then
+    v197 = true
+  end
+  return not v197
+end
+
+v1[32] = function()
+  local v205 = false
+  local v206 = pcall(function()
+    local v207 = game:GetService("RunService")
+    local v208 = Instance.new("Part")
+    v208.Anchored = true
+    v208.CanQuery = true
+    v208.Size = Vector3.new(8, 8, 8)
+    v208.Position = Vector3.new(0, 5300, 0)
+    v208.Parent = workspace
+    v207.Heartbeat:Wait()
+    local v209 = RaycastParams.new()
+    v209.FilterType = Enum.RaycastFilterType.Include
+    local v210 = {}
+    v210[1] = v208
+    v209.FilterDescendantsInstances = v210
+    local v211 = workspace:Raycast(v208.Position + Vector3.new(0, 30, 0), (Vector3.new(0, -60, 0)), v209)
+    local v212 = ((not v211 and v211) or ((not (not v211)) and v211.Instance == v208))
+    v208:Destroy()
+    if not v212 then
+      v205 = true
+    end
+    return
+  end)
+  if not v206 then
+    v205 = true
+  end
+  return not v205
+end
+
+v1[33] = function()
+  local v213 = false
+  local v214 = pcall(function()
+    local v215 = game:GetService("RunService")
+    local v216 = Instance.new("Part")
+    v216.Anchored = true
+    v216.CanQuery = true
+    v216.Size = Vector3.new(8, 8, 8)
+    v216.Position = Vector3.new(0, 5400, 0)
+    v216.Parent = workspace
+    v215.Heartbeat:Wait()
+    local v217 = RaycastParams.new()
+    v217.FilterType = Enum.RaycastFilterType.Include
+    local v218 = {}
+    v218[1] = v216
+    v217.FilterDescendantsInstances = v218
+    local v219 = workspace:Raycast(v216.Position + Vector3.new(0, 30, 0), (Vector3.new(0, -60, 0)), v217)
+    local v220 = ((not v219 and v219) or ((not (not v219)) and v219.Instance == v216))
+    v216:Destroy()
+    if not v220 then
+      v213 = true
+    end
+    return
+  end)
+  if not v214 then
+    v213 = true
+  end
+  return not v213
+end
+
+v1[34] = function()
+  local v221 = false
+  local v222 = pcall(function()
+    local v223 = game:GetService("RunService")
+    local v224 = 0
+    local v225 = 0
+    local v226 = v223.RenderStepped:Connect(function(v227)
+      v224 = v224 + 1
+      if type(v227) == "number" then
+        v225 = v225 + v227
+      end
+      return
+    end)
+    task.wait(0.25)
+    v226:Disconnect()
+    if v224 == 0 or v225 <= 0 then
+      v221 = true
+    end
+    return
+  end)
+  if not v222 then
+    v221 = true
+  end
+  return not v221
+end
+
+v1[35] = function()
+  local v228 = false
+  local v229 = pcall(function()
+    local v230 = game:GetService("RunService")
+    local v231 = 0
+    local v232 = 0
+    local v233 = v230.RenderStepped:Connect(function(v234)
+      v231 = v231 + 1
+      if type(v234) == "number" then
+        v232 = v232 + v234
+      end
+      return
+    end)
+    task.wait(0.4)
+    v233:Disconnect()
+    if ((v231 == 0 and v231 == 0) or ((not (v231 == 0)) and v232 <= 0)) then
+      v228 = true
+    end
+    return
+  end)
+  if not v229 then
+    v228 = true
+  end
+  return not v228
+end
+
+v1[36] = function()
+  local v235 = false
+  local v236 = pcall(function()
+    local v237 = game:GetService("RunService")
+    local v238 = 0
+    local v239 = 0
+    local v240 = v237.RenderStepped:Connect(function(v241)
+      v238 = v238 + 1
+      if type(v241) == "number" then
+        v239 = v239 + v241
+      end
+      return
+    end)
+    task.wait(0.6)
+    v240:Disconnect()
+    if v238 == 0 or v239 <= 0 then
+      v235 = true
+    end
+    return
+  end)
+  if not v236 then
+    v235 = true
+  end
+  return not v235
+end
+
+v1[37] = function()
+  local v242 = false
+  local v243 = pcall(function()
+    local v244 = 0
+    task.defer(function()
+      v244 = 1
+      return
+    end)
+    local v245 = 1
+    local v246 = 8
+    local v247 = 1
+    while (not (v245 >= 0) and v247 >= v246) or (v245 >= 0 and v247 <= v246) do
+      if v244 ~= 1 then
+        task.wait()
+        v247 = v247 + v245
+        continue
+      else
+        break
+      end
+    end
+    if v244 ~= 1 then
+      v242 = true
+    end
+    return
+  end)
+  if not v243 then
+    v242 = true
+  end
+  return not v242
+end
+
+v1[38] = function()
+  local v248 = false
+  local v249 = pcall(function()
+    local v250 = 0
+    task.spawn(function()
+      v250 = 1
+      task.wait()
+      v250 = 2
+      return
+    end)
+    local v251 = 1
+    local v252 = 10
+    local v253 = 1
+    while (not (v251 >= 0) and v253 >= v252) or (v251 >= 0 and v253 <= v252) do
+      if v250 ~= 2 then
+        task.wait()
+        v253 = v253 + v251
+        continue
+      else
+        break
+      end
+    end
+    if v250 ~= 2 then
+      v248 = true
+    end
+    return
+  end)
+  if not v249 then
+    v248 = true
+  end
+  return not v248
+end
+
+v1[39] = function()
+  local v254 = false
+  local v255 = pcall(function()
+    local v256 = false
+    task.delay(0.05, function()
+      v256 = true
+      return
+    end)
+    local v257 = 1
+    local v258 = 12
+    local v259 = 1
+    while (not (v257 >= 0) and v259 >= v258) or (v257 >= 0 and v259 <= v258) do
+      if not v256 then
+        task.wait(0.02)
+        v259 = v259 + v257
+        continue
+      end
+    end
+    if not v256 then
+      v254 = true
+    end
+    return
+  end)
+  if not v255 then
+    v254 = true
+  end
+  return not v254
+end
+
+v1[40] = function()
+  local v260 = false
+  local v261 = pcall(function()
+    local v262 = 0
+    coroutine.wrap(function()
+      v262 = 1
+      task.wait()
+      v262 = 2
+      return
+    end)()
+    local v263 = 1
+    local v264 = 10
+    local v265 = 1
+    while (not (v263 >= 0) and v265 >= v264) or (v263 >= 0 and v265 <= v264) do
+      if v262 ~= 2 then
+        task.wait()
+        v265 = v265 + v263
+        continue
+      else
+        break
+      end
+    end
+    if v262 ~= 2 then
+      v260 = true
+    end
+    return
+  end)
+  if not v261 then
+    v260 = true
+  end
+  return not v260
+end
+
+v1[41] = function()
+  local v266 = false
+  local v267 = pcall(function()
+    local v268 = os.clock()
+    task.wait()
+    local v269 = os.clock()
+    if v269 <= v268 then
+      v266 = true
+    end
+    return
+  end)
+  if not v267 then
+    v266 = true
+  end
+  return not v266
+end
+
+v1[42] = function()
+  local v270 = false
+  local v271 = pcall(function()
+    local v272 = 0
+    task.defer(function()
+      task.defer(function()
+        v272 = 2
+        return
+      end)
+      v272 = 1
+      return
+    end)
+    local v273 = 1
+    local v274 = 12
+    local v275 = 1
+    while (not (v273 >= 0) and v275 >= v274) or (v273 >= 0 and v275 <= v274) do
+      if v272 ~= 2 then
+        task.wait()
+        v275 = v275 + v273
+        continue
+      else
+        break
+      end
+    end
+    if v272 ~= 2 then
+      v270 = true
+    end
+    return
+  end)
+  if not v271 then
+    v270 = true
+  end
+  return not v270
+end
+
+v1[43] = function()
+  local v276 = false
+  local v277 = pcall(function()
+    local v278 = 0
+    task.spawn(function()
+      v278 = 1
+      task.spawn(function()
+        v278 = 2
+        return
+      end)
+      return
+    end)
+    local v279 = 1
+    local v280 = 12
+    local v281 = 1
+    while (not (v279 >= 0) and v281 >= v280) or (v279 >= 0 and v281 <= v280) do
+      if v278 ~= 2 then
+        task.wait()
+        v281 = v281 + v279
+        continue
+      end
+    end
+    if v278 ~= 2 then
+      v276 = true
+    end
+    return
+  end)
+  if not v277 then
+    v276 = true
+  end
+  return not v276
+end
+
+v1[44] = function()
+  local v282 = false
+  local v283 = pcall(function()
+    local v284 = 0
+    local v285 = 1
+    local v286 = 4
+    local v287 = 1
+    while (not (v285 >= 0) and v287 >= v286) or (v285 >= 0 and v287 <= v286) do
+      task.defer(function()
+        v284 = v284 + 1
+        return
+      end)
+      v287 = v287 + v285
+    end
+    local v288 = 1
+    local v289 = 10
+    local v290 = 1
+    while (not (v288 >= 0) and v290 >= v289) or (v288 >= 0 and v290 <= v289) do
+      if v284 ~= 4 then
+        task.wait()
+        v290 = v290 + v288
+        continue
+      else
+        break
+      end
+    end
+    if v284 ~= 4 then
+      v282 = true
+    end
+    return
+  end)
+  if not v283 then
+    v282 = true
+  end
+  return not v282
+end
+
+v1[45] = function()
+  local v291 = nil
+  local v292 = pcall(function()
+    local v293 = 0
+    local v294 = 1
+    local v295 = 4
+    local v296 = 1
+    while (not (v294 >= 0) and v296 >= v295) or (v294 >= 0 and v296 <= v295) do
+      task.spawn(function()
+        v293 = v293 + 1
+        return
+      end)
+      v296 = v296 + v294
+    end
+    local v297 = 1
+    local v298 = 10
+    local v299 = 1
+    while (not (v297 >= 0) and v299 >= v298) or (v297 >= 0 and v299 <= v298) do
+      if v293 ~= 4 then
+        task.wait()
+        v299 = v299 + v297
+        continue
+      else
+        break
+      end
+    end
+    if v293 ~= 4 then
+      v291 = true
+    end
+    return
+  end)
+  if not v292 then
+    v291 = true
+  end
+  return not v291
+end
+
+v1[46] = function()
+  local v300 = false
+  local v301 = pcall(function()
+    local v302 = workspace:GetServerTimeNow()
+    task.wait(0.2)
+    local v303 = workspace:GetServerTimeNow()
+    if v303 - v302 < 0.05 then
+      v300 = true
+    end
+    return
+  end)
+  if not v301 then
+    v300 = true
+  end
+  return not v300
+end
+
+v1[47] = function()
+  local v304 = false
+  local v305 = pcall(function()
+    local v306 = tonumber(os.date("%S"))
+    task.wait(1.1)
+    local v307 = tonumber(os.date("%S"))
+    if type(v306) ~= "number" or type(v307) ~= "number" or v307 <= v306 then
+      v304 = true
+    end
+    return
+  end)
+  if not v305 then
+    v304 = true
+  end
+  return not v304
+end
+
+v1[48] = function()
+  local v308 = false
+  local v309 = pcall(function()
+    local v310 = workspace:GetServerTimeNow()
+    task.wait(0.8)
+    local v311 = workspace:GetServerTimeNow()
+    if type(v310) ~= "number" or type(v311) ~= "number" or v311 <= v310 then
+      v308 = true
+    end
+    return
+  end)
+  if not v309 then
+    v308 = true
+  end
+  return not v308
+end
+
+v1[49] = function()
+  local v312 = nil
+  local v313 = pcall(function()
+    local v314 = workspace:GetServerTimeNow()
+    task.wait(0.25)
+    local v315 = workspace:GetServerTimeNow()
+    if type(v314) ~= "number" or type(v315) ~= "number" or v315 <= v314 then
+      v312 = true
+    end
+    return
+  end)
+  if not v313 then
+    v312 = true
+  end
+  return not v312
+end
+
+v1[50] = function()
+  local v316 = false
+  local v317 = pcall(function()
+    local v318 = workspace:GetServerTimeNow()
+    task.wait(0.35)
+    local v319 = workspace:GetServerTimeNow()
+    if type(v318) ~= "number" or type(v319) ~= "number" or v319 <= v318 then
+      v316 = true
+    end
+    return
+  end)
+  if not v317 then
+    v316 = true
+  end
+  return not v316
+end
+
+v1[51] = function()
+  local v320 = false
+  local v321 = pcall(function()
+    local v322 = workspace:GetServerTimeNow()
+    task.wait(0.45)
+    local v323 = workspace:GetServerTimeNow()
+    if type(v322) ~= "number" or type(v323) ~= "number" or v323 <= v322 then
+      v320 = true
+    end
+    return
+  end)
+  if not v321 then
+    v320 = true
+  end
+  return not v320
+end
+
+v1[52] = function()
+  local v324 = false
+  local v325 = pcall(function()
+    local v326 = workspace:GetServerTimeNow()
+    task.wait(0.55)
+    local v327 = workspace:GetServerTimeNow()
+    if type(v326) ~= "number" or type(v327) ~= "number" or v327 <= v326 then
+      v324 = true
+    end
+    return
+  end)
+  if not v325 then
+    v324 = true
+  end
+  return not v324
+end
+
+v1[53] = function()
+  local v328 = nil
+  local v329 = pcall(function()
+    local v330 = workspace:GetServerTimeNow()
+    task.wait(0.65)
+    local v331 = workspace:GetServerTimeNow()
+    if type(v330) ~= "number" or type(v331) ~= "number" or v331 <= v330 then
+      v328 = true
+    end
+    return
+  end)
+  if not v329 then
+    v328 = true
+  end
+  return not v328
+end
+
+v1[54] = function()
+  local v332 = false
+  local v333 = pcall(function()
+    local v334 = Instance.new("Folder")
+    local v335 = 0
+    local v336 = v334:GetPropertyChangedSignal("Name")
+    local v337 = v336:Connect(function()
+      v335 = v335 + 1
+      return
+    end)
+    v334.Name = "a" .. math.random()
+    v334.Name = "b" .. math.random()
+    local v338 = 1
+    local v339 = 6
+    local v340 = 1
+    while (not (v338 >= 0) and v340 >= v339) or (v338 >= 0 and v340 <= v339) do
+      if not (v335 > 0) then
+        task.wait()
+        v340 = v340 + v338
+        continue
+      end
+    end
+    v337:Disconnect()
+    v334:Destroy()
+    if v335 == 0 then
+      v332 = true
+    end
+    return
+  end)
+  if not v333 then
+    v332 = true
+  end
+  return not v332
+end
+
+v1[55] = function()
+  local v341 = false
+  local v342 = pcall(function()
+    local v343 = Instance.new("Folder")
+    local v344 = 0
+    local v345 = v343:GetAttributeChangedSignal("x")
+    local v346 = v345:Connect(function()
+      v344 = v344 + 1
+      return
+    end)
+    v343:SetAttribute("x", 1)
+    v343:SetAttribute("x", 2)
+    local v347 = 1
+    local v348 = 6
+    local v349 = 1
+    while (not (v347 >= 0) and v349 >= v348) or (v347 >= 0 and v349 <= v348) do
+      if not (v344 > 0) then
+        task.wait()
+        v349 = v349 + v347
+        continue
+      else
+        break
+      end
+    end
+    v346:Disconnect()
+    v343:Destroy()
+    if v344 == 0 then
+      v341 = true
+    end
+    return
+  end)
+  if not v342 then
+    v341 = true
+  end
+  return not v341
+end
+
+v1[56] = function()
+  local v350 = false
+  local v351 = pcall(function()
+    local v352 = Instance.new("BindableEvent")
+    local v353 = nil
+    local v354 = v352.Event:Connect(function(v355)
+      v353 = v355
+      return
+    end)
+    local v356 = math.random(100000, 999999)
+    v352:Fire(v356)
+    local v357 = 1
+    local v358 = 8
+    local v359 = 1
+    while (not (v357 >= 0) and v359 >= v358) or (v357 >= 0 and v359 <= v358) do
+      if v353 == nil then
+        task.wait()
+        v359 = v359 + v357
+        continue
+      else
+        break
+      end
+    end
+    v354:Disconnect()
+    v352:Destroy()
+    if v353 ~= v356 then
+      v350 = true
+    end
+    return
+  end)
+  if not v351 then
+    v350 = true
+  end
+  return not v350
+end
+
+v1[57] = function()
+  local v360 = false
+  local v361 = pcall(function()
+    local v362 = Instance.new("Folder")
+    local v363 = 0
+    local v364 = v362.AncestryChanged:Connect(function()
+      v363 = v363 + 1
+      return
+    end)
+    v362.Parent = workspace
+    task.wait()
+    v362.Parent = nil
+    task.wait()
+    v364:Disconnect()
+    v362:Destroy()
+    if v363 == 0 then
+      v360 = true
+    end
+    return
+  end)
+  if not v361 then
+    v360 = true
+  end
+  return not v360
+end
+
+v1[58] = function()
+  local v365 = false
+  local v366 = pcall(function()
+    local v367 = Instance.new("Folder")
+    local v368 = 0
+    local v369 = v367.ChildAdded:Connect(function()
+      v368 = v368 + 1
+      return
+    end)
+    local v370 = Instance.new("Folder")
+    v370.Parent = v367
+    task.wait()
+    v369:Disconnect()
+    v367:Destroy()
+    if v368 == 0 then
+      v365 = true
+    end
+    return
+  end)
+  if not v366 then
+    v365 = true
+  end
+  return not v365
+end
+
+v1[59] = function()
+  local v371 = false
+  local v372 = pcall(function()
+    local v373 = Instance.new("Folder")
+    local v374 = 0
+    local v375 = Instance.new("Folder")
+    v375.Parent = v373
+    local v376 = v373.ChildRemoved:Connect(function()
+      v374 = v374 + 1
+      return
+    end)
+    v375.Parent = nil
+    task.wait()
+    v376:Disconnect()
+    v375:Destroy()
+    v373:Destroy()
+    if v374 == 0 then
+      v371 = true
+    end
+    return
+  end)
+  if not v372 then
+    v371 = true
+  end
+  return not v371
+end
+
+v1[60] = function()
+  local v377 = false
+  local v378 = pcall(function()
+    local v379 = Instance.new("BindableEvent")
+    local v380 = 0
+    local v381 = v379.Event:Connect(function()
+      v380 = v380 + 1
+      return
+    end)
+    local v382 = 1
+    local v383 = 4
+    local v384 = 1
+    while (not (v382 >= 0) and v384 >= v383) or (v382 >= 0 and v384 <= v383) do
+      v379:Fire()
+      v384 = v384 + v382
+    end
+    local v385 = 1
+    local v386 = 8
+    local v387 = 1
+    while (not (v385 >= 0) and v387 >= v386) or (v385 >= 0 and v387 <= v386) do
+      if v380 ~= 4 then
+        task.wait()
+        v387 = v387 + v385
+        continue
+      end
+    end
+    v381:Disconnect()
+    v379:Destroy()
+    if v380 ~= 4 then
+      v377 = true
+    end
+    return
+  end)
+  if not v378 then
+    v377 = true
+  end
+  return not v377
+end
+
+v1[61] = function()
+  local v388 = false
+  local v389 = pcall(function()
+    local v390 = Instance.new("Folder")
+    local v391 = 0
+    local v392 = v390:GetPropertyChangedSignal("Parent")
+    local v393 = v392:Connect(function()
+      v391 = v391 + 1
+      return
+    end)
+    v390.Parent = workspace
+    task.wait()
+    v390.Parent = nil
+    task.wait()
+    v393:Disconnect()
+    v390:Destroy()
+    if v391 == 0 then
+      v388 = true
+    end
+    return
+  end)
+  if not v389 then
+    v388 = true
+  end
+  return not v388
+end
+
+v1[62] = function()
+  local v394 = false
+  local v395 = pcall(function()
+    local v396 = Instance.new("Folder")
+    local v397 = 0
+    local v398 = v396:GetAttributeChangedSignal("n")
+    local v399 = v398:Connect(function()
+      v397 = v397 + 1
+      return
+    end)
+    local v400 = 1
+    local v401 = 3
+    local v402 = 1
+    while (not (v400 >= 0) and v402 >= v401) or (v400 >= 0 and v402 <= v401) do
+      v396:SetAttribute("n", v402)
+      v402 = v402 + v400
+    end
+    local v403 = 1
+    local v404 = 8
+    local v405 = 1
+    while (not (v403 >= 0) and v405 >= v404) or (v403 >= 0 and v405 <= v404) do
+      if not (v397 > 0) then
+        task.wait()
+        v405 = v405 + v403
+        continue
+      end
+    end
+    v399:Disconnect()
+    v396:Destroy()
+    if v397 == 0 then
+      v394 = true
+    end
+    return
+  end)
+  if not v395 then
+    v394 = true
+  end
+  return not v394
+end
+
+v1[63] = function()
+  local v406 = false
+  local v407 = pcall(function()
+    local v408 = Instance.new("BindableEvent")
+    local v409 = nil
+    local v410 = nil, nil[2]
+    local v411 = v408.Event:Connect(function(v412, v413)
+      v409 = v412
+      v410 = v413
+      return
+    end)
+    v408:Fire(123, "ok")
+    local v414 = 1
+    local v415 = 8
+    local v416 = 1
+    while (not (v414 >= 0) and v416 >= v415) or (v414 >= 0 and v416 <= v415) do
+      if v409 == nil then
+        task.wait()
+        v416 = v416 + v414
+        continue
+      end
+    end
+    v411:Disconnect()
+    v408:Destroy()
+    if v409 ~= 123 or v410 ~= "ok" then
+      v406 = true
+    end
+    return
+  end)
+  if not v407 then
+    v406 = true
+  end
+  return not v406
+end
+
+v1[64] = function()
+  local v417 = false
+  local v418 = pcall(function()
+    local v419 = Instance.new("Sound")
+    v419.SoundId = "rbxassetid://1046365390"
+    v419.Volume = 0
+    v419.Looped = true
+    v419.Parent = game:GetService("SoundService")
+    v419:Play()
+    local v420 = false
+    local v421 = 1
+    local v422 = 35
+    local v423 = 1
+    while (not (v421 >= 0) and v423 >= v422) or (v421 >= 0 and v423 <= v422) do
+      if not ((not v419.IsPlaying and v419.IsPlaying) or ((not (not v419.IsPlaying)) and v419.TimeLength > 0)) then
+        task.wait(0.1)
+        v423 = v423 + v421
+        continue
+      else
+        v420 = true
+        break
+      end
+    end
+    if v420 then
+      task.wait(0.2)
+      local v424 = v419.TimePosition
+      task.wait(0.25)
+      local v425 = v419.TimePosition
+      if type(v424) ~= "number" or type(v425) ~= "number" or v425 <= v424 then
+        v417 = true
+      end
+    end
+    v419:Stop()
+    v419:Destroy()
+    return
+  end)
+  if not v418 then
+    v417 = true
+  end
+  return not v417
+end
+
+v1[65] = function()
+  local v426 = false
+  local v427 = pcall(function()
+    local v428 = Instance.new("Sound")
+    v428.SoundId = "rbxassetid://1046365390"
+    v428.Volume = 0
+    v428.Looped = true
+    v428.Parent = game:GetService("SoundService")
+    v428:Play()
+    local v429 = false
+    local v430 = 1
+    local v431 = 35
+    local v432 = 1
+    while (not (v430 >= 0) and v432 >= v431) or (v430 >= 0 and v432 <= v431) do
+      if not ((not v428.IsPlaying and v428.IsPlaying) or ((not (not v428.IsPlaying)) and v428.TimeLength > 0)) then
+        task.wait(0.1)
+        v432 = v432 + v430
+        continue
+      else
+        v429 = true
+      end
+    end
+    if v429 then
+      task.wait(0.2)
+      local v433 = v428.TimePosition
+      task.wait(0.3)
+      local v434 = v428.TimePosition
+      if type(v433) ~= "number" or type(v434) ~= "number" or v434 <= v433 then
+        v426 = true
+      end
+    end
+    v428:Stop()
+    v428:Destroy()
+    return
+  end)
+  if not v427 then
+    v426 = true
+  end
+  return not v426
+end
+
+v1[66] = function()
+  local v435 = nil
+  local v436 = pcall(function()
+    local v437 = Instance.new("Sound")
+    v437.SoundId = "rbxassetid://1046365390"
+    v437.Volume = 0
+    v437.Looped = true
+    v437.Parent = game:GetService("SoundService")
+    v437:Play()
+    local v438 = false
+    local v439 = 1
+    local v440 = 35
+    local v441 = 1
+    while (not (v439 >= 0) and v441 >= v440) or (v439 >= 0 and v441 <= v440) do
+      if not ((not v437.IsPlaying and v437.IsPlaying) or ((not (not v437.IsPlaying)) and v437.TimeLength > 0)) then
+        task.wait(0.1)
+        v441 = v441 + v439
+        continue
+      else
+        v438 = true
+        break
+      end
+    end
+    if v438 then
+      task.wait(0.2)
+      local v442 = v437.TimePosition
+      task.wait(0.35)
+      local v443 = v437.TimePosition
+      if type(v442) ~= "number" or type(v443) ~= "number" or v443 <= v442 then
+        v435 = true
+      end
+    end
+    v437:Stop()
+    v437:Destroy()
+    return
+  end)
+  if not v436 then
+    v435 = true
+  end
+  return not v435
+end
+
+v1[67] = function()
+  local v444 = false
+  local v445 = pcall(function()
+    local v446 = Instance.new("Sound")
+    v446.SoundId = "rbxassetid://1046365390"
+    v446.Volume = 0
+    v446.Looped = true
+    v446.Parent = game:GetService("SoundService")
+    v446:Play()
+    local v447 = false
+    local v448 = 1
+    local v449 = 35
+    local v450 = 1
+    while (not (v448 >= 0) and v450 >= v449) or (v448 >= 0 and v450 <= v449) do
+      if not ((not v446.IsPlaying and v446.IsPlaying) or ((not (not v446.IsPlaying)) and v446.TimeLength > 0)) then
+        task.wait(0.1)
+        v450 = v450 + v448
+        continue
+      else
+        v447 = true
+      end
+    end
+    if v447 then
+      task.wait(0.2)
+      local v451 = v446.TimePosition
+      task.wait(0.4)
+      local v452 = v446.TimePosition
+      if type(v451) ~= "number" or type(v452) ~= "number" or v452 <= v451 then
+        v444 = true
+      end
+    end
+    v446:Stop()
+    v446:Destroy()
+    return
+  end)
+  if not v445 then
+    v444 = true
+  end
+  return not v444
+end
+
+v1[68] = function()
+  local v453 = false
+  local v454 = pcall(function()
+    local v455 = Instance.new("Sound")
+    v455.SoundId = "rbxassetid://1046365390"
+    v455.Volume = 0
+    v455.Looped = true
+    v455.Parent = game:GetService("SoundService")
+    v455:Play()
+    local v456 = false
+    local v457 = 1
+    local v458 = 35
+    local v459 = 1
+    while (not (v457 >= 0) and v459 >= v458) or (v457 >= 0 and v459 <= v458) do
+      if not ((not v455.IsPlaying and v455.IsPlaying) or ((not (not v455.IsPlaying)) and v455.TimeLength > 0)) then
+        task.wait(0.1)
+        v459 = v459 + v457
+        continue
+      else
+        v456 = true
+      end
+    end
+    if v456 then
+      task.wait(0.2)
+      local v460 = v455.TimePosition
+      task.wait(0.45)
+      local v461 = v455.TimePosition
+      if type(v460) ~= "number" or type(v461) ~= "number" or v461 <= v460 then
+        v453 = true
+      end
+    end
+    v455:Stop()
+    v455:Destroy()
+    return
+  end)
+  if not v454 then
+    v453 = true
+  end
+  return not v453
+end
+
+v1[69] = function()
+  local v462 = false
+  local v463 = pcall(function()
+    local v464 = Instance.new("Folder")
+    local v465 = Instance.new("ObjectValue")
+    v465.Value = v464
+    local v466 = v465.Value == v464
+    v465:Destroy()
+    v464:Destroy()
+    if not v466 then
+      v462 = true
+    end
+    return
+  end)
+  if not v463 then
+    v462 = true
+  end
+  return not v462
+end
+
+v1[70] = function()
+  local v467 = false
+  local v468 = pcall(function()
+    local v469 = Instance.new("Folder")
+    local v470 = pcall(function()
+      v469.__not_real_918273 = 1
+      return
+    end)
+    v469:Destroy()
+    if v470 then
+      v467 = true
+    end
+    return
+  end)
+  if not v468 then
+    v467 = true
+  end
+  return not v467
+end
+
+v1[71] = function()
+  local v471 = nil
+  local v472 = pcall(function()
+    local v473 = Instance.new("Folder")
+    local v474 = pcall(function()
+      return v473.__not_real_712381
+    end)
+    v473:Destroy()
+    if v474 then
+      v471 = true
+    end
+    return
+  end)
+  if not v472 then
+    v471 = true
+  end
+  return not v471
+end
+
+v1[72] = function()
+  local v475 = false
+  local v476 = pcall(function()
+    local v477 = Instance.new("Folder")
+    v477:SetAttribute("x", 1)
+    local v478 = v477:GetAttribute("x")
+    v477:SetAttribute("x", 2)
+    local v479 = v477:GetAttribute("x")
+    v477:Destroy()
+    if v478 == v479 or v479 ~= 2 then
+      v475 = true
+    end
+    return
+  end)
+  if not v476 then
+    v475 = true
+  end
+  return not v475
+end
+
+v1[73] = function()
+  local v480 = false
+  local v481 = pcall(function()
+    local v482 = Instance.new("Folder")
+    local v483 = Instance.new("Folder")
+    v483.Parent = v482
+    local v484 = #v482:GetChildren()
+    v483.Parent = nil
+    local v485 = #v482:GetChildren()
+    v483:Destroy()
+    v482:Destroy()
+    if v484 ~= 1 or v485 ~= 0 then
+      v480 = true
+    end
+    return
+  end)
+  if not v481 then
+    v480 = true
+  end
+  return not v480
+end
+
+v1[74] = function()
+  local v486 = false
+  local v487 = pcall(function()
+    local v488 = Instance.new("Part")
+    v488.Anchored = true
+    v488.Position = Vector3.new(0, 9000, 0)
+    v488.Parent = workspace
+    local v489 = v488.Position
+    v488.Position = v489 + Vector3.new(5, 0, 0)
+    task.wait()
+    local v490 = v488.Position
+    v488:Destroy()
+    if v490 == v489 then
+      v486 = true
+    end
+    return
+  end)
+  if not v487 then
+    v486 = true
+  end
+  return not v486
+end
+
+v1[75] = function()
+  local v491 = false
+  local v492 = pcall(function()
+    local v493 = Instance.new("Folder")
+    v493.Parent = workspace
+    local v494 = v493:IsDescendantOf(game)
+    v493.Parent = nil
+    local v495 = v493:IsDescendantOf(game)
+    v493:Destroy()
+    if not v494 or v495 then
+      v491 = true
+    end
+    return
+  end)
+  if not v492 then
+    v491 = true
+  end
+  return not v491
+end
+
+v1[76] = function()
+  local v496 = nil
+  local v497 = pcall(function()
+    local v498 = Instance.new("Folder")
+    v498.Name = "a"
+    local v499 = v498.Name
+    v498.Name = "b"
+    local v500 = v498.Name
+    v498:Destroy()
+    if v499 == v500 or v500 ~= "b" then
+      v496 = true
+    end
+    return
+  end)
+  if not v497 then
+    v496 = true
+  end
+  return not v496
+end
+
+v1[77] = function()
+  local v501 = false
+  local v502 = pcall(function()
+    local v503 = Instance.new("Folder")
+    local v504 = v503:Clone()
+    local v505 = v504 == v503
+    v504:Destroy()
+    v503:Destroy()
+    if v505 then
+      v501 = true
+    end
+    return
+  end)
+  if not v502 then
+    v501 = true
+  end
+  return not v501
+end
+
+v1[78] = function()
+  local v506 = false
+  local v507 = pcall(function()
+    local v508 = Instance.new("Folder")
+    local v509 = Instance.new("Folder")
+    local v510 = v508 == v509
+    v508:Destroy()
+    v509:Destroy()
+    if v510 then
+      v506 = true
+    end
+    return
+  end)
+  if not v507 then
+    v506 = true
+  end
+  return not v506
+end
+
+v1[79] = function()
+  local v511 = false
+  local v512 = pcall(function()
+    local v513 = game:GetService("RunService")
+    local v514 = 0
+    local v515 = nil
+    local v516 = false
+    local v517 = v513.Stepped:Connect(function(v518)
+      v514 = v514 + 1
+      if ((v515 == nil and v515 ~= nil) or ((not (v515 == nil)) and v518 ~= v515)) then
+        v516 = true
+      end
+      v515 = v518
+      return
+    end)
+    task.wait(0.25)
+    v517:Disconnect()
+    if ((v514 == 0 and v514 == 0) or ((not (v514 == 0)) and not v516)) then
+      v511 = true
+    end
+    return
+  end)
+  if not v512 then
+    v511 = true
+  end
+  return not v511
+end
+
+v1[80] = function()
+  local v519 = false
+  local v520 = pcall(function()
+    local v521 = game:GetService("RunService")
+    local v522 = 0
+    local v523 = nil
+    local v524 = false
+    local v525 = v521.Stepped:Connect(function(v526)
+      v522 = v522 + 1
+      if ((v523 == nil and v523 ~= nil) or ((not (v523 == nil)) and v526 ~= v523)) then
+        v524 = true
+      end
+      v523 = v526
+      return
+    end)
+    task.wait(0.4)
+    v525:Disconnect()
+    if v522 == 0 or not v524 then
+      v519 = true
+    end
+    return
+  end)
+  if not v520 then
+    v519 = true
+  end
+  return not v519
+end
+
+v1[81] = function()
+  local v527 = false
+  local v528 = pcall(function()
+    local v529 = game:GetService("RunService")
+    local v530 = 0
+    local v531 = nil
+    local v532 = false
+    local v533 = v529.Stepped:Connect(function(v534)
+      v530 = v530 + 1
+      if ((v531 == nil and v531 ~= nil) or ((not (v531 == nil)) and v534 ~= v531)) then
+        v532 = true
+      end
+      v531 = v534
+      return
+    end)
+    task.wait(0.6)
+    v533:Disconnect()
+    if v530 == 0 or not v532 then
+      v527 = true
+    end
+    return
+  end)
+  if not v528 then
+    v527 = true
+  end
+  return not v527
+end
+
+v1[82] = function()
+  local v535 = false
+  local v536 = pcall(function()
+    local v537 = tick()
+    task.wait(0.25)
+    local v538 = tick()
+    if type(v537) ~= "number" or type(v538) ~= "number" or v538 <= v537 then
+      v535 = true
+    end
+    return
+  end)
+  if not v536 then
+    v535 = true
+  end
+  return not v535
+end
+
+v1[83] = function()
+  local v539 = false
+  local v540 = pcall(function()
+    local v541 = tick()
+    task.wait(0.5)
+    local v542 = tick()
+    if type(v541) ~= "number" or type(v542) ~= "number" or v542 <= v541 then
+      v539 = true
+    end
+    return
+  end)
+  if not v540 then
+    v539 = true
+  end
+  return not v539
+end
+
+v1[84] = function()
+  local v543 = nil
+  local v544 = pcall(function()
+    local v545 = time()
+    task.wait(0.25)
+    local v546 = time()
+    if type(v545) ~= "number" or type(v546) ~= "number" or v546 <= v545 then
+      v543 = true
+    end
+    return
+  end)
+  if not v544 then
+    v543 = true
+  end
+  return not v543
+end
+
+v1[85] = function()
+  local v547 = false
+  local v548 = pcall(function()
+    local v549 = time()
+    task.wait(0.5)
+    local v550 = time()
+    if type(v549) ~= "number" or type(v550) ~= "number" or v550 <= v549 then
+      v547 = true
+    end
+    return
+  end)
+  if not v548 then
+    v547 = true
+  end
+  return not v547
+end
+
+v1[86] = function()
+  local v551 = false
+  local v552 = pcall(function()
+    local v553 = game:GetService("TweenService")
+    local v554 = Instance.new("NumberValue")
+    v554.Value = 0
+    local v555 = {}
+    v555.Value = 100
+    local v556 = v553:Create(v554, (TweenInfo.new(0.25, Enum.EasingStyle.Linear)), v555)
+    v556:Play()
+    task.wait(0.083)
+    local v557 = v554.Value
+    task.wait(0.083)
+    local v558 = v554.Value
+    task.wait(0.25)
+    local v559 = v554.Value
+    v554:Destroy()
+    if not ((not ((not (v557 > 0) and v557 > 0) or ((not (not (v557 > 0))) and v558 > v557)) and ((not (v557 > 0) and v557 > 0) or ((not (not (v557 > 0))) and v558 > v557))) or ((not (not ((not (v557 > 0) and v557 > 0) or ((not (not (v557 > 0))) and v558 > v557)))) and v559 > 99)) then
+      v551 = true
+    end
+    return
+  end)
+  if not v552 then
+    v551 = true
+  end
+  return not v551
+end
+
+v1[87] = function()
+  local v560 = false
+  local v561 = pcall(function()
+    local v562 = game:GetService("TweenService")
+    local v563 = Instance.new("NumberValue")
+    v563.Value = 0
+    local v564 = {}
+    v564.Value = 100
+    local v565 = v562:Create(v563, (TweenInfo.new(0.3, Enum.EasingStyle.Linear)), v564)
+    v565:Play()
+    task.wait(0.1)
+    local v566 = v563.Value
+    task.wait(0.1)
+    local v567 = v563.Value
+    task.wait(0.3)
+    local v568 = v563.Value
+    v563:Destroy()
+    if not ((not ((not (v566 > 0) and v566 > 0) or ((not (not (v566 > 0))) and v567 > v566)) and ((not (v566 > 0) and v566 > 0) or ((not (not (v566 > 0))) and v567 > v566))) or ((not (not ((not (v566 > 0) and v566 > 0) or ((not (not (v566 > 0))) and v567 > v566)))) and v568 > 99)) then
+      v560 = true
+    end
+    return
+  end)
+  if not v561 then
+    v560 = true
+  end
+  return not v560
+end
+
+v1[88] = function()
+  local v569 = false
+  local v570 = pcall(function()
+    local v571 = game:GetService("TweenService")
+    local v572 = Instance.new("NumberValue")
+    v572.Value = 0
+    local v573 = {}
+    v573.Value = 100
+    local v574 = v571:Create(v572, (TweenInfo.new(0.35, Enum.EasingStyle.Linear)), v573)
+    v574:Play()
+    task.wait(0.117)
+    local v575 = v572.Value
+    task.wait(0.117)
+    local v576 = v572.Value
+    task.wait(0.35)
+    local v577 = v572.Value
+    v572:Destroy()
+    if not ((not ((not (v575 > 0) and v575 > 0) or ((not (not (v575 > 0))) and v576 > v575)) and ((not (v575 > 0) and v575 > 0) or ((not (not (v575 > 0))) and v576 > v575))) or ((not (not ((not (v575 > 0) and v575 > 0) or ((not (not (v575 > 0))) and v576 > v575)))) and v577 > 99)) then
+      v569 = true
+    end
+    return
+  end)
+  if not v570 then
+    v569 = true
+  end
+  return not v569
+end
+
+v1[89] = function()
+  local v578 = false
+  local v579 = pcall(function()
+    local v580 = game:GetService("TweenService")
+    local v581 = Instance.new("NumberValue")
+    v581.Value = 0
+    local v582 = {}
+    v582.Value = 100
+    local v583 = v580:Create(v581, (TweenInfo.new(0.4, Enum.EasingStyle.Linear)), v582)
+    v583:Play()
+    task.wait(0.133)
+    local v584 = v581.Value
+    task.wait(0.133)
+    local v585 = v581.Value
+    task.wait(0.4)
+    local v586 = v581.Value
+    v581:Destroy()
+    if not ((not ((not (v584 > 0) and v584 > 0) or ((not (not (v584 > 0))) and v585 > v584)) and ((not (v584 > 0) and v584 > 0) or ((not (not (v584 > 0))) and v585 > v584))) or ((not (not ((not (v584 > 0) and v584 > 0) or ((not (not (v584 > 0))) and v585 > v584)))) and v586 > 99)) then
+      v578 = true
+    end
+    return
+  end)
+  if not v579 then
+    v578 = true
+  end
+  return not v578
+end
+
+v1[90] = function()
+  local v587 = false
+  local v588 = pcall(function()
+    local v589 = game:GetService("TweenService")
+    local v590 = Instance.new("NumberValue")
+    v590.Value = 0
+    local v591 = {}
+    v591.Value = 100
+    local v592 = v589:Create(v590, (TweenInfo.new(0.45, Enum.EasingStyle.Linear)), v591)
+    v592:Play()
+    task.wait(0.15)
+    local v593 = v590.Value
+    task.wait(0.15)
+    local v594 = v590.Value
+    task.wait(0.45)
+    local v595 = v590.Value
+    v590:Destroy()
+    if not ((not ((not (v593 > 0) and v593 > 0) or ((not (not (v593 > 0))) and v594 > v593)) and ((not (v593 > 0) and v593 > 0) or ((not (not (v593 > 0))) and v594 > v593))) or ((not (not ((not (v593 > 0) and v593 > 0) or ((not (not (v593 > 0))) and v594 > v593)))) and v595 > 99)) then
+      v587 = true
+    end
+    return
+  end)
+  if not v588 then
+    v587 = true
+  end
+  return not v587
+end
+
+v1[91] = function()
+  local v596 = false
+  local v597 = pcall(function()
+    local v598 = game:GetService("TweenService")
+    local v599 = Instance.new("Part")
+    v599.Anchored = true
+    v599.Position = Vector3.new(0, 10000, 0)
+    v599.Parent = workspace
+    local v600 = {}
+    v600.Transparency = 1
+    local v601 = v598:Create(v599, (TweenInfo.new(0.25, Enum.EasingStyle.Linear)), v600)
+    v601:Play()
+    task.wait(0.083)
+    local v602 = v599.Transparency
+    task.wait(0.083)
+    local v603 = v599.Transparency
+    task.wait(0.25)
+    local v604 = v599.Transparency
+    v599:Destroy()
+    if not ((not ((not (v602 > 0) and v602 > 0) or ((not (not (v602 > 0))) and v603 > v602)) and ((not (v602 > 0) and v602 > 0) or ((not (not (v602 > 0))) and v603 > v602))) or ((not (not ((not (v602 > 0) and v602 > 0) or ((not (not (v602 > 0))) and v603 > v602)))) and v604 > 0.99)) then
+      v596 = true
+    end
+    return
+  end)
+  if not v597 then
+    v596 = true
+  end
+  return not v596
+end
+
+v1[92] = function()
+  local v605 = false
+  local v606 = pcall(function()
+    local v607 = game:GetService("TweenService")
+    local v608 = Instance.new("Part")
+    v608.Anchored = true
+    v608.Position = Vector3.new(0, 10000, 0)
+    v608.Parent = workspace
+    local v609 = {}
+    v609.Transparency = 1
+    local v610 = v607:Create(v608, (TweenInfo.new(0.3, Enum.EasingStyle.Linear)), v609)
+    v610:Play()
+    task.wait(0.1)
+    local v611 = v608.Transparency
+    task.wait(0.1)
+    local v612 = v608.Transparency
+    task.wait(0.3)
+    local v613 = v608.Transparency
+    v608:Destroy()
+    if not ((not ((not (v611 > 0) and v611 > 0) or ((not (not (v611 > 0))) and v612 > v611)) and ((not (v611 > 0) and v611 > 0) or ((not (not (v611 > 0))) and v612 > v611))) or ((not (not ((not (v611 > 0) and v611 > 0) or ((not (not (v611 > 0))) and v612 > v611)))) and v613 > 0.99)) then
+      v605 = true
+    end
+    return
+  end)
+  if not v606 then
+    v605 = true
+  end
+  return not v605
+end
+
+v1[93] = function()
+  local v614 = false
+  local v615 = pcall(function()
+    local v616 = game:GetService("TweenService")
+    local v617 = Instance.new("Part")
+    v617.Anchored = true
+    v617.Position = Vector3.new(0, 10000, 0)
+    v617.Parent = workspace
+    local v618 = {}
+    v618.Transparency = 1
+    local v619 = v616:Create(v617, (TweenInfo.new(0.35, Enum.EasingStyle.Linear)), v618)
+    v619:Play()
+    task.wait(0.117)
+    local v620 = v617.Transparency
+    task.wait(0.117)
+    local v621 = v617.Transparency
+    task.wait(0.35)
+    local v622 = v617.Transparency
+    v617:Destroy()
+    if not ((not ((not (v620 > 0) and v620 > 0) or ((not (not (v620 > 0))) and v621 > v620)) and ((not (v620 > 0) and v620 > 0) or ((not (not (v620 > 0))) and v621 > v620))) or ((not (not ((not (v620 > 0) and v620 > 0) or ((not (not (v620 > 0))) and v621 > v620)))) and v622 > 0.99)) then
+      v614 = true
+    end
+    return
+  end)
+  if not v615 then
+    v614 = true
+  end
+  return not v614
+end
+
+v1[94] = function()
+  local v623 = false
+  local v624 = pcall(function()
+    local v625 = game:GetService("TweenService")
+    local v626 = Instance.new("Part")
+    v626.Anchored = true
+    v626.Position = Vector3.new(0, 10000, 0)
+    v626.Parent = workspace
+    local v627 = {}
+    v627.Transparency = 1
+    local v628 = v625:Create(v626, (TweenInfo.new(0.4, Enum.EasingStyle.Linear)), v627)
+    v628:Play()
+    task.wait(0.133)
+    local v629 = v626.Transparency
+    task.wait(0.133)
+    local v630 = v626.Transparency
+    task.wait(0.4)
+    local v631 = v626.Transparency
+    v626:Destroy()
+    if not ((not ((not (v629 > 0) and v629 > 0) or ((not (not (v629 > 0))) and v630 > v629)) and ((not (v629 > 0) and v629 > 0) or ((not (not (v629 > 0))) and v630 > v629))) or ((not (not ((not (v629 > 0) and v629 > 0) or ((not (not (v629 > 0))) and v630 > v629)))) and v631 > 0.99)) then
+      v623 = true
+    end
+    return
+  end)
+  if not v624 then
+    v623 = true
+  end
+  return not v623
+end
+
+v1[95] = function()
+  local v632 = false
+  local v633 = pcall(function()
+    local v634 = game:GetService("TweenService")
+    local v635 = Instance.new("Part")
+    v635.Anchored = true
+    v635.Position = Vector3.new(0, 10000, 0)
+    v635.Parent = workspace
+    local v636 = {}
+    v636.Transparency = 1
+    local v637 = v634:Create(v635, (TweenInfo.new(0.45, Enum.EasingStyle.Linear)), v636)
+    v637:Play()
+    task.wait(0.15)
+    local v638 = v635.Transparency
+    task.wait(0.15)
+    local v639 = v635.Transparency
+    task.wait(0.45)
+    local v640 = v635.Transparency
+    v635:Destroy()
+    if not ((not ((not (v638 > 0) and v638 > 0) or ((not (not (v638 > 0))) and v639 > v638)) and ((not (v638 > 0) and v638 > 0) or ((not (not (v638 > 0))) and v639 > v638))) or ((not (not ((not (v638 > 0) and v638 > 0) or ((not (not (v638 > 0))) and v639 > v638)))) and v640 > 0.99)) then
+      v632 = true
+    end
+    return
+  end)
+  if not v633 then
+    v632 = true
+  end
+  return not v632
+end
+
+v1[96] = function()
+  local v641 = false
+  local v642 = pcall(function()
+    local v643 = Instance.new("Part")
+    v643.Anchored = false
+    v643.CanCollide = false
+    v643.Position = Vector3.new(0, 14000, 0)
+    v643.Parent = workspace
+    v643.AssemblyLinearVelocity = Vector3.new(60, 0, 0)
+    local v644 = v643.Position
+    task.wait(0.2)
+    local v645 = v643.Position
+    v643:Destroy()
+    if v645.X <= v644.X + 0.5 then
+      v641 = true
+    end
+    return
+  end)
+  if not v642 then
+    v641 = true
+  end
+  return not v641
+end
+
+v1[97] = function()
+  local v646 = false
+  local v647 = pcall(function()
+    local v648 = Instance.new("Part")
+    v648.Anchored = false
+    v648.CanCollide = false
+    v648.Position = Vector3.new(0, 14000, 0)
+    v648.Parent = workspace
+    v648.AssemblyLinearVelocity = Vector3.new(60, 0, 0)
+    local v649 = v648.Position
+    task.wait(0.25)
+    local v650 = v648.Position
+    v648:Destroy()
+    if v650.X <= v649.X + 0.5 then
+      v646 = true
+    end
+    return
+  end)
+  if not v647 then
+    v646 = true
+  end
+  return not v646
+end
+
+v1[98] = function()
+  local v651 = false
+  local v652 = pcall(function()
+    local v653 = Instance.new("Part")
+    v653.Anchored = false
+    v653.CanCollide = false
+    v653.Position = Vector3.new(0, 14000, 0)
+    v653.Parent = workspace
+    v653.AssemblyLinearVelocity = Vector3.new(60, 0, 0)
+    local v654 = v653.Position
+    task.wait(0.3)
+    local v655 = v653.Position
+    v653:Destroy()
+    if v655.X <= v654.X + 0.5 then
+      v651 = true
+    end
+    return
+  end)
+  if not v652 then
+    v651 = true
+  end
+  return not v651
+end
+
+v1[99] = function()
+  local v656 = false
+  local v657 = pcall(function()
+    local v658 = Instance.new("Part")
+    v658.Anchored = false
+    v658.CanCollide = false
+    v658.Position = Vector3.new(0, 14000, 0)
+    v658.Parent = workspace
+    v658.AssemblyLinearVelocity = Vector3.new(60, 0, 0)
+    local v659 = v658.Position
+    task.wait(0.35)
+    local v660 = v658.Position
+    v658:Destroy()
+    if v660.X <= v659.X + 0.5 then
+      v656 = true
+    end
+    return
+  end)
+  if not v657 then
+    v656 = true
+  end
+  return not v656
+end
+
+v1[100] = function()
+  local v661 = false
+  local v662 = pcall(function()
+    local v663 = Instance.new("Part")
+    v663.Anchored = false
+    v663.CanCollide = nil
+    v663.Position = Vector3.new(0, 14000, 0)
+    v663.Parent = workspace
+    v663.AssemblyLinearVelocity = Vector3.new(60, 0, 0)
+    local v664 = v663.Position
+    task.wait(0.4)
+    local v665 = v663.Position
+    v663:Destroy()
+    if v665.X <= v664.X + 0.5 then
+      v661 = true
+    end
+    return
+  end)
+  if not v662 then
+    v661 = true
+  end
+  return not v661
 end

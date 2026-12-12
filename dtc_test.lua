@@ -393,6 +393,58 @@ run("FileSystem", function()
     record("FileDelete", "PASS", fileName)
 end)
 
+-- ============ 9b. Rename integrity ============
+run("FileRename", function()
+    for _, fn in ipairs({ readfile, writefile, delfile, listfiles, isfile }) do
+        if type(fn) ~= "function" then
+            record("FileRename", "SKIP", "executor file functions not available")
+            return
+        end
+    end
+
+    local folder = "dtc_check"
+    local guid = HttpService:GenerateGUID(false)
+    local fromPath = folder .. "/dtc_" .. guid .. ".bin"
+    local toName = "dtc_" .. guid .. "_renamed.bin"
+    local toPath = folder .. "/" .. toName
+    local payload = randomBlob(65536)
+
+    local function listed(dir, name)
+        for _, entry in ipairs(listfiles(dir)) do
+            if tostring(entry):find(name, 1, true) then return true end
+        end
+        return false
+    end
+
+    if not isfolder(folder) then makefolder(folder) end
+    writefile(fromPath, payload)
+
+    -- Use a native rename when the executor provides one, otherwise copy then delete.
+    local nativeRename = rename or movefile
+    if type(nativeRename) == "function" then
+        nativeRename(fromPath, toPath)
+    else
+        writefile(toPath, readfile(fromPath))
+        delfile(fromPath)
+    end
+
+    if isfile(fromPath) or listed(folder, "dtc_" .. guid .. ".bin") then
+        record("FileRename", "FAIL", "old name still present after rename")
+        return
+    end
+    if not listed(folder, toName) then
+        record("FileRename", "FAIL", "new name not listed after rename: " .. toName)
+        return
+    end
+    if readfile(toPath) ~= payload then
+        record("FileRename", "FAIL", "content changed during rename")
+        return
+    end
+
+    delfile(toPath)
+    record("FileRename", "PASS", "renamed and content matches")
+end)
+
 -- ============ 10. Workspace population ============
 local wsOk, wsEntries = pcall(function() return listfiles("") end)
 if wsOk and type(wsEntries) == "table" and #wsEntries < 3 then

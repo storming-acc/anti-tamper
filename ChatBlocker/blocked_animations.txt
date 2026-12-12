@@ -1,5 +1,0 @@
-# One animation ID per line. Text after # is ignored.
-148840371 # bang r6
-5918726674 # bang r15
-72042024 # jerk r6
-698251653 # jerk r15
